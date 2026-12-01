@@ -11,7 +11,7 @@ use crate::pane::Framed;
 
 /// The orders one overlay takes: the frame it stands in, what it holds
 /// within it, and the rows of a menu opened from one of those.
-const BAND_STEP: i32 = 3;
+pub(crate) const BAND_STEP: i32 = 3;
 
 /// A menu's rows are drawn over the popup that clears the ground for them.
 const MENU_ROW_ORDER: UiOrder = UiOrder(UiOrder::OVERLAY.0 + 1);

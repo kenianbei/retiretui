@@ -12,7 +12,7 @@ pub(crate) mod render;
 
 use std::time::Duration;
 
-use bevy_app::{App, PostUpdate};
+use bevy_app::{App, PostUpdate, PropagateSet};
 use bevy_ecs::change_detection::DetectChanges;
 use bevy_ecs::prelude::{
     Commands, Component, Entity, IntoScheduleConfigs, Local, Query, Res, ResMut, Resource, With,
@@ -35,7 +35,11 @@ pub fn plugin(app: &mut App) {
     app.init_resource::<Cues>();
     app.add_systems(
         PostUpdate,
-        (dim_backdrop, cue_arrivals).after(UiSystems::PostLayout),
+        (
+            dim_backdrop.after(PropagateSet::<Band>::default()),
+            cue_arrivals,
+        )
+            .after(UiSystems::PostLayout),
     );
 }
 
