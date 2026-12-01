@@ -18,7 +18,7 @@ use std::path::PathBuf;
 
 use bevy_app::{App, Update};
 use bevy_ecs::change_detection::DetectChanges;
-use bevy_ecs::prelude::{In, IntoScheduleConfigs, Local, Res, ResMut, World};
+use bevy_ecs::prelude::{In, IntoScheduleConfigs, Res, ResMut, World};
 use retiretui_engine::optimize::{
     Claim, ClaimCandidate, ClaimSearch, apply_claims, claims_overlay, optimize_claims,
 };
@@ -69,6 +69,7 @@ const PAGE: ToolPage = ToolPage {
 };
 
 impl Found for ClaimSearch {
+    type Key = (Plan, BTreeSet<String>);
     const NOTHING_SEARCHED: &'static str = claims::NOTHING_SEARCHED;
 
     /// The header names each person, then what an option ends with against
@@ -125,26 +126,33 @@ fn search_by_itself(
     (draft, held): (Res<Draft>, Res<HeldClaims>),
     (session, better): (Res<Session>, Res<Better>),
     shown: ShownSurface,
-    mut searched: Local<Option<(Plan, BTreeSet<String>)>>,
     mut claims: ResMut<Claims>,
 ) {
     let is_moved =
         draft.is_changed() || shown.is_changed() || claims.is_changed() || held.is_changed();
     let is_ready = is_moved && !claims.is_running();
-    let is_same = |(plan, ids): &(Plan, BTreeSet<String>)| *plan == draft.plan && *ids == held.0;
-    if !is_ready || !super::is_due(&draft, searched.as_ref(), is_same) {
+    if !is_ready || !super::is_due(&draft, claims.searched.as_ref(), is_drafted(&draft, &held)) {
         return;
     }
-    *searched = Some((draft.plan.clone(), held.0.clone()));
+    let key = (draft.plan.clone(), held.0.clone());
     if let Some(found) = better.claims(&draft.plan, &held.0) {
-        claims.take(found.clone());
+        claims.take(key, found.clone());
         return;
     }
     let tables = session.tables.clone();
     let held: Vec<String> = held.0.iter().cloned().collect();
-    claims.start(draft.plan.clone(), move |plan, progress| {
+    claims.start(key, draft.plan.clone(), move |plan, progress| {
         optimize_claims(plan, &tables, &[], &held, progress)
     });
+}
+
+/// Whether a search's key is what the draft would search now: its plan
+/// and the people whose claims are held.
+fn is_drafted<'a>(
+    draft: &'a Draft,
+    held: &'a HeldClaims,
+) -> impl Fn(&(Plan, BTreeSet<String>)) -> bool + 'a {
+    |(plan, ids)| *plan == draft.plan && *ids == held.0
 }
 
 /// The `take-claims` command: asks before moving each searched income's
@@ -152,8 +160,13 @@ fn search_by_itself(
 /// best while the baseline is highlighted - adding the incomes the search
 /// made up. The answer carries the claims asked about, so a highlight that
 /// moves under the question changes nothing.
-pub fn adopt(claims: Res<Claims>, draft: Res<Draft>, mut confirm: ResMut<Confirm>) -> Outcome {
-    if let Some(refusal) = draft.refuse_if_read_only() {
+pub fn adopt(
+    (claims, held): (Res<Claims>, Res<HeldClaims>),
+    draft: Res<Draft>,
+    mut confirm: ResMut<Confirm>,
+) -> Outcome {
+    let refusal = draft.refuse_if_read_only();
+    if let Some(refusal) = refusal.or_else(|| claims.refuse_if_stale(is_drafted(&draft, &held))) {
         return Outcome::Refused(refusal);
     }
     let Some((found, candidate)) = claims.chosen() else {
@@ -175,7 +188,15 @@ pub fn adopt(claims: Res<Claims>, draft: Res<Draft>, mut confirm: ResMut<Confirm
 }
 
 /// Takes `claims` into the draft, as one step of history.
-fn take(In((added, claims)): In<(Vec<Income>, Vec<Claim>)>, mut editor: DraftEditor) {
+fn take(
+    In((added, claims)): In<(Vec<Income>, Vec<Claim>)>,
+    (tool, held): (Res<Claims>, Res<HeldClaims>),
+    mut editor: DraftEditor,
+) {
+    if let Some(refusal) = tool.refuse_if_stale(is_drafted(&editor.draft, &held)) {
+        journal::warn(refusal);
+        return;
+    }
     apply_claims(&mut editor.draft.plan, &added, &claims);
     editor.commit();
     journal::say(claims::taken(&editor.draft.plan, &claims));
@@ -185,12 +206,12 @@ fn take(In((added, claims)): In<(Vec<Income>, Vec<Claim>)>, mut editor: DraftEdi
 /// candidate's claims.
 pub fn write_picker(
     pickers: Res<Pickers>,
-    claims: Res<Claims>,
+    (claims, held): (Res<Claims>, Res<HeldClaims>),
     draft: Res<Draft>,
     mut browsing: ResMut<Browsing>,
 ) -> Outcome {
-    if claims.found().is_none() {
-        return Outcome::Refused(NOTHING_SEARCHED_YET.to_owned());
+    if let Some(refusal) = claims.refuse_if_stale(is_drafted(&draft, &held)) {
+        return Outcome::Refused(refusal);
     }
     write::open_picker(pickers.claims, &draft, &mut browsing)
 }
@@ -200,6 +221,10 @@ pub fn write_picker(
 pub fn write_overlay(In(path): In<PathBuf>, world: &mut World) {
     let text = write::base_of(world, &path).and_then(|base| {
         let claims = world.resource::<Claims>();
+        let is_drafted = is_drafted(world.resource::<Draft>(), world.resource::<HeldClaims>());
+        if let Some(refusal) = claims.refuse_if_stale(is_drafted) {
+            return Err(refusal);
+        }
         let (found, candidate) = claims
             .chosen()
             .ok_or_else(|| NOTHING_SEARCHED_YET.to_owned())?;

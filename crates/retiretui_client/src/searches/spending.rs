@@ -112,7 +112,7 @@ pub fn search(
     let planned = spending_ceiling(plan, tables, history, Measure::Planned, progress)?;
     let at_target = spending_ceiling(plan, tables, history, Measure::Success(target), progress)?;
     let mut spent = plan.clone();
-    apply_spending(&mut spent, &planned.expenses);
+    apply_spending(&mut spent, planned.factor);
     let runs = monte_carlo(&spent, tables, history, progress)?.runs;
     Ok(Found {
         planned,
@@ -381,7 +381,6 @@ mod tests {
             .map(|expense| retiretui_engine::optimize::ScaledExpense {
                 id: expense.id.clone(),
                 amount: expense.amount,
-                phases: Vec::new(),
             })
             .collect();
         assert_eq!(at_plan.listed()[0].change(&plan), "same");

@@ -6,7 +6,20 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** in `retiretui_engine`, `apply_spending` and `spending_overlay`
+  take the ceiling's factor, and `ScaledExpense` drops `phases`, as do the
+  expenses in the spending ceiling's JSON from the command line and MCP.
+
 ### Fixed
+
+- A spending ceiling taken or written scales the plan's expenses and phases as
+  they are, so a phase added or moved since the search no longer gets another's
+  amount.
+- In the terminal, a search's option is no longer taken or written once the plan
+  or what the search was run under has changed: while it searches again, over an
+  invalid plan, or while the take is being asked about.
 
 - In the Spending Estimate, naming a payee that is listed under a merged name
   renames it, from its row or one of its records, and its category and ignored

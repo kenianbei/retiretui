@@ -12,11 +12,12 @@ mod options;
 pub mod orders;
 pub mod spending;
 pub mod tax;
+mod tool;
 mod worker;
 mod write;
 
 use std::marker::PhantomData;
-use std::sync::Arc;
+#[cfg(test)]
 use std::time::Duration;
 
 use bevy_app::{App, Startup, Update};
@@ -24,7 +25,7 @@ use bevy_ecs::change_detection::DetectChanges;
 use bevy_ecs::event::EntityEvent;
 use bevy_ecs::hierarchy::ChildOf;
 use bevy_ecs::prelude::{
-    Commands, Component, Entity, IntoScheduleConfigs, On, Query, Res, ResMut, Resource, With,
+    Commands, Component, Entity, IntoScheduleConfigs, On, Query, Res, ResMut, With,
 };
 use bevy_ecs::system::SystemParam;
 use bevy_input::keyboard::{Key, KeyboardInput};
@@ -33,14 +34,14 @@ use bevy_ui::{FlexDirection, Node};
 use plurimus::core::ratatui_core::text::Line;
 use plurimus::term::HeldModifiers;
 use plurimus::ui::{KeyBinding, first_bound};
-use retiretui_client::searches::page_refusal;
-use retiretui_engine::market::{Progress, RunError};
 use retiretui_engine::plan::Plan;
 
 pub use claims::Claims;
 pub use ladders::Ladders;
 pub use orders::Orders;
 pub use spending::Spending;
+pub use tool::Tool;
+use tool::is_due;
 pub(crate) use worker::Keyed;
 pub use worker::Searches;
 #[cfg(any(feature = "desktop", test))]
@@ -68,6 +69,9 @@ pub fn plugin(app: &mut App) {
 }
 
 const NOTHING_SEARCHED_YET: &str = "nothing searched yet";
+/// What a take or write of an answer says once the plan, or what else its
+/// search keys on, has changed since.
+const SEARCHED_ANOTHER_PLAN: &str = "the plan has changed since this was searched";
 
 /// Which commands have nothing to act on yet, so the key row leaves their
 /// hints out; the keys still run, a tool's saying why it refuses.
@@ -103,6 +107,10 @@ impl Idle<'_> {
 /// What a tool's search found, as its options pane lists it: the plan's
 /// own row, then an option per result, best first.
 pub trait Found: Send + Sync + 'static {
+    /// What a search is over: the plan, and whatever else of the draft
+    /// it reads.
+    type Key: Clone + PartialEq + Send + Sync + 'static;
+
     /// What the pane says before anything has been searched.
     const NOTHING_SEARCHED: &'static str;
     /// Whether the search counts its steps, its answer then speaking for
@@ -178,165 +186,6 @@ pub(crate) fn writes_it(keymap: &Keymap, write: &str) -> String {
 }
 
 const ENTER_KEYS: &[(KeyBinding, ())] = &[(KeyBinding::new(Key::Enter), ())];
-
-struct Running<R> {
-    /// What the search found over the plan it is keyed by.
-    search: Keyed<Arc<Plan>, Result<R, RunError>>,
-    /// How many steps the search takes, where it counts them.
-    total: Option<usize>,
-}
-
-/// A tool's state: the search under way, what the last one found, and the
-/// result row highlighted.
-#[derive(Resource)]
-pub struct Tool<R: Found> {
-    running: Option<Running<R>>,
-    /// What was found, and how long the search took where it ran here.
-    found: Option<(R, Option<Duration>)>,
-    /// Why the last search found nothing, which the pane says in its place.
-    refused: Option<String>,
-    /// Zero is the plan's own row.
-    highlighted: usize,
-    /// A test's hold on the answer, so what shows while a search runs can
-    /// be looked at however fast it answers.
-    #[cfg(test)]
-    is_held: bool,
-}
-
-impl<R: Found> Default for Tool<R> {
-    fn default() -> Self {
-        Self {
-            running: None,
-            found: None,
-            refused: None,
-            highlighted: 0,
-            #[cfg(test)]
-            is_held: false,
-        }
-    }
-}
-
-/// Whether a tool's search by itself is due over a valid draft: what it
-/// would search differs from the last `searched`, as `is_same` compares
-/// them.
-fn is_due<K>(draft: &Draft, searched: Option<&K>, is_same: impl FnOnce(&K) -> bool) -> bool {
-    draft.issues().is_empty() && !searched.is_some_and(is_same)
-}
-
-impl<R: Found> Tool<R> {
-    /// Runs `work` over `plan` beside the frames, dropping what the
-    /// last search found.
-    fn start(
-        &mut self,
-        plan: Plan,
-        work: impl FnOnce(&Plan, &Progress) -> Result<R, RunError> + Send + 'static,
-    ) {
-        self.spawn(plan, None, work);
-        self.show(None);
-    }
-
-    /// Takes what another search already found over the plan, in place of
-    /// searching it again.
-    fn take(&mut self, found: R) {
-        self.running = None;
-        self.show(Some((found, None)));
-    }
-
-    /// Shows `found` from its first row, dropping any refusal.
-    fn show(&mut self, found: Option<(R, Option<Duration>)>) {
-        self.found = found;
-        self.refused = None;
-        self.highlighted = 0;
-    }
-
-    /// Starts `work` over `plan` by itself in place of any search under
-    /// way; what the last one found stays on show until this one answers,
-    /// and the note counts its `total` steps.
-    fn restart(
-        &mut self,
-        plan: Plan,
-        total: usize,
-        work: impl FnOnce(&Plan, &Progress) -> Result<R, RunError> + Send + 'static,
-    ) {
-        self.spawn(plan, Some(total), work);
-    }
-
-    fn spawn(
-        &mut self,
-        plan: Plan,
-        total: Option<usize>,
-        work: impl FnOnce(&Plan, &Progress) -> Result<R, RunError> + Send + 'static,
-    ) {
-        let plan = Arc::new(plan);
-        let searched = Arc::clone(&plan);
-        let search = Keyed::spawn(plan, move |progress| work(&searched, progress));
-        self.running = Some(Running { search, total });
-    }
-
-    fn has_answered(&self) -> bool {
-        #[cfg(test)]
-        if self.is_held {
-            return false;
-        }
-        let running = self.running.as_ref();
-        running.is_some_and(|running| running.search.is_finished())
-    }
-
-    /// Takes the answer: one describing a plan the draft has since left
-    /// behind is dropped, and the engine's refusal is kept for the pane.
-    fn receive(&mut self, draft: &Draft) {
-        let Some(running) = self.running.take() else {
-            return;
-        };
-        let (plan, found, took) = running.search.join();
-        let Some(found) = found else {
-            return;
-        };
-        if *plan != draft.plan {
-            return;
-        }
-        match found {
-            Ok(found) => self.found = Some((found, Some(took))),
-            Err(RunError::Cancelled) => self.refused = None,
-            Err(refusal) => self.refused = Some(page_refusal(refusal)),
-        }
-    }
-
-    pub fn found(&self) -> Option<&R> {
-        self.found.as_ref().map(|(found, _)| found)
-    }
-
-    /// The highlighted result's place among them, where a result row is.
-    fn highlighted(&self) -> Option<usize> {
-        self.highlighted.checked_sub(1)
-    }
-
-    /// What the result pane's title says: how long the search has run, or
-    /// took.
-    fn note(&self) -> String {
-        match (&self.running, &self.found) {
-            (Some(running), _) => match running.total {
-                Some(total) => running_text(running.search.progress().done(), total),
-                None => format!("searching… {}s", running.search.elapsed().as_secs()),
-            },
-            (None, Some(_)) if R::IS_COUNTED => String::new(),
-            (None, Some((_, Some(took)))) => format!("{:.1}s", took.as_secs_f32()),
-            (None, _) => String::new(),
-        }
-    }
-
-    /// What a pane says in place of results: why the last search found
-    /// nothing, or that none has run.
-    fn said(&self) -> String {
-        self.refused
-            .clone()
-            .unwrap_or_else(|| R::NOTHING_SEARCHED.to_owned())
-    }
-
-    pub(crate) fn is_running(&self) -> bool {
-        self.running.is_some()
-    }
-}
 
 pub(crate) use crate::table::count as count_text;
 
@@ -456,7 +305,11 @@ pub fn hold<R: Found>(app: &mut bevy_app::App, is_held: bool) {
 #[cfg(test)]
 fn settle<R: Found>(app: &mut bevy_app::App) {
     settle_until_idle(app, |app| app.world().resource::<Tool<R>>().is_running());
-    if let Some((_, Some(took))) = &mut app.world_mut().resource_mut::<Tool<R>>().found {
+    let mut tool = app.world_mut().resource_mut::<Tool<R>>();
+    if let Some(tool::Shown {
+        took: Some(took), ..
+    }) = &mut tool.found
+    {
         *took = Duration::ZERO;
     }
     app.update();
@@ -488,6 +341,7 @@ fn settle_until_idle(app: &mut bevy_app::App, is_running: impl Fn(&bevy_app::App
 #[cfg(test)]
 mod help_tests {
     use bevy_ecs::hierarchy::Children;
+    use bevy_ecs::prelude::Resource;
     use bevy_ecs::system::SystemId;
 
     use super::*;

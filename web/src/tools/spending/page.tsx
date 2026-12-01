@@ -83,9 +83,8 @@ function chosenCeiling(path: string | null, option: CeilingOption): Chosen {
     described:
       "This ceiling is written as a scenario over this plan, to a file of this name in your workspace.",
     offered: offeredName(path, `spending-${option.key}`),
-    take: (document) => document.takeSpending(option.expenses),
-    scenario: (document, out) =>
-      document.spendingScenario(out, option.expenses),
+    take: (document) => document.takeSpending(option.factor),
+    scenario: (document, out) => document.spendingScenario(out, option.factor),
   };
 }
 

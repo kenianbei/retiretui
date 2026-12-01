@@ -278,16 +278,16 @@ assert.deepEqual(
 );
 assert.equal(spendingWords().item_columns.length, 3);
 const [, atTarget] = ceilings.options;
-assert.equal(atTarget.items.length, atTarget.expenses.length);
+assert.ok(atTarget.factor > 0 && atTarget.items.length > 0);
 assert.match(atTarget.question, /^Set flexible spending to \$/);
-assert.match(spent.takeSpending(atTarget.expenses), /^flexible spending is now \$/);
-assert.throws(() => spent.spendingScenario("/plans/ceiling.toml", atTarget.expenses), /save first/);
+assert.match(spent.takeSpending(atTarget.factor), /^flexible spending is now \$/);
+assert.throws(() => spent.spendingScenario("/plans/ceiling.toml", atTarget.factor), /save first/);
 spent.save(() => {});
 assert.match(
-  spent.spendingScenario("/plans/ceiling.toml", atTarget.expenses),
+  spent.spendingScenario("/plans/ceiling.toml", atTarget.factor),
   /base = "spending.toml"\n\n\[\[expenses\]\]\nid = /,
 );
-assert.throws(() => spent.takeSpending([{ id: 1 }]));
+assert.throws(() => spent.takeSpending(Number.NaN), /factor/);
 assert.throws(() => spending(spent.planText(), 2), /share/);
 
 const scenario = files.get("/plans/claimed.toml") ?? 'schema = 1\nbase = "claiming.toml"\n';

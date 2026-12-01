@@ -65,7 +65,6 @@ export type { ReadRow } from "./ReadRow";
 export type { RecordAction } from "./RecordAction";
 export type { RothOwner } from "./RothOwner";
 export type { RunRow } from "./RunRow";
-export type { ScaledExpense } from "./ScaledExpense";
 export type { Searched } from "./Searched";
 export type { Shortfall } from "./Shortfall";
 export type { Sort } from "./Sort";

@@ -11,7 +11,7 @@ use std::path::PathBuf;
 
 use bevy_app::{App, Update};
 use bevy_ecs::change_detection::DetectChanges;
-use bevy_ecs::prelude::{In, IntoScheduleConfigs, Local, Res, ResMut, World};
+use bevy_ecs::prelude::{In, IntoScheduleConfigs, Res, ResMut, World};
 use retiretui_engine::optimize::{
     LadderStep, OptimizeOptions, SweptBracket, apply_ladder, ladder_overlay,
 };
@@ -61,6 +61,7 @@ const PAGE: ToolPage = ToolPage {
     panes: panes::spawn_panes,
 };
 impl Found for Swept {
+    type Key = (Plan, toml::Table);
     const NOTHING_SEARCHED: &'static str = "Ranked here once Convert to names a Roth account.";
 
     /// The plan's own row, then a row per bracket: its rate, what it ends
@@ -120,19 +121,16 @@ fn aim_at_only_roth(shown: ShownSurface, mut draft: ResMut<Draft>) {
 fn search_by_itself(
     (draft, session, better): (Res<Draft>, Res<Session>, Res<Better>),
     shown: ShownSurface,
-    mut searched: Local<Option<(Plan, toml::Table)>>,
     mut ladders: ResMut<Ladders>,
 ) {
     let is_moved = draft.is_changed() || shown.is_changed() || ladders.is_changed();
     if !is_moved || ladders.is_running() {
         return;
     }
-    let answers = draft.answers::<Constraints>();
-    let is_same =
-        |(plan, searched): &(Plan, toml::Table)| *plan == draft.plan && *searched == answers;
-    if !super::is_due(&draft, searched.as_ref(), is_same) {
+    if !super::is_due(&draft, ladders.searched.as_ref(), is_drafted(&draft)) {
         return;
     }
+    let answers = draft.answers::<Constraints>();
     // Constraints that hold nothing are never the key searched, so
     // returning to the last ones searched does not search them again.
     let Ok((options, rate)) = held(&draft) else {
@@ -144,15 +142,22 @@ fn search_by_itself(
         .as_ref()
         .and_then(toml::Value::as_str)
         .and_then(|to| better.ladders(&draft.plan, &rest, to));
-    *searched = Some((draft.plan.clone(), answers));
+    let key = (draft.plan.clone(), answers);
     if let Some(swept) = taken {
-        ladders.take(swept.clone());
+        ladders.take(key, swept.clone());
         return;
     }
     let tables = session.tables.clone();
-    ladders.start(draft.plan.clone(), move |plan, progress| {
+    ladders.start(key, draft.plan.clone(), move |plan, progress| {
         search(plan, &tables, &options, rate, progress).map(|sweep| Swept { sweep, options })
     });
+}
+
+/// Whether a search's key is what the draft would search now: its plan
+/// and constraints.
+fn is_drafted(draft: &Draft) -> impl Fn(&(Plan, toml::Table)) -> bool + '_ {
+    let answers = draft.answers::<Constraints>();
+    move |(plan, held)| *plan == draft.plan && *held == answers
 }
 
 /// The `take-ladder` command: asks before taking the highlighted ladder -
@@ -161,7 +166,8 @@ fn search_by_itself(
 /// asked about, so a highlight that moves under the question changes
 /// nothing.
 pub fn adopt(ladders: Res<Ladders>, draft: Res<Draft>, mut confirm: ResMut<Confirm>) -> Outcome {
-    if let Some(refusal) = draft.refuse_if_read_only() {
+    let refusal = draft.refuse_if_read_only();
+    if let Some(refusal) = refusal.or_else(|| ladders.refuse_if_stale(is_drafted(&draft))) {
         return Outcome::Refused(refusal);
     }
     let Some(swept) = ladders.found() else {
@@ -184,7 +190,15 @@ pub fn adopt(ladders: Res<Ladders>, draft: Res<Draft>, mut confirm: ResMut<Confi
 }
 
 /// Takes the ladder into the draft, as one step of history.
-fn take(In((options, steps)): In<(OptimizeOptions, Vec<LadderStep>)>, mut editor: DraftEditor) {
+fn take(
+    In((options, steps)): In<(OptimizeOptions, Vec<LadderStep>)>,
+    ladders: Res<Ladders>,
+    mut editor: DraftEditor,
+) {
+    if let Some(refusal) = ladders.refuse_if_stale(is_drafted(&editor.draft)) {
+        journal::warn(refusal);
+        return;
+    }
     apply_ladder(&mut editor.draft.plan, &options, &steps);
     editor.commit();
     journal::say(taken(&steps));
@@ -198,8 +212,8 @@ pub fn write_picker(
     draft: Res<Draft>,
     mut browsing: ResMut<Browsing>,
 ) -> Outcome {
-    if ladders.found().is_none() {
-        return Outcome::Refused(NOTHING_SEARCHED_YET.to_owned());
+    if let Some(refusal) = ladders.refuse_if_stale(is_drafted(&draft)) {
+        return Outcome::Refused(refusal);
     }
     if ladders.highlighted_bracket().is_none() {
         return Outcome::Refused(NO_BRACKET.to_owned());
@@ -212,7 +226,11 @@ pub fn write_picker(
 pub fn write_overlay(In(path): In<PathBuf>, world: &mut World) {
     let text = write::base_of(world, &path).and_then(|base| {
         let ladders = world.resource::<Ladders>();
-        let over = &world.resource::<Draft>().plan;
+        let draft = world.resource::<Draft>();
+        if let Some(refusal) = ladders.refuse_if_stale(is_drafted(draft)) {
+            return Err(refusal);
+        }
+        let over = &draft.plan;
         let (swept, bracket) = ladders
             .found()
             .zip(ladders.highlighted_bracket())

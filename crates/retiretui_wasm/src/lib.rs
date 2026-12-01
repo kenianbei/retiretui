@@ -104,7 +104,7 @@ const TYPES: &str = r#"import type {
   Ledger, MarketRuns, MarketWords, Metric, OrderOptions, OrderWords, OverviewView, PersonAction,
   PersonRow, PlacedIssue,
   NewPlanMade, OpenFailure,
-  Projection, ReadRow, RecordAction, RothOwner, ScaledExpense, Searched, Sort, SpendingOptions,
+  Projection, ReadRow, RecordAction, RothOwner, Searched, Sort, SpendingOptions,
   SpendingWords, Step, Summary, TablesView,
   TreatmentClass, ViewWords, Year, YearFigure, YearTables,
 } from "../bindings/index";

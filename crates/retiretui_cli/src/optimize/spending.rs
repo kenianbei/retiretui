@@ -110,7 +110,7 @@ fn spending_text(plan: &Plan, found: &Found, deflated: bool) -> String {
 
 fn write_at_target(out: &Path, plan_path: &Path, plan: &Plan, found: &Found) -> anyhow::Result<()> {
     let base = retiretui_client::files::overlay_base(&DiskStore, out, plan_path)?;
-    let overlay = spending_overlay(&base, plan, &found.at_target.expenses)?;
+    let overlay = spending_overlay(&base, plan, found.at_target.factor)?;
     retiretui_client::files::write_atomic(out, &overlay)?;
     Ok(())
 }

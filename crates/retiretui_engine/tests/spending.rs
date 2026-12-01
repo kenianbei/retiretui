@@ -5,8 +5,8 @@ mod common;
 
 use retiretui_engine::market::{History, Progress, RunError, monte_carlo};
 use retiretui_engine::optimize::{
-    CEILING_STEPS, MAX_FACTOR, Measure, ScaledExpense, SpendingCeiling, apply_spending,
-    spending_ceiling, spending_overlay,
+    CEILING_STEPS, MAX_FACTOR, Measure, SpendingCeiling, apply_spending, spending_ceiling,
+    spending_overlay,
 };
 use retiretui_engine::params::TaxTables;
 use retiretui_engine::plan::{Plan, Scenario};
@@ -43,14 +43,8 @@ fn refusal(found: Result<SpendingCeiling, RunError>) -> Vec<retiretui_engine::pl
 /// `plan` with `id` spent at `amount`.
 fn spending(plan: &Plan, id: &str, amount: i64) -> Plan {
     let mut changed = plan.clone();
-    apply_spending(
-        &mut changed,
-        &[ScaledExpense {
-            id: id.to_owned(),
-            amount,
-            phases: Vec::new(),
-        }],
-    );
+    let expense = changed.expenses.iter_mut().find(|it| it.id == id);
+    expense.expect("a stated expense").amount = amount;
     changed
 }
 
@@ -81,7 +75,7 @@ fn the_ceiling_in_the_plans_own_market_lasts_and_a_hundred_more_does_not() {
     assert_eq!(found.judged.success_rate, None);
 
     let mut at_ceiling = plan.clone();
-    apply_spending(&mut at_ceiling, &found.expenses);
+    apply_spending(&mut at_ceiling, found.factor);
     assert_eq!(found.judged.projection, project(&at_ceiling, &tables));
     assert_eq!(
         found.judged.projection.summary(true).first_unfunded_year,
@@ -147,12 +141,12 @@ fn a_ceiling_held_to_a_share_of_markets_meets_it_and_is_the_lower() {
     };
     assert_eq!(found.baseline.success_rate, rate(&plan));
     let mut at_ceiling = plan.clone();
-    apply_spending(&mut at_ceiling, &found.expenses);
+    apply_spending(&mut at_ceiling, found.factor);
     assert_eq!(found.judged.success_rate, rate(&at_ceiling));
     assert!(found.judged.success_rate >= Some(TARGET));
 
     let mut at_planned = plan.clone();
-    apply_spending(&mut at_planned, &planned.expenses);
+    apply_spending(&mut at_planned, planned.factor);
     assert!(
         rate(&at_planned) < Some(TARGET),
         "what lasts in the plan's own market lasts in fewer than nine in ten"
@@ -236,7 +230,7 @@ fn a_cancelled_search_answers_cancelled() {
 fn overlay_round_trips_into_the_ceilings_projection() {
     let plan = plan_from(RETIREE);
     let found = ceiling_of(&plan, Measure::Planned).unwrap();
-    let overlay = spending_overlay("base.toml", &plan, &found.expenses).unwrap();
+    let overlay = spending_overlay("base.toml", &plan, found.factor).unwrap();
     assert!(
         overlay.starts_with("schema = 1\nbase = \"base.toml\"\n\n[[expenses]]\nid = \"living\"\n"),
         "{overlay}"
@@ -253,7 +247,7 @@ fn overlay_round_trips_into_the_ceilings_projection() {
         merged_plan.validate()
     );
     let mut applied = plan.clone();
-    apply_spending(&mut applied, &found.expenses);
+    apply_spending(&mut applied, found.factor);
     assert_eq!(applied, merged_plan);
     assert_eq!(
         project(&merged_plan, &TaxTables::embedded()),

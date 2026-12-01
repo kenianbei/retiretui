@@ -14,7 +14,7 @@ use retiretui_client::searches::spending::{
 };
 use retiretui_client::searches::{CURRENT_PLAN, page_refusal};
 use retiretui_engine::market::{History, Progress};
-use retiretui_engine::optimize::{ScaledExpense, apply_spending, spending_overlay};
+use retiretui_engine::optimize::{apply_spending, spending_overlay};
 use retiretui_engine::plan::Plan;
 use serde::Serialize;
 use wasm_bindgen::prelude::{JsError, JsValue, wasm_bindgen};
@@ -22,7 +22,7 @@ use wasm_bindgen::prelude::{JsError, JsValue, wasm_bindgen};
 use crate::document::Document;
 use crate::edits::JsEditor;
 use crate::searches::gated;
-use crate::{Bases, JsDocument, from_js, refused, reply, tables, to_js};
+use crate::{Bases, JsDocument, refused, reply, tables, to_js};
 
 static FORM: Form = Form::tool::<Answers>("Target", FIELDS);
 
@@ -40,9 +40,9 @@ pub struct CeilingOption {
     /// Each expense it scales: its name, what the plan states, and what
     /// the ceiling makes it.
     pub items: Vec<[String; 3]>,
-    /// The amounts it makes of the plan's flexible expenses, as it is
-    /// taken or written.
-    pub expenses: Vec<ScaledExpense>,
+    /// What it multiplies the plan's flexible spending by, as it is taken
+    /// or written.
+    pub factor: f64,
     /// What is asked before it is taken into the plan searched.
     pub question: String,
     /// What is said under it: of the ceiling in the plan's own market,
@@ -76,7 +76,7 @@ fn option_of(listed: &Listed, plan: &Plan) -> CeilingOption {
         held_to: listed.held_to.clone(),
         figures: Bases::of(|nominal| listed.cells(plan, !nominal, MoneyForm::Full)),
         items: listed.items(plan, MoneyForm::Full),
-        expenses: listed.ceiling.expenses.clone(),
+        factor: listed.ceiling.factor,
         question: listed.take_question(plan),
         note: note(plan).filter(|_| listed.key == PLANNED),
     }
@@ -152,33 +152,43 @@ impl Document {
         details::rows(&FORM, &answers, &self.draft().plan)
     }
 
-    /// Takes `expenses` into the draft as one step of history, answering
-    /// what was taken.
+    /// Takes a ceiling's `factor` into the draft as one step of history,
+    /// answering what was taken.
     ///
     /// # Errors
     ///
-    /// Where the draft is read-only.
-    pub fn take_spending(&mut self, expenses: &[ScaledExpense]) -> Result<String, String> {
+    /// Where `factor` is not one a ceiling could be, or the draft is
+    /// read-only.
+    pub fn take_spending(&mut self, factor: f64) -> Result<String, String> {
+        let factor = ceiling_factor(factor)?;
         self.step(|plan| {
-            apply_spending(plan, expenses);
-            Ok(taken(expenses.iter().map(|expense| expense.amount).sum()))
+            apply_spending(plan, factor);
+            Ok(taken(plan.flexible_spending()))
         })
     }
 
-    /// `expenses` as a scenario to be written at `out`, its `base` the
-    /// document's file.
+    /// A ceiling's `factor` as a scenario to be written at `out`, its
+    /// `base` the document's file.
     ///
     /// # Errors
     ///
-    /// Where the draft has unsaved edits, `out` is a file the document was
-    /// resolved from, or the scenario does not serialize.
-    pub fn spending_scenario(
-        &self,
-        out: &str,
-        expenses: &[ScaledExpense],
-    ) -> Result<String, String> {
+    /// Where `factor` is not one a ceiling could be, the draft has unsaved
+    /// edits, `out` is a file the document was resolved from, or the
+    /// scenario does not serialize.
+    pub fn spending_scenario(&self, out: &str, factor: f64) -> Result<String, String> {
+        let factor = ceiling_factor(factor)?;
         let base = self.scenario_base(out)?;
-        spending_overlay(&base, &self.draft().plan, expenses).map_err(|error| error.to_string())
+        spending_overlay(&base, &self.draft().plan, factor).map_err(|error| error.to_string())
+    }
+}
+
+/// `factor`, where it is one a ceiling could be: what a page hands across
+/// is any number at all.
+fn ceiling_factor(factor: f64) -> Result<f64, String> {
+    if factor.is_finite() && factor >= 0.0 {
+        Ok(factor)
+    } else {
+        Err(format!("{factor} is not a ceiling's factor"))
     }
 }
 
@@ -218,37 +228,29 @@ impl JsDocument {
         to_js(&self.0.target_read())
     }
 
-    /// Takes `expenses` into the draft as one step of history, answering
-    /// what was taken.
+    /// Takes a ceiling's `factor` into the draft as one step of history,
+    /// answering what was taken.
     ///
     /// # Errors
     ///
-    /// Where the draft is read-only, or `expenses` are not a ceiling's.
+    /// Where `factor` is not one a ceiling could be, or the draft is
+    /// read-only.
     #[wasm_bindgen(js_name = takeSpending)]
-    pub fn take_spending(
-        &mut self,
-        #[wasm_bindgen(unchecked_param_type = "ScaledExpense[]")] expenses: JsValue,
-    ) -> Result<String, JsError> {
-        let expenses: Vec<ScaledExpense> = from_js(expenses)?;
-        self.0.take_spending(&expenses).map_err(refused)
+    pub fn take_spending(&mut self, factor: f64) -> Result<String, JsError> {
+        self.0.take_spending(factor).map_err(refused)
     }
 
-    /// `expenses` as a scenario to be written at `out`, its `base` the
-    /// document's file.
+    /// A ceiling's `factor` as a scenario to be written at `out`, its
+    /// `base` the document's file.
     ///
     /// # Errors
     ///
-    /// Where the draft has unsaved edits, `out` is a file the document was
-    /// made from, `expenses` are not a ceiling's, or the scenario does not
-    /// serialize.
+    /// Where `factor` is not one a ceiling could be, the draft has unsaved
+    /// edits, `out` is a file the document was made from, or the scenario
+    /// does not serialize.
     #[wasm_bindgen(js_name = spendingScenario)]
-    pub fn spending_scenario(
-        &self,
-        out: &str,
-        #[wasm_bindgen(unchecked_param_type = "ScaledExpense[]")] expenses: JsValue,
-    ) -> Result<String, JsError> {
-        let expenses: Vec<ScaledExpense> = from_js(expenses)?;
-        self.0.spending_scenario(out, &expenses).map_err(refused)
+    pub fn spending_scenario(&self, out: &str, factor: f64) -> Result<String, JsError> {
+        self.0.spending_scenario(out, factor).map_err(refused)
     }
 }
 
@@ -312,14 +314,8 @@ mod tests {
         assert_eq!((planned.note, at_target.note), (Some(SPENDS_IT_ALL), None));
         assert_eq!(at_target.held_to, "In 80% of markets");
         assert_eq!(at_target.figures.today.len(), width - 1);
-        assert_eq!(at_target.items.len(), at_target.expenses.len());
+        assert_eq!(at_target.items.len(), 4, "the premiums are essential");
         assert_eq!(at_target.items[1][0], "Living expenses");
-        let ids: Vec<&str> = at_target.expenses.iter().map(|it| it.id.as_str()).collect();
-        assert_eq!(
-            ids,
-            ["housing", "living", "travel", "care"],
-            "the premiums are essential"
-        );
         assert!(at_target.question.starts_with("Set flexible spending to $"));
         assert!(spending(&example(), 2.0).is_err());
     }
@@ -344,16 +340,18 @@ mod tests {
     fn a_ceiling_is_taken_as_one_step_and_written_only_over_the_saved_file() {
         let mut document = opened();
         let reply = spending(&example(), 0.9).expect("searches");
-        let chosen = &reply.options[1].expenses;
+        let chosen = reply.options[1].factor;
+        let stated = document.draft().plan.expenses[1].amount;
         let said = document.take_spending(chosen).expect("taken");
         assert!(said.starts_with("flexible spending is now $"), "{said}");
         let living = &document.draft().plan.expenses[1];
         assert_eq!(
             (living.id.as_str(), living.amount),
-            ("living", chosen[1].amount)
+            ("living", (stated as f64 * chosen).floor() as i64)
         );
         assert_eq!(document.draft().plan.expenses[2].amount, 7_000);
         assert!(document.draft().can_undo());
+        assert!(document.take_spending(f64::NAN).is_err());
         assert_eq!(
             document.spending_scenario("/ceiling.toml", chosen),
             Err(OVERLAY_SAVE_FIRST.to_owned())

@@ -7,8 +7,9 @@ use bevy_input::keyboard::Key;
 use super::*;
 use crate::compare::Compared;
 use crate::support::{
-    Headless, SIZE, answer_back, click, composed_frame, headless_app_at, headless_app_bound,
-    is_asking, press_ctrl, press_key, redrawn, said, scratch_workspace, show, type_text,
+    Headless, SIZE, answer_back, click, commit_edit, composed_frame, headless_app_at,
+    headless_app_bound, is_asking, press_ctrl, press_key, redrawn, said, scratch_workspace, show,
+    type_text,
 };
 
 /// A retiree who spends on what they could cut, a mortgage they could
@@ -230,7 +231,7 @@ fn w_writes_the_highlighted_ceiling_and_compares_it() {
     let expected = spending_overlay(
         "plan.toml",
         &app.world().resource::<Draft>().plan,
-        &ceilings(&app).at_target.expenses,
+        ceilings(&app).at_target.factor,
     )
     .unwrap();
     let write = app.world_mut().run_system_cached(write_picker).unwrap();
@@ -249,6 +250,49 @@ fn w_writes_the_highlighted_ceiling_and_compares_it() {
     assert_eq!(
         said(&app).last().map(String::as_str),
         Some("wrote ceiling.toml, compared")
+    );
+}
+
+#[test]
+fn a_ceiling_searched_before_an_edit_is_not_taken_or_written() {
+    let (_, mut app) = workspace_app(RETIREE);
+    crate::tools::hold::<Ceilings>(&mut app, true);
+    commit_edit(&mut app, |plan| plan.plan.name = Some("changed".to_owned()));
+    app.update();
+    let tool = app.world().resource::<Spending>();
+    assert!(
+        tool.is_running() && tool.found().is_some(),
+        "the last answer stays on show"
+    );
+    let refused = Outcome::Refused(crate::tools::SEARCHED_ANOTHER_PLAN.to_owned());
+    assert_eq!(app.world_mut().run_system_cached(adopt).unwrap(), refused);
+    assert_eq!(
+        app.world_mut().run_system_cached(write_picker).unwrap(),
+        refused
+    );
+    crate::tools::hold::<Ceilings>(&mut app, false);
+    settle(&mut app);
+    assert_eq!(
+        app.world_mut().run_system_cached(adopt).unwrap(),
+        Outcome::Done
+    );
+}
+
+#[test]
+fn a_ceiling_asked_about_is_not_taken_once_the_plan_changes_under_the_question() {
+    let (_, mut app) = workspace_app(RETIREE);
+    let stated = amounts(&app);
+    assert_eq!(
+        app.world_mut().run_system_cached(adopt).unwrap(),
+        Outcome::Done
+    );
+    crate::tools::hold::<Ceilings>(&mut app, true);
+    app.world_mut().resource_mut::<Draft>().plan.plan.name = Some("reloaded".to_owned());
+    answer_yes(&mut app);
+    assert_eq!(amounts(&app), stated);
+    assert_eq!(
+        said(&app).last().map(String::as_str),
+        Some(crate::tools::SEARCHED_ANOTHER_PLAN)
     );
 }
 
