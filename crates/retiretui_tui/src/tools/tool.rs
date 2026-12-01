@@ -12,13 +12,11 @@ use retiretui_engine::plan::Plan;
 use super::{Found, Keyed, NOTHING_SEARCHED_YET, SEARCHED_ANOTHER_PLAN, running_text};
 use crate::edit::Draft;
 
-pub(super) struct Running<R: Found> {
+pub(super) struct Running<R> {
     /// What the search found over the plan it is keyed by.
     pub(super) search: Keyed<Arc<Plan>, Result<R, RunError>>,
     /// How many steps the search takes, where it counts them.
     pub(super) total: Option<usize>,
-    /// What it searches, as its tool keys it.
-    pub(super) key: R::Key,
 }
 
 /// What a search found, on show.
@@ -36,7 +34,7 @@ pub(super) struct Shown<R: Found> {
 pub struct Tool<R: Found> {
     pub(super) running: Option<Running<R>>,
     /// The key last started or taken, which a search by itself is due on
-    /// leaving.
+    /// leaving: while one runs, the key it searches.
     pub(super) searched: Option<R::Key>,
     pub(super) found: Option<Shown<R>>,
     /// Why the last search found nothing, which the pane says in its place.
@@ -126,8 +124,8 @@ impl<R: Found> Tool<R> {
         let plan = Arc::new(plan);
         let searched = Arc::clone(&plan);
         let search = Keyed::spawn(plan, move |progress| work(&searched, progress));
-        self.searched = Some(key.clone());
-        self.running = Some(Running { search, total, key });
+        self.searched = Some(key);
+        self.running = Some(Running { search, total });
     }
 
     pub(super) fn has_answered(&self) -> bool {
@@ -145,9 +143,8 @@ impl<R: Found> Tool<R> {
         let Some(running) = self.running.take() else {
             return;
         };
-        let key = running.key;
         let (plan, found, took) = running.search.join();
-        let Some(found) = found else {
+        let (Some(found), Some(key)) = (found, self.searched.clone()) else {
             return;
         };
         if *plan != draft.plan {

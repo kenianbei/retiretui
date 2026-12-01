@@ -228,16 +228,16 @@ pub fn spending_overlay(base: &str, plan: &Plan, factor: f64) -> Result<String, 
         base: &'a str,
         expenses: Vec<Fragment<'a>>,
     }
-    let flexible = plan.expenses.iter().filter(|expense| expense.is_flexible());
+    let mut scaled = plan.clone();
+    apply_spending(&mut scaled, factor);
+    let flexible = scaled
+        .expenses
+        .iter()
+        .filter(|expense| expense.is_flexible());
     let fragments = flexible.map(|expense| Fragment {
         id: &expense.id,
-        amount: scaled_by(expense.amount, factor),
-        phases: (expense.phases.iter())
-            .map(|phase| Phase {
-                from: phase.from.clone(),
-                amount: scaled_by(phase.amount, factor),
-            })
-            .collect(),
+        amount: expense.amount,
+        phases: expense.phases.clone(),
     });
     Ok(toml::to_string_pretty(&OverlayDocument {
         schema: SCHEMA_VERSION,
