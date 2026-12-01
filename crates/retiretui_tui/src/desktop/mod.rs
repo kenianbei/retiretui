@@ -16,6 +16,8 @@ mod menus;
 mod overlays;
 mod overview;
 mod pill;
+#[cfg(test)]
+mod split;
 mod tabs;
 mod widgets;
 

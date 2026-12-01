@@ -26,7 +26,7 @@ const UNDERLINE: Val = Val::Px(2.0);
 /// Rows the tab row takes in the window, and the key row: a line on
 /// either is padded onto the middle row; the keys are in from the edge
 /// by the body's margin less the edge the row keeps itself.
-const TAB_ROWS: f32 = 2.0;
+pub(super) const TAB_ROWS: f32 = 2.0;
 const ON_MIDDLE: Val = Val::Rem(TAB_ROWS / 2.0 - 0.5);
 const KEY_INSET: u16 = MARGIN.0 - EDGE as u16;
 /// Cells between one tab and the next, and before the first, which is
