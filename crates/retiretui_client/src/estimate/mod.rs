@@ -12,6 +12,8 @@ mod records;
 mod rows;
 mod rules;
 #[cfg(test)]
+mod rules_tests;
+#[cfg(test)]
 mod tests;
 
 use retiretui_engine::estimate::{

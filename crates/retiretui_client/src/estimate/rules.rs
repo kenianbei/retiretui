@@ -34,9 +34,10 @@ pub enum Change {
         /// Where its rows go.
         to: To,
     },
-    /// The payee is listed under a name, with any others given it.
+    /// The payee is listed under a name, with any others given it, and
+    /// the rules written by the name it had follow it.
     Merge {
-        /// The payee, as the estimate normalized it.
+        /// The payee, by the name it is listed under.
         payee: String,
         /// The name.
         name: String,
@@ -236,8 +237,37 @@ fn entries<'a>(file: &'a mut DocumentMut, key: &str) -> Vec<&'a mut dyn TableLik
     }
 }
 
-/// Adds `payee` to the merge named `name`, or makes one.
+/// Lists `payee` under `name`: each merge named `payee` renamed, else
+/// `payee` added to the merge named `name` - and the rules written by
+/// `payee` carried to `name`, which rules match in either case.
 fn merge(file: &mut DocumentMut, payee: &str, name: &str) -> Result<(), String> {
+    let is_joining = (entries(file, PAYEES).iter()).any(|entry| {
+        entry
+            .get(NAME)
+            .and_then(Item::as_value)
+            .is_some_and(|held| reads(held, name))
+    }) || (entries(file, PATTERNS).iter())
+        .any(|entry| is_for_payee(&**entry, name));
+    let mut is_renamed = false;
+    for entry in entries(file, PAYEES) {
+        if entry.get(NAME).and_then(Item::as_str) == Some(payee)
+            && let Some(held) = entry.get_mut(NAME).and_then(Item::as_value_mut)
+        {
+            rewrite(held, name);
+            is_renamed = true;
+        }
+    }
+    if !is_renamed {
+        join(file, payee, name)?;
+    }
+    if !payee.eq_ignore_ascii_case(name) {
+        carry(file, payee, name, is_joining);
+    }
+    Ok(())
+}
+
+/// Adds `payee` to the merge named `name`, or makes one.
+fn join(file: &mut DocumentMut, payee: &str, name: &str) -> Result<(), String> {
     let named = entries(file, PAYEES).into_iter().find(|entry| {
         entry.get(NAME).and_then(Item::as_str) == Some(name) && entry.get(ONE_OF).is_some()
     });
@@ -254,6 +284,52 @@ fn merge(file: &mut DocumentMut, payee: &str, name: &str) -> Result<(), String> 
     entry.insert(NAME, name.into());
     entry.insert(ONE_OF, Value::Array(Array::from_iter([payee])));
     push(file, PAYEES, entry)
+}
+
+/// Restates under `name` each rule written by `payee`; joining a name that
+/// lists others, those that single out no record are taken out instead, so
+/// none comes to say more than it said.
+fn carry(file: &mut DocumentMut, payee: &str, name: &str, is_joining: bool) {
+    let mut dropped = Vec::new();
+    for (at, entry) in entries(file, PATTERNS).into_iter().enumerate() {
+        if is_joining && entry.get(ON).is_none() {
+            let held = entry.get(IS).and_then(Item::as_value);
+            if held.is_some_and(|held| reads(held, payee)) {
+                dropped.push(at);
+            }
+            continue;
+        }
+        restate(entry, payee, name);
+    }
+    for at in dropped.into_iter().rev() {
+        remove(file, at);
+    }
+}
+
+/// Puts `name` wherever `entry` names `payee` whole.
+fn restate(entry: &mut dyn TableLike, payee: &str, name: &str) {
+    let held = entry.get_mut(IS).and_then(Item::as_value_mut);
+    if let Some(held) = held.filter(|held| reads(held, payee)) {
+        rewrite(held, name);
+    }
+    if let Some(list) = entry.get_mut(ONE_OF).and_then(Item::as_array_mut) {
+        for held in list.iter_mut().filter(|held| reads(held, payee)) {
+            rewrite(held, name);
+        }
+    }
+}
+
+/// Whether `held` is the text `text`, letters of either case alike.
+fn reads(held: &Value, text: &str) -> bool {
+    held.as_str()
+        .is_some_and(|held| held.eq_ignore_ascii_case(text))
+}
+
+/// Puts `text` in place of `held`, spaced as `held` was.
+fn rewrite(held: &mut Value, text: &str) {
+    let decor = held.decor().clone();
+    *held = text.into();
+    *held.decor_mut() = decor;
 }
 
 /// Takes out the page's rule ignoring `record`, else its payee's.

@@ -2,7 +2,7 @@
 //! record ignored or counted again, a payee ignored, said to be for a
 //! category or named, and every payee containing some words sorted alike.
 
-use retiretui_engine::estimate::{Reach, Sorted, normalize, reach, sorted_records};
+use retiretui_engine::estimate::{Reach, Sorted, reach, sorted_records};
 
 use serde::Deserialize;
 
@@ -73,13 +73,6 @@ pub fn record_menu(payee: &str, is_ignored: bool) -> [String; 5] {
     ]
 }
 
-/// The payee an action is done to: as the rules name it, and as the
-/// estimate normalized it before any merge.
-struct Target {
-    named: String,
-    normalized: String,
-}
-
 impl Estimator {
     /// Does `action` to the record at `record` behind the row at `at`, or,
     /// with none, to the payee of the row at `at`, answering the change
@@ -98,10 +91,10 @@ impl Estimator {
         let change = match action {
             Action::IgnoreRecord => self.ignoring(at, record.ok_or(NO_RECORD)?)?,
             Action::IgnorePayee => Change::IgnorePayee {
-                payee: self.target(at, record)?.named,
+                payee: self.target(at, record)?,
             },
             Action::PayeeIs(to) => Change::Name {
-                payee: self.target(at, record)?.named,
+                payee: self.target(at, record)?,
                 to,
             },
             Action::Containing(part, to) => {
@@ -111,7 +104,7 @@ impl Estimator {
                 Change::Contains { part, to }
             }
             Action::Name(name) => Change::Merge {
-                payee: self.target(at, record)?.normalized,
+                payee: self.target(at, record)?,
                 name: name.trim().to_owned(),
             },
         };
@@ -123,7 +116,7 @@ impl Estimator {
     /// to, as the rules name it.
     #[must_use]
     pub fn payee(&self, at: usize, record: Option<usize>) -> Option<String> {
-        self.target(at, record).ok().map(|target| target.named)
+        self.target(at, record).ok()
     }
 
     /// What the bucket is called: its expense's name, marked as the
@@ -151,20 +144,14 @@ impl Estimator {
     }
 
     /// The payee of the record at `record` behind the row at `at`, else of
-    /// the row itself.
-    fn target(&self, at: usize, record: Option<usize>) -> Result<Target, String> {
+    /// the row itself, by the name it is listed under.
+    fn target(&self, at: usize, record: Option<usize>) -> Result<String, String> {
         if let Some(index) = record {
             let (_, picked) = self.picked(at, index).ok_or(NO_PAYEE)?;
-            return Ok(Target {
-                normalized: normalize(&picked.row.payee),
-                named: picked.name,
-            });
+            return Ok(picked.name);
         }
         match self.row(at).ok_or(NO_PAYEE)? {
-            Listed::Payee(unknown) => Ok(Target {
-                named: unknown.payee.clone(),
-                normalized: unknown.payee.clone(),
-            }),
+            Listed::Payee(unknown) => Ok(unknown.payee.clone()),
             _ => Err(NO_PAYEE.to_owned()),
         }
     }
