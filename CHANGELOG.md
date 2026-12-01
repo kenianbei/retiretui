@@ -6,6 +6,17 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- In the Spending Estimate, naming a payee that is listed under a merged name
+  renames it, from its row or one of its records, and its category and ignored
+  records follow it to the new name. A payee named into a group of others is
+  sorted as the group is.
+- Counting a record again takes back the estimate's own ignore rule after it was
+  rewritten by hand, such as `30.10` for `30.1`.
+- How far a rule on some words reaches no longer counts records another rule
+  already sorts.
+
 ## [0.7.1] - 2026-11-22
 
 ### Fixed
