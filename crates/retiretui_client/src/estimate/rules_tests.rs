@@ -60,6 +60,48 @@ fn an_ignore_the_page_wrote_is_taken_back_and_a_hand_written_one_is_not() {
     assert!(Change::Unignore(record).applied(by_hand).is_err());
 }
 
+#[test]
+fn the_pages_ignore_is_taken_back_however_its_values_are_written() {
+    let record = Record {
+        payee: "SOMEONE".to_owned(),
+        on: retiretui_engine::plan::PlanDate(jiff::civil::date(2026, 10, 3)),
+        spent: retiretui_engine::estimate::Cents(3010),
+    };
+    let rule = |payee: &str, spent: &str, more: &str| {
+        format!(
+            "[[patterns]]\nis = {payee}\non = 2026-10-03\nspent = {spent}\n{more}ignore = true\n"
+        )
+    };
+    for rewritten in [
+        rule("\"SOMEONE\"", "[30.10, 30.10]", ""),
+        rule("'someone'", "[ 30.1,30.1 ]", ""),
+    ] {
+        let counted = Change::Unignore(record.clone()).applied(&rewritten);
+        assert!(
+            counted.is_ok_and(|text| !text.contains("ignore")),
+            "{rewritten}"
+        );
+    }
+    let whole = Record {
+        spent: retiretui_engine::estimate::Cents(3000),
+        ..record.clone()
+    };
+    let rewritten = rule("\"SOMEONE\"", "[30, 30]", "");
+    assert!(
+        Change::Unignore(whole).applied(&rewritten).is_ok(),
+        "{rewritten}"
+    );
+    for by_hand in [
+        rule("\"SOMEONE\"", "[30.1, 30.1]", "export = \"chase\"\n"),
+        rule("\"SOMEONE\"", "[25, 35]", ""),
+    ] {
+        assert!(
+            Change::Unignore(record.clone()).applied(&by_hand).is_err(),
+            "{by_hand}"
+        );
+    }
+}
+
 /// Two payees merged under one name.
 const ZED: &str = "[[payees]]\nname = \"Zed\"\none_of = [\"ZZQ HELP\", \"ZZQ SHOP\"]\n";
 

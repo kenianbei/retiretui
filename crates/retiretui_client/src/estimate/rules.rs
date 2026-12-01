@@ -357,14 +357,27 @@ fn is_ignoring(entry: &dyn TableLike, payee: &str, record: Option<(PlanDate, Cen
         })
 }
 
-/// Whether two values say the same, letters of either case alike.
+/// Whether two values say the same: text in either case, an amount by its
+/// cents as the engine reads it, anything else as written.
 fn is_same(held: &Value, wanted: &Value) -> bool {
-    if let (Some(held), Some(wanted)) = (held.as_array(), wanted.as_array()) {
-        return held.len() == wanted.len()
-            && held.iter().zip(wanted.iter()).all(|(a, b)| is_same(a, b));
+    let cents = |value: &Value| {
+        (value
+            .as_float()
+            .or_else(|| value.as_integer().map(|whole| whole as f64)))
+        .map(Cents::from_dollars)
+    };
+    match (held, wanted) {
+        (Value::Array(held), Value::Array(wanted)) => {
+            held.len() == wanted.len() && held.iter().zip(wanted.iter()).all(|(a, b)| is_same(a, b))
+        }
+        (Value::String(held), Value::String(wanted)) => {
+            held.value().eq_ignore_ascii_case(wanted.value())
+        }
+        _ => match (cents(held), cents(wanted)) {
+            (Some(held), Some(wanted)) => held == wanted,
+            _ => held.to_string().trim() == wanted.to_string().trim(),
+        },
     }
-    let said = |value: &Value| value.to_string().trim().to_owned();
-    said(held).eq_ignore_ascii_case(&said(wanted))
 }
 
 fn remove(file: &mut DocumentMut, at: usize) {
