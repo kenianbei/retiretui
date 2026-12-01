@@ -28,7 +28,11 @@ fn hold(draft: &mut Draft, form: RowForm, answers: Table) {
 }
 
 fn estimated(plan: &Plan) -> Estimator {
-    let mut estimator = Estimator::new(Patterns::embedded());
+    estimated_with(plan, Patterns::embedded())
+}
+
+fn estimated_with(plan: &Plan, patterns: Patterns) -> Estimator {
+    let mut estimator = Estimator::new(patterns);
     estimator.add("x.csv", CSV).unwrap();
     assert!(estimator.refresh(plan));
     estimator
@@ -178,59 +182,35 @@ fn a_move_and_the_settings_are_kept_in_the_plan() {
     );
 }
 
-#[test]
-fn a_change_is_made_to_the_users_patterns_as_they_wrote_them() {
-    let named = Change::Name {
-        payee: "AL'S \"PLACE\"".to_owned(),
-        to: To::Category(Category::Dining),
-    };
-    let file = "# mine\n[[patterns]]\nmatch = \"SAFEWAY\"\ncategory = \"groceries\"\n";
-    let text = named.applied(file).unwrap();
-    assert!(text.starts_with(file), "{text}");
-    let written: Table = text.parse().unwrap();
-    assert_eq!(
-        written["patterns"][1]["is"].as_str(),
-        Some("AL'S \"PLACE\""),
-        "{text}"
-    );
-
-    let merge = |payee: &str| Change::Merge {
-        payee: payee.to_owned(),
-        name: "Acme".to_owned(),
-    };
-    let text = merge("ACME HELP").applied("").unwrap();
-    let text = merge("ACME SHOP").applied(&text).unwrap();
-    assert_eq!(text.matches("name = ").count(), 1, "{text}");
-    let mut patterns = Patterns::default();
-    patterns.add("test.toml", &text).unwrap();
-    assert_eq!(patterns.name_of("ACME SHOP"), "Acme");
-
-    let inline = "patterns = [{ match = \"X\", category = \"pets\" }]\n";
-    let text = named.applied(inline).unwrap();
-    assert!(text.contains("{ is = "), "kept inline: {text}");
-    assert!(named.applied("patterns = 3").is_err());
+/// The estimate, SOMEONE listed under a merge's name.
+fn merged(plan: &Plan) -> Estimator {
+    let mut patterns = Patterns::embedded();
+    let merge = "[[payees]]\nname = \"Someone Else\"\none_of = [\"SOMEONE\"]\n";
+    patterns.add(PATTERNS_FILE, merge).unwrap();
+    estimated_with(plan, patterns)
 }
 
 #[test]
-fn an_ignore_the_page_wrote_is_taken_back_and_a_hand_written_one_is_not() {
-    let record = Record {
-        payee: "SOMEONE".to_owned(),
-        on: retiretui_engine::plan::PlanDate(jiff::civil::date(2026, 10, 3)),
-        spent: retiretui_engine::estimate::Cents(3010),
-    };
-    let ignored = Change::IgnoreRecord(record.clone()).applied("").unwrap();
-    assert!(ignored.contains("spent = [30.1, 30.1]"), "{ignored}");
-    let counted = Change::Unignore(record.clone()).applied(&ignored).unwrap();
-    assert!(!counted.contains("ignore"), "{counted}");
-    let payee = Change::IgnorePayee {
-        payee: "someone".to_owned(),
-    };
-    let counted = Change::Unignore(record.clone())
-        .applied(&payee.applied("").unwrap())
+fn a_payee_listed_under_a_merge_is_renamed_from_its_row_or_a_record() {
+    let plan = retired();
+    let mut estimator = merged(&plan);
+    let someone = listed(estimator.estimate())
+        .position(|row| matches!(row, Listed::Payee(_)))
         .unwrap();
-    assert!(!counted.contains("ignore"), "the payee's, else: {counted}");
-    let by_hand = "[[patterns]]\nmatch = \"SOME\"\nignore = true\n";
-    assert!(Change::Unignore(record).applied(by_hand).is_err());
+    let mut draft = Draft::new(plan.clone(), false);
+    let mut answers = Table::new();
+    answers.insert("name".to_owned(), Value::String("Pal".to_owned()));
+    answers.insert("category".to_owned(), Value::String("pets".to_owned()));
+    hold(&mut draft, RowForm::Payee, answers);
+    estimator.apply(someone, &draft).unwrap();
+    assert_eq!(estimator.patterns.name_of("SOMEONE"), "Pal");
+    assert!(estimator.refresh(&plan));
+    assert_eq!(estimator.estimate().unknown, [] as [Unknown; 0], "and Pets");
+
+    let mut estimator = merged(&plan);
+    let renamed = estimator.act(someone, Some(0), Action::Name("Pal".to_owned()));
+    assert_eq!(renamed.unwrap().said(), "Someone Else is listed as Pal");
+    assert_eq!(estimator.patterns.name_of("SOMEONE"), "Pal");
 }
 
 #[test]
@@ -320,7 +300,7 @@ fn a_payee_is_moved_named_or_ignored_from_its_record_and_alike_ones_by_words() {
     );
     assert!(estimator.refresh(&plan));
     let reach = estimator.reach("taqueria");
-    assert_eq!((reach.payees, reach.spent), (1, 480));
+    assert_eq!((reach.payees, reach.spent), (0, 0), "its own rule holds it");
     assert_eq!(estimator.reach("  ").payees, 0);
 
     let someone = listed(estimator.estimate())
@@ -357,6 +337,8 @@ fn a_payee_is_moved_named_or_ignored_from_its_record_and_alike_ones_by_words() {
 #[test]
 fn a_space_typed_at_either_end_of_some_words_stays_a_words_edge() {
     let mut estimator = estimated(&retired());
+    let reach = estimator.reach("taqueria");
+    assert_eq!((reach.payees, reach.spent), (1, 480));
     assert_eq!(estimator.reach("ROCK").payees, 1);
     assert_eq!(estimator.reach("ROCK ").payees, 0);
     let to = To::Category(Category::Housing);

@@ -212,7 +212,8 @@ pub fn spent_a_year(plan: &Plan, rows: &[Row], found: &[Sorted]) -> Dollars {
     window.annual(spent)
 }
 
-/// How far a rule matching payees that contain some words reaches.
+/// How far a rule matching payees that contain some words reaches: the
+/// rows no rule of the user's already holds.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Reach {
     /// How many payees, by the names they are listed under.
@@ -222,7 +223,8 @@ pub struct Reach {
 }
 
 /// How far a `match` on `part` reaches among `rows` in the estimate's
-/// window, payees named as `patterns` name them.
+/// window, payees named as `patterns` name them: appended after the user's
+/// rules and the least specific, it takes only the rows none of them holds.
 #[must_use]
 pub fn reach(plan: &Plan, rows: &[Row], patterns: &Patterns, part: &str) -> Reach {
     let part = Part::new(part);
@@ -236,7 +238,7 @@ pub fn reach(plan: &Plan, rows: &[Row], patterns: &Patterns, part: &str) -> Reac
         let name = names
             .entry(&row.payee)
             .or_insert_with(|| patterns.name_of(&row.payee).to_ascii_uppercase());
-        if part.holds(name) {
+        if part.holds(name) && patterns.user(name, row).is_none() {
             payees.insert(name.clone());
             spent += row.spent().dollars() / inflation_factor(plan, row.on.year());
         }
