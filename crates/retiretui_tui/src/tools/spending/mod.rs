@@ -127,6 +127,7 @@ fn spawn_panes(commands: &mut Commands, row: Entity) {
 }
 
 impl Found for Ceilings {
+    type Key = (Plan, toml::Table);
     const NOTHING_SEARCHED: &'static str = spending::NOTHING_SEARCHED;
     const IS_COUNTED: bool = true;
     const LEADING: usize = LEADING;
@@ -164,30 +165,33 @@ impl Tool<Ceilings> {
 fn search_by_itself(
     (draft, session, history, better): (Res<Draft>, Res<Session>, Res<MarketHistory>, Res<Better>),
     shown: ShownSurface,
-    mut searched: Local<Option<(Plan, toml::Table)>>,
     mut tool: ResMut<Spending>,
 ) {
     if !(draft.is_changed() || shown.is_changed() || tool.is_changed()) {
         return;
     }
-    let answers = draft.answers::<Answers>();
-
-    let is_same = |(plan, held): &(Plan, toml::Table)| *plan == draft.plan && *held == answers;
-    if !super::is_due(&draft, searched.as_ref(), is_same) {
+    if !super::is_due(&draft, tool.searched.as_ref(), is_drafted(&draft)) {
         return;
     }
+    let answers = draft.answers::<Answers>();
     if let Some(found) = better.spending(&draft.plan, &answers) {
-        *searched = Some((draft.plan.clone(), answers));
-        tool.take(found.clone());
+        tool.take((draft.plan.clone(), answers), found.clone());
         return;
     }
     let target = spending::target_in(answers.clone());
-    *searched = Some((draft.plan.clone(), answers));
     let (tables, history) = (session.tables.clone(), history.0.clone());
     let total = total(&draft.plan);
-    tool.restart(draft.plan.clone(), total, move |plan, progress| {
+    let key = (draft.plan.clone(), answers);
+    tool.restart(key, draft.plan.clone(), total, move |plan, progress| {
         search(plan, &tables, &history, target, progress)
     });
+}
+
+/// Whether a search's key is what the draft would search now: its plan
+/// and target.
+fn is_drafted(draft: &Draft) -> impl Fn(&(Plan, toml::Table)) -> bool + '_ {
+    let answers = draft.answers::<Answers>();
+    move |(plan, held)| *plan == draft.plan && *held == answers
 }
 
 /// Respawns the expenses of the ceiling the cursor rests on as it or what
@@ -257,7 +261,8 @@ fn say_help(
 /// expenses as the chosen ceiling's. The answer carries the amounts asked
 /// about, so a highlight that moves under the question changes nothing.
 pub fn adopt(tool: Res<Spending>, draft: Res<Draft>, mut confirm: ResMut<Confirm>) -> Outcome {
-    if let Some(refusal) = draft.refuse_if_read_only() {
+    let refusal = draft.refuse_if_read_only();
+    if let Some(refusal) = refusal.or_else(|| tool.refuse_if_stale(is_drafted(&draft))) {
         return Outcome::Refused(refusal);
     }
     let Some(listed) = tool.chosen() else {
@@ -275,7 +280,15 @@ pub fn adopt(tool: Res<Spending>, draft: Res<Draft>, mut confirm: ResMut<Confirm
     Outcome::Done
 }
 
-fn take(In((expenses, said)): In<(Vec<ScaledExpense>, String)>, mut editor: DraftEditor) {
+fn take(
+    In((expenses, said)): In<(Vec<ScaledExpense>, String)>,
+    tool: Res<Spending>,
+    mut editor: DraftEditor,
+) {
+    if let Some(refusal) = tool.refuse_if_stale(is_drafted(&editor.draft)) {
+        journal::warn(refusal);
+        return;
+    }
     apply_spending(&mut editor.draft.plan, &expenses);
     editor.commit();
     journal::say(said);
@@ -289,8 +302,8 @@ pub fn write_picker(
     draft: Res<Draft>,
     mut browsing: ResMut<Browsing>,
 ) -> Outcome {
-    if tool.found().is_none() {
-        return Outcome::Refused(NOTHING_SEARCHED_YET.to_owned());
+    if let Some(refusal) = tool.refuse_if_stale(is_drafted(&draft)) {
+        return Outcome::Refused(refusal);
     }
     write::open_picker(pickers.spending, &draft, &mut browsing)
 }
@@ -299,11 +312,15 @@ pub fn write_picker(
 /// document, and compares the file written.
 pub fn write_overlay(In(path): In<PathBuf>, world: &mut World) {
     let text = write::base_of(world, &path).and_then(|base| {
-        let listed = world
-            .resource::<Spending>()
+        let tool = world.resource::<Spending>();
+        let draft = world.resource::<Draft>();
+        if let Some(refusal) = tool.refuse_if_stale(is_drafted(draft)) {
+            return Err(refusal);
+        }
+        let listed = tool
             .chosen()
             .ok_or_else(|| NOTHING_SEARCHED_YET.to_owned())?;
-        let plan = &world.resource::<Draft>().plan;
+        let plan = &draft.plan;
         spending_overlay(&base, plan, &listed.ceiling.expenses)
             .map_err(|error| format!("not written: {error}"))
     });

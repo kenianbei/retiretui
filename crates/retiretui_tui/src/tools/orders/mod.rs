@@ -10,9 +10,7 @@ use std::path::PathBuf;
 use bevy_app::{App, Update};
 use bevy_ecs::change_detection::DetectChanges;
 use bevy_ecs::entity::Entity;
-use bevy_ecs::prelude::{
-    Commands, In, IntoScheduleConfigs, Local, Query, Res, ResMut, With, World,
-};
+use bevy_ecs::prelude::{Commands, In, IntoScheduleConfigs, Query, Res, ResMut, With, World};
 use bevy_input_focus::InputFocus;
 use retiretui_client::searches::{option_cells, orders};
 use retiretui_engine::optimize::{
@@ -67,6 +65,7 @@ fn spawn_pane(commands: &mut Commands, row: Entity) {
 }
 
 impl Found for OrderSearch {
+    type Key = Plan;
     const NOTHING_SEARCHED: &'static str = orders::NOTHING_SEARCHED;
 
     /// The orders head the rows, the plan's own row named in their place,
@@ -119,21 +118,20 @@ fn search_by_itself(
     draft: Res<Draft>,
     (session, better): (Res<Session>, Res<Better>),
     shown: ShownSurface,
-    mut searched: Local<Option<Plan>>,
     mut orders: ResMut<Orders>,
 ) {
     let is_moved = draft.is_changed() || shown.is_changed() || orders.is_changed();
     let is_ready = is_moved && !orders.is_running();
-    if !is_ready || !super::is_due(&draft, searched.as_ref(), |plan| *plan == draft.plan) {
+    if !is_ready || !super::is_due(&draft, orders.searched.as_ref(), is_drafted(&draft)) {
         return;
     }
-    *searched = Some(draft.plan.clone());
     if let Some(found) = better.order(&draft.plan) {
-        orders.take(found.clone());
+        orders.take(draft.plan.clone(), found.clone());
         return;
     }
     let tables = session.tables.clone();
-    orders.start(draft.plan.clone(), move |plan, progress| {
+    let key = draft.plan.clone();
+    orders.start(key, draft.plan.clone(), move |plan, progress| {
         optimize_order(plan, &tables, progress)
     });
 }
@@ -156,12 +154,18 @@ fn say_help(
     help.show(Page::WithdrawalOrder, &text);
 }
 
+/// Whether a search's key is what the draft would search now: its plan.
+fn is_drafted(draft: &Draft) -> impl Fn(&Plan) -> bool + '_ {
+    |plan| *plan == draft.plan
+}
+
 /// The `take-order` command: asks before restating the plan's withdrawal
 /// order as the chosen candidate's - the highlighted one, or the best while
 /// the baseline is highlighted. The answer carries the order asked about,
 /// so a highlight that moves under the question changes nothing.
 pub fn adopt(orders: Res<Orders>, draft: Res<Draft>, mut confirm: ResMut<Confirm>) -> Outcome {
-    if let Some(refusal) = draft.refuse_if_read_only() {
+    let refusal = draft.refuse_if_read_only();
+    if let Some(refusal) = refusal.or_else(|| orders.refuse_if_stale(is_drafted(&draft))) {
         return Outcome::Refused(refusal);
     }
     let Some(candidate) = orders.chosen() else {
@@ -179,7 +183,11 @@ pub fn adopt(orders: Res<Orders>, draft: Res<Draft>, mut confirm: ResMut<Confirm
     Outcome::Done
 }
 
-fn take(In(order): In<Vec<TreatmentClass>>, mut editor: DraftEditor) {
+fn take(In(order): In<Vec<TreatmentClass>>, orders: Res<Orders>, mut editor: DraftEditor) {
+    if let Some(refusal) = orders.refuse_if_stale(is_drafted(&editor.draft)) {
+        journal::warn(refusal);
+        return;
+    }
     apply_order(&mut editor.draft.plan, &order);
     editor.commit();
     journal::say(orders::taken(&order));
@@ -192,8 +200,8 @@ pub fn write_picker(
     draft: Res<Draft>,
     mut browsing: ResMut<Browsing>,
 ) -> Outcome {
-    if orders.found().is_none() {
-        return Outcome::Refused(NOTHING_SEARCHED_YET.to_owned());
+    if let Some(refusal) = orders.refuse_if_stale(is_drafted(&draft)) {
+        return Outcome::Refused(refusal);
     }
     write::open_picker(pickers.order, &draft, &mut browsing)
 }
@@ -202,8 +210,11 @@ pub fn write_picker(
 /// and compares the file written.
 pub fn write_overlay(In(path): In<PathBuf>, world: &mut World) {
     let text = write::base_of(world, &path).and_then(|base| {
-        let candidate = world
-            .resource::<Orders>()
+        let orders = world.resource::<Orders>();
+        if let Some(refusal) = orders.refuse_if_stale(is_drafted(world.resource::<Draft>())) {
+            return Err(refusal);
+        }
+        let candidate = orders
             .chosen()
             .ok_or_else(|| NOTHING_SEARCHED_YET.to_owned())?;
         order_overlay(&base, &candidate.order).map_err(|error| format!("not written: {error}"))

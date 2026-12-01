@@ -296,9 +296,10 @@ fn an_edit_during_a_search_drops_the_result() {
     let draft = app.world().resource::<Draft>();
     let (options, _) = held(draft).unwrap();
     let plan = draft.plan.clone();
+    let key = (plan.clone(), draft.answers::<Constraints>());
     app.world_mut()
         .resource_mut::<Ladders>()
-        .start(plan, move |plan, progress| {
+        .start(key, plan, move |plan, progress| {
             let sweep = sweep_brackets(plan, &TaxTables::embedded(), &options, progress)?;
             Ok(Swept { sweep, options })
         });
@@ -364,7 +365,7 @@ fn the_highlighted_option_lists_its_ladder_as_the_engine_searched_it() {
 }
 
 #[test]
-fn w_and_t_are_hinted_once_there_is_a_ladder_and_refuse_in_words_before() {
+fn w_and_t_are_hinted_once_there_is_a_ladder_and_refuse_in_words_before_and_after() {
     let (_, mut app) = workspace_app(SIZE);
     hold::<Swept>(&mut app, true);
     show(&mut app, Page::RothConversions);
@@ -386,6 +387,14 @@ fn w_and_t_are_hinted_once_there_is_a_ladder_and_refuse_in_words_before() {
         frame.contains("w write") && frame.contains("t take"),
         "{frame}"
     );
+    commit_edit(&mut app, |plan| plan.plan.start_year = 1000);
+    let refused = || Outcome::Refused(crate::tools::SEARCHED_ANOTHER_PLAN.to_owned());
+    assert_eq!(
+        run_adopt(&mut app),
+        refused(),
+        "left on show over an invalid draft"
+    );
+    assert_eq!(run_write(&mut app), refused());
 }
 
 fn run_adopt(app: &mut App) -> Outcome {

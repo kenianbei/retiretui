@@ -18,6 +18,7 @@ pub fn plugin(app: &mut App) {
 }
 
 impl Found for Runs {
+    type Key = Plan;
     const NOTHING_SEARCHED: &'static str = markets::NOTHING_SEARCHED;
     const IS_COUNTED: bool = true;
     const IS_PLAN_ROW_CHOSEN: bool = true;

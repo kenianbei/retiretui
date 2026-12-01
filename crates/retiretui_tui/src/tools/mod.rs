@@ -69,6 +69,9 @@ pub fn plugin(app: &mut App) {
 }
 
 const NOTHING_SEARCHED_YET: &str = "nothing searched yet";
+/// What a take or write of an answer says once the plan, or what else its
+/// search keys on, has changed since.
+const SEARCHED_ANOTHER_PLAN: &str = "the plan has changed since this was searched";
 
 /// Which commands have nothing to act on yet, so the key row leaves their
 /// hints out; the keys still run, a tool's saying why it refuses.
@@ -104,6 +107,10 @@ impl Idle<'_> {
 /// What a tool's search found, as its options pane lists it: the plan's
 /// own row, then an option per result, best first.
 pub trait Found: Send + Sync + 'static {
+    /// What a search is over: the plan, and whatever else of the draft
+    /// it reads.
+    type Key: Clone + PartialEq + Send + Sync + 'static;
+
     /// What the pane says before anything has been searched.
     const NOTHING_SEARCHED: &'static str;
     /// Whether the search counts its steps, its answer then speaking for
@@ -298,7 +305,11 @@ pub fn hold<R: Found>(app: &mut bevy_app::App, is_held: bool) {
 #[cfg(test)]
 fn settle<R: Found>(app: &mut bevy_app::App) {
     settle_until_idle(app, |app| app.world().resource::<Tool<R>>().is_running());
-    if let Some((_, Some(took))) = &mut app.world_mut().resource_mut::<Tool<R>>().found {
+    let mut tool = app.world_mut().resource_mut::<Tool<R>>();
+    if let Some(tool::Shown {
+        took: Some(took), ..
+    }) = &mut tool.found
+    {
         *took = Duration::ZERO;
     }
     app.update();

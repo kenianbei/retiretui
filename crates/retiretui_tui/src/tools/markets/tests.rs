@@ -191,7 +191,7 @@ fn a_restart_counts_its_runs_and_keeps_the_last_answer_until_it_lands() {
         "../../../../retiretui_engine/tests/fixtures/full.toml"
     ))
     .unwrap();
-    tool.restart(plan, 5, |_, _| {
+    tool.restart(plan.clone(), plan, 5, |_, _| {
         std::thread::sleep(Duration::from_millis(200));
         Err(RunError::Cancelled)
     });

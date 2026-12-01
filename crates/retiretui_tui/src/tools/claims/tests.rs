@@ -384,6 +384,19 @@ fn the_options_come_back_after_nothing_could_be_searched() {
 }
 
 #[test]
+fn claims_searched_before_someone_was_held_are_not_taken_or_written() {
+    let (_, mut app) = workspace_app(&couple());
+    press_key(&mut app, Key::ArrowDown);
+    assert_eq!(
+        app.world_mut().run_system_cached(hold_claim).unwrap(),
+        Outcome::Done
+    );
+    let refused = Outcome::Refused(crate::tools::SEARCHED_ANOTHER_PLAN.to_owned());
+    assert_eq!(run_adopt(&mut app), refused);
+    assert_eq!(run_write(&mut app), refused);
+}
+
+#[test]
 fn a_held_claim_stays_out_of_the_search() {
     let (_, mut app) = workspace_app(&couple());
     press_key(&mut app, Key::ArrowDown);

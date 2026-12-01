@@ -18,7 +18,7 @@ use bevy_app::{App, Update};
 use bevy_ecs::change_detection::DetectChanges;
 use bevy_ecs::entity::Entity;
 use bevy_ecs::hierarchy::ChildOf;
-use bevy_ecs::prelude::{Commands, IntoScheduleConfigs, Local, Query, Res, ResMut, Resource};
+use bevy_ecs::prelude::{Commands, IntoScheduleConfigs, Query, Res, ResMut, Resource};
 use bevy_ui::{FlexDirection, Node, Val};
 use plurimus::core::ratatui_core::style::Style;
 use retiretui_client::searches::markets::{self, Listed, Markets, Zone, zone_of};
@@ -63,7 +63,7 @@ const RUNS_ROWS: f32 = 10.0;
 const ASSUMPTIONS_COLS: f32 = 50.0;
 
 /// What a market tool searches, and how it names what it found.
-pub(crate) trait MarketTool: Found + Markets + Sized {
+pub(crate) trait MarketTool: Found<Key = Plan> + Markets + Sized {
     const PAGE: Page;
     const TOOL_PAGE: &'static super::ToolPage = &super::ToolPage {
         surface: Self::PAGE,
@@ -117,24 +117,26 @@ fn install<R: MarketTool>(app: &mut App) {
 fn search_by_itself<R: MarketTool>(
     (draft, session, history): (Res<Draft>, Res<Session>, Res<MarketHistory>),
     (shown, better): (ShownSurface, Res<Better>),
-    mut searched: Local<Option<Plan>>,
     mut tool: ResMut<Tool<R>>,
 ) {
     let is_ready = draft.is_changed() || shown.is_changed();
-    if !is_ready || !super::is_due(&draft, searched.as_ref(), |plan| *plan == draft.plan) {
+    let is_same = |plan: &Plan| *plan == draft.plan;
+    if !is_ready || !super::is_due(&draft, tool.searched.as_ref(), is_same) {
         return;
     }
-    *searched = Some(draft.plan.clone());
     if let Some(found) = R::found_by(&better, &draft.plan) {
-        tool.take(found);
+        tool.take(draft.plan.clone(), found);
         return;
     }
     let tables = session.tables.clone();
     let history = history.0.clone();
     let total = R::total(&draft.plan);
-    tool.restart(draft.plan.clone(), total, move |plan, progress| {
-        R::search(plan, &tables, &history, progress)
-    });
+    tool.restart(
+        draft.plan.clone(),
+        draft.plan.clone(),
+        total,
+        move |plan, progress| R::search(plan, &tables, &history, progress),
+    );
 }
 
 /// Keeps the runs table's title saying how the plan fares, in the colour
