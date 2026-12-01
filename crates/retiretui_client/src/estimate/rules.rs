@@ -197,12 +197,10 @@ fn replace_payees(file: &mut DocumentMut, payee: &str, rule: InlineTable) -> Res
 
 /// Whether `entry` is a rule the page writes for all of `payee`.
 fn is_for_payee(entry: &dyn TableLike, payee: &str) -> bool {
-    let is_payee =
-        (entry.get(IS).and_then(Item::as_str)).is_some_and(|held| held.eq_ignore_ascii_case(payee));
     let says = entry.get(CATEGORY).is_some()
         || entry.get(BUCKET).is_some()
         || is_ignoring(entry, payee, None);
-    is_payee && entry.len() == 2 && says
+    names(entry, IS, payee) && entry.len() == 2 && says
 }
 
 /// Appends `entry` to the list or tables at `key`, made where there are
@@ -241,16 +239,11 @@ fn entries<'a>(file: &'a mut DocumentMut, key: &str) -> Vec<&'a mut dyn TableLik
 /// `payee` added to the merge named `name` - and the rules written by
 /// `payee` carried to `name`, which rules match in either case.
 fn merge(file: &mut DocumentMut, payee: &str, name: &str) -> Result<(), String> {
-    let is_joining = (entries(file, PAYEES).iter()).any(|entry| {
-        entry
-            .get(NAME)
-            .and_then(Item::as_value)
-            .is_some_and(|held| reads(held, name))
-    }) || (entries(file, PATTERNS).iter())
-        .any(|entry| is_for_payee(&**entry, name));
+    let is_joining = (entries(file, PAYEES).iter()).any(|entry| names(&**entry, NAME, name))
+        || (entries(file, PATTERNS).iter()).any(|entry| is_for_payee(&**entry, name));
     let mut is_renamed = false;
     for entry in entries(file, PAYEES) {
-        if entry.get(NAME).and_then(Item::as_str) == Some(payee)
+        if names(&*entry, NAME, payee)
             && let Some(held) = entry.get_mut(NAME).and_then(Item::as_value_mut)
         {
             rewrite(held, name);
@@ -268,14 +261,14 @@ fn merge(file: &mut DocumentMut, payee: &str, name: &str) -> Result<(), String> 
 
 /// Adds `payee` to the merge named `name`, or makes one.
 fn join(file: &mut DocumentMut, payee: &str, name: &str) -> Result<(), String> {
-    let named = entries(file, PAYEES).into_iter().find(|entry| {
-        entry.get(NAME).and_then(Item::as_str) == Some(name) && entry.get(ONE_OF).is_some()
-    });
+    let named = entries(file, PAYEES)
+        .into_iter()
+        .find(|entry| names(&**entry, NAME, name) && entry.get(ONE_OF).is_some());
     if let Some(list) = named
         .and_then(|entry| entry.get_mut(ONE_OF))
         .and_then(Item::as_array_mut)
     {
-        if !list.iter().any(|held| held.as_str() == Some(payee)) {
+        if !list.iter().any(|held| reads(held, payee)) {
             list.push(payee);
         }
         return Ok(());
@@ -290,19 +283,16 @@ fn join(file: &mut DocumentMut, payee: &str, name: &str) -> Result<(), String> {
 /// lists others, those that single out no record are taken out instead, so
 /// none comes to say more than it said.
 fn carry(file: &mut DocumentMut, payee: &str, name: &str, is_joining: bool) {
-    let mut dropped = Vec::new();
-    for (at, entry) in entries(file, PATTERNS).into_iter().enumerate() {
-        if is_joining && entry.get(ON).is_none() {
-            let held = entry.get(IS).and_then(Item::as_value);
-            if held.is_some_and(|held| reads(held, payee)) {
-                dropped.push(at);
-            }
-            continue;
-        }
-        restate(entry, payee, name);
-    }
-    for at in dropped.into_iter().rev() {
+    let is_whole = |entry: &dyn TableLike| entry.get(ON).is_none();
+    while let Some(at) = (entries(file, PATTERNS).iter())
+        .position(|entry| is_joining && is_whole(&**entry) && names(&**entry, IS, payee))
+    {
         remove(file, at);
+    }
+    for entry in entries(file, PATTERNS) {
+        if !(is_joining && is_whole(&*entry)) {
+            restate(entry, payee, name);
+        }
     }
 }
 
@@ -317,6 +307,12 @@ fn restate(entry: &mut dyn TableLike, payee: &str, name: &str) {
             rewrite(held, name);
         }
     }
+}
+
+/// Whether `entry`'s `key` is the text `text`, letters of either case
+/// alike.
+fn names(entry: &dyn TableLike, key: &str, text: &str) -> bool {
+    (entry.get(key).and_then(Item::as_value)).is_some_and(|held| reads(held, text))
 }
 
 /// Whether `held` is the text `text`, letters of either case alike.
@@ -370,9 +366,7 @@ fn is_same(held: &Value, wanted: &Value) -> bool {
         (Value::Array(held), Value::Array(wanted)) => {
             held.len() == wanted.len() && held.iter().zip(wanted.iter()).all(|(a, b)| is_same(a, b))
         }
-        (Value::String(held), Value::String(wanted)) => {
-            held.value().eq_ignore_ascii_case(wanted.value())
-        }
+        (Value::String(_), Value::String(wanted)) => reads(held, wanted.value()),
         _ => match (cents(held), cents(wanted)) {
             (Some(held), Some(wanted)) => held == wanted,
             _ => held.to_string().trim() == wanted.to_string().trim(),

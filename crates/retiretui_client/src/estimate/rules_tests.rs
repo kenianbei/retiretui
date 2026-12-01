@@ -1,9 +1,19 @@
 //! The edits the page makes to the user's patterns file.
 
-use retiretui_engine::estimate::{Category, Patterns};
+use retiretui_engine::estimate::{Category, Cents, Patterns};
+use retiretui_engine::plan::PlanDate;
 use toml::Table;
 
 use super::{Change, Record, To};
+
+/// SOMEONE's record of $30.10 on 3 October 2026.
+fn someone() -> Record {
+    Record {
+        payee: "SOMEONE".to_owned(),
+        on: PlanDate(jiff::civil::date(2026, 10, 3)),
+        spent: Cents(3010),
+    }
+}
 
 #[test]
 fn a_change_is_made_to_the_users_patterns_as_they_wrote_them() {
@@ -21,16 +31,10 @@ fn a_change_is_made_to_the_users_patterns_as_they_wrote_them() {
         "{text}"
     );
 
-    let merge = |payee: &str| Change::Merge {
-        payee: payee.to_owned(),
-        name: "Acme".to_owned(),
-    };
-    let text = merge("ACME HELP").applied("").unwrap();
-    let text = merge("ACME SHOP").applied(&text).unwrap();
+    let text = merge("ACME HELP", "Acme").applied("").unwrap();
+    let text = merge("ACME SHOP", "Acme").applied(&text).unwrap();
     assert_eq!(text.matches("name = ").count(), 1, "{text}");
-    let mut patterns = Patterns::default();
-    patterns.add("test.toml", &text).unwrap();
-    assert_eq!(patterns.name_of("ACME SHOP"), "Acme");
+    assert_eq!(read(&text).name_of("ACME SHOP"), "Acme");
 
     let inline = "patterns = [{ match = \"X\", category = \"pets\" }]\n";
     let text = named.applied(inline).unwrap();
@@ -40,11 +44,7 @@ fn a_change_is_made_to_the_users_patterns_as_they_wrote_them() {
 
 #[test]
 fn an_ignore_the_page_wrote_is_taken_back_and_a_hand_written_one_is_not() {
-    let record = Record {
-        payee: "SOMEONE".to_owned(),
-        on: retiretui_engine::plan::PlanDate(jiff::civil::date(2026, 10, 3)),
-        spent: retiretui_engine::estimate::Cents(3010),
-    };
+    let record = someone();
     let ignored = Change::IgnoreRecord(record.clone()).applied("").unwrap();
     assert!(ignored.contains("spent = [30.1, 30.1]"), "{ignored}");
     let counted = Change::Unignore(record.clone()).applied(&ignored).unwrap();
@@ -62,11 +62,7 @@ fn an_ignore_the_page_wrote_is_taken_back_and_a_hand_written_one_is_not() {
 
 #[test]
 fn the_pages_ignore_is_taken_back_however_its_values_are_written() {
-    let record = Record {
-        payee: "SOMEONE".to_owned(),
-        on: retiretui_engine::plan::PlanDate(jiff::civil::date(2026, 10, 3)),
-        spent: retiretui_engine::estimate::Cents(3010),
-    };
+    let record = someone();
     let rule = |payee: &str, spent: &str, more: &str| {
         format!(
             "[[patterns]]\nis = {payee}\non = 2026-10-03\nspent = {spent}\n{more}ignore = true\n"
@@ -83,7 +79,7 @@ fn the_pages_ignore_is_taken_back_however_its_values_are_written() {
         );
     }
     let whole = Record {
-        spent: retiretui_engine::estimate::Cents(3000),
+        spent: Cents(3000),
         ..record.clone()
     };
     let rewritten = rule("\"SOMEONE\"", "[30, 30]", "");

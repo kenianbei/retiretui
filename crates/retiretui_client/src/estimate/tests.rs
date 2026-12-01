@@ -28,7 +28,11 @@ fn hold(draft: &mut Draft, form: RowForm, answers: Table) {
 }
 
 fn estimated(plan: &Plan) -> Estimator {
-    let mut estimator = Estimator::new(Patterns::embedded());
+    estimated_with(plan, Patterns::embedded())
+}
+
+fn estimated_with(plan: &Plan, patterns: Patterns) -> Estimator {
+    let mut estimator = Estimator::new(patterns);
     estimator.add("x.csv", CSV).unwrap();
     assert!(estimator.refresh(plan));
     estimator
@@ -183,10 +187,7 @@ fn merged(plan: &Plan) -> Estimator {
     let mut patterns = Patterns::embedded();
     let merge = "[[payees]]\nname = \"Someone Else\"\none_of = [\"SOMEONE\"]\n";
     patterns.add(PATTERNS_FILE, merge).unwrap();
-    let mut estimator = Estimator::new(patterns);
-    estimator.add("x.csv", CSV).unwrap();
-    assert!(estimator.refresh(plan));
-    estimator
+    estimated_with(plan, patterns)
 }
 
 #[test]
