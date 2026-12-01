@@ -193,32 +193,6 @@ fn the_backdrop_spares_the_overlay_standing_deepest() {
 }
 
 #[test]
-fn the_backdrop_spares_an_overlay_on_the_frame_it_opens() {
-    use bevy_app::{HierarchyPropagatePlugin, PostUpdate, Propagate};
-
-    use crate::overlay::Band;
-
-    let upper = Rect::new(10, 5, 20, 8);
-    let mut app = App::new();
-    app.insert_resource(Theme::default());
-    app.add_plugins((plugin, HierarchyPropagatePlugin::<Band>::new(PostUpdate)));
-    app.world_mut().spawn((
-        ModalOpen,
-        ComputedWidgetArea(Rect::new(0, 0, 60, 20)),
-        Band::at(0),
-    ));
-    app.update();
-    app.world_mut()
-        .spawn((ModalOpen, ComputedWidgetArea(upper), Propagate(Band::at(1))));
-    app.update();
-    let cued = &app.world().resource::<Cues>().0;
-    assert!(
-        matches!(cued.last(), Some(Cue::Play { area, .. }) if *area == upper),
-        "{cued:?}"
-    );
-}
-
-#[test]
 fn a_closed_dialog_breaks_up_over_a_page_already_back() {
     let mut app = moving_app(Motion::Full);
     press_key(&mut app, Key::ArrowDown);

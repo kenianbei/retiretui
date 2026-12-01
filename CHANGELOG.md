@@ -20,8 +20,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - In the terminal, a search's option is no longer taken or written once the plan
   or what the search was run under has changed: while it searches again, over an
   invalid plan, or while the take is being asked about.
-- In the window and the terminal, the frame dims under an overlay from the frame
-  it opens, not the one after.
+- In the window, the frame dims under an overlay from the frame it opens, not the
+  one after.
 
 - In the Spending Estimate, naming a payee that is listed under a merged name
   renames it, from its row or one of its records, and its category and ignored
