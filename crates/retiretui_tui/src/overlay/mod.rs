@@ -23,6 +23,8 @@ use bevy_ecs::change_detection::{DetectChanges, Ref};
 use bevy_ecs::prelude::{Component, IntoScheduleConfigs, Mut, Query, Res, With};
 use bevy_ui::{ComputedNode, FlexDirection, Node, Overflow, PositionType, UiRect, UiSystems, Val};
 
+#[cfg(feature = "desktop")]
+pub(crate) use band::BAND_STEP;
 pub use band::Band;
 pub use focus::Focus;
 pub use standing::Standing;

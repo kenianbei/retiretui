@@ -4,7 +4,7 @@
 //! than from the select, whose scrolled column would clip a child - and
 //! answers a click on a row as the terminal answers a press.
 
-use bevy_app::{App, Update};
+use bevy_app::{App, PostUpdate, PropagateSet, Update};
 use bevy_ecs::change_detection::{DetectChanges, DetectChangesMut, Ref};
 use bevy_ecs::hierarchy::ChildOf;
 use bevy_ecs::prelude::{
@@ -13,7 +13,7 @@ use bevy_ecs::prelude::{
 use bevy_input_focus::InputFocus;
 use bevy_ui::{
     BackgroundColor, BorderColor, BorderRadius, ComputedNode, Display, FlexDirection, GlobalZIndex,
-    Node, PositionType, UiGlobalTransform, UiRect, Val,
+    Node, PositionType, UiGlobalTransform, UiRect, UiSystems, Val,
 };
 use plurimus::core::Hidden;
 use plurimus::core::ratatui_core::style::Style;
@@ -35,7 +35,14 @@ pub fn plugin(app: &mut App) {
     app.add_observer(unshadow_the_popup);
     app.add_observer(row_the_item);
     app.add_observer(unrow_the_item);
-    app.add_systems(Update, (place_shadows, paint_rows).in_set(Repainted));
+    app.add_systems(
+        PostUpdate,
+        place_shadows
+            .after(PropagateSet::<Band>::default())
+            .before(UiSystems::Layout)
+            .before(UiSystems::Stack),
+    );
+    app.add_systems(Update, paint_rows.in_set(Repainted));
 }
 
 /// The window's node for a popup or an item.

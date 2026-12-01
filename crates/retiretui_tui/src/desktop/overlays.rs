@@ -3,35 +3,34 @@
 //! topmost, a menu just over it, and a centred box placed in the body's
 //! middle, which the terminal places on whole cells.
 
-use bevy_app::{App, Startup, Update};
+use bevy_app::{App, PostUpdate, PropagateSet, Startup};
 use bevy_color::Alpha;
 use bevy_ecs::change_detection::{DetectChanges, DetectChangesMut};
 use bevy_ecs::hierarchy::ChildOf;
 use bevy_ecs::prelude::{
     Changed, Commands, Component, Entity, IntoScheduleConfigs, Query, Res, With,
 };
-use bevy_ui::{BackgroundColor, Display, GlobalZIndex, Node, PositionType, Val};
+use bevy_ui::{BackgroundColor, Display, GlobalZIndex, Node, PositionType, UiSystems, Val};
 use plurimus::ui::ModalOpen;
 
 use crate::layout::{self, Root, set_display};
 use crate::motion::Motion;
-use crate::overlay::Band;
+use crate::overlay::{BAND_STEP, Band};
 use crate::settings::Settings;
-use crate::theme::{Repainted, Theme};
+use crate::theme::Theme;
 
 /// How far the frame fades under an overlay.
 const DIM: f32 = 0.6;
-/// Overlays are layered three apart: the dim just under each, and a menu
-/// opened from it just over.
-const LAYERS_PER_OVERLAY: i32 = 3;
 
 pub fn plugin(app: &mut App) {
     app.add_systems(Startup, spawn_dim.after(layout::spawn_frame));
     app.add_systems(
-        Update,
+        PostUpdate,
         (raise_the_overlays, dim_the_frame)
             .chain()
-            .in_set(Repainted),
+            .after(PropagateSet::<Band>::default())
+            .before(UiSystems::Layout)
+            .before(UiSystems::Stack),
     );
 }
 
@@ -59,9 +58,10 @@ fn spawn_dim(roots: Query<Entity, With<Root>>, mut commands: Commands) {
     ));
 }
 
-/// The layer of an overlay with `beneath` overlays under it.
+/// The layer of an overlay with `beneath` overlays under it, a band's step
+/// apart: the dim just under each, and a menu opened from it just over.
 const fn overlay_layer(beneath: i32) -> GlobalZIndex {
-    GlobalZIndex(beneath.saturating_add(1).saturating_mul(LAYERS_PER_OVERLAY))
+    GlobalZIndex(beneath.saturating_add(1).saturating_mul(BAND_STEP))
 }
 
 /// The layer of a menu opened over the topmost overlay, or over the page
@@ -116,6 +116,7 @@ mod tests {
     use bevy_ecs::system::RunSystemOnce;
     use bevy_input::keyboard::Key;
 
+    use bevy_app::Propagate;
     use bevy_ecs::prelude::Has;
     use plurimus::core::Hidden;
     use plurimus::widgets::MenuPopup;
@@ -194,5 +195,19 @@ mod tests {
         app.update();
         let (dim, overlays) = layers(&mut app);
         assert_eq!(overlays, vec![dim + 1], "the form over the dim again");
+    }
+
+    #[test]
+    fn an_overlay_is_dimmed_under_on_the_frame_it_opens() {
+        let mut app = headless_app_set(scratch_full_plan(), SIZE, Settings::default());
+        app.add_plugins(plugin);
+        app.world_mut().run_system_once(spawn_dim).unwrap();
+        open(&mut app, Page::Accounts);
+        app.world_mut().spawn((ModalOpen, Propagate(Band::at(1))));
+        app.update();
+        let (dim, overlays) = layers(&mut app);
+        assert_eq!(overlays.len(), 2, "raised as it opens: {overlays:?}");
+        assert_eq!(overlays[1], dim + 1, "the new one over the dim");
+        assert!(overlays[0] < dim, "the form under it");
     }
 }
