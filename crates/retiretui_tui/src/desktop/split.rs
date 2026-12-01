@@ -2,12 +2,13 @@
 //! terminal's do not.
 
 use bevy_app::App;
+use bevy_ecs::prelude::With;
 use bevy_ui::{ComputedNode, Node, Val};
 use plurimus::core::TerminalSize;
 use retiretui_client::ledger::{MONEY_IN, MONEY_OUT, TAX};
 
 use super::{chrome, tabs};
-use crate::layout::node_rows;
+use crate::layout::{TabRow, node_rows};
 use crate::ledger::LedgerView;
 use crate::nav::Page;
 use crate::pane::{FrameRows, Framed};
@@ -57,6 +58,9 @@ fn the_shortest_window_split_keeps_the_money_the_terminal_s_keeps() {
     let money = money_rows(&mut window);
     let dressed = Val::Rem(chrome::FRAME_PADDING.1);
     assert!(money.iter().all(|&(_, top)| top == dressed), "{money:?}");
+    let mut tab_rows = window.world_mut().query_filtered::<&Node, With<TabRow>>();
+    let tab_row = tab_rows.single(window.world()).unwrap();
+    assert_eq!(tab_row.height, Val::Rem(tabs::TAB_ROWS));
     assert_eq!(money.map(|(rows, _)| rows), least);
     window.insert_resource(TerminalSize::new(ROOMY.cols, WINDOW_SPLIT_ROWS - 1));
     window.update();

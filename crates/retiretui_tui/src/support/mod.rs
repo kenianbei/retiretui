@@ -181,6 +181,7 @@ fn headless_app_on(
 
 /// The shell over the plan at `path`, `dress` adding what a skin lays
 /// over the terminal's before anything is spawned.
+#[cfg(feature = "desktop")]
 pub fn headless_app_dressed(
     path: PathBuf,
     size: TerminalSize,
