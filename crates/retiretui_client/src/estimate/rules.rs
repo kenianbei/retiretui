@@ -235,15 +235,16 @@ fn entries<'a>(file: &'a mut DocumentMut, key: &str) -> Vec<&'a mut dyn TableLik
     }
 }
 
-/// Lists `payee` under `name`: each merge named `payee` renamed, else
-/// `payee` added to the merge named `name` - and the rules written by
-/// `payee` carried to `name`, which rules match in either case.
+/// Lists `payee` under `name`: each merge named exactly `payee`, as a
+/// merged payee is listed, renamed, else `payee` added to the merge named
+/// `name` - and the rules written by `payee` carried to `name`, which rules
+/// match in either case.
 fn merge(file: &mut DocumentMut, payee: &str, name: &str) -> Result<(), String> {
     let is_joining = (entries(file, PAYEES).iter()).any(|entry| names(&**entry, NAME, name))
         || (entries(file, PATTERNS).iter()).any(|entry| is_for_payee(&**entry, name));
     let mut is_renamed = false;
     for entry in entries(file, PAYEES) {
-        if names(&*entry, NAME, payee)
+        if entry.get(NAME).and_then(Item::as_str) == Some(payee)
             && let Some(held) = entry.get_mut(NAME).and_then(Item::as_value_mut)
         {
             rewrite(held, name);

@@ -133,6 +133,12 @@ fn a_merges_name_is_renamed_in_place() {
     let text = merge("Zed", "Zed Co").applied(ZED).unwrap();
     assert_eq!(read(&text).name_of("ZZQ HELP"), "Zed Co", "{text}");
     assert_eq!(text.matches("name = ").count(), 1, "{text}");
+    let starbucks = "[[payees]]\nname = \"Starbucks\"\none_of = [\"SBUX\"]\n";
+    for name in ["Starbucks", "starbucks"] {
+        let text = merge("STARBUCKS", name).applied(starbucks).unwrap();
+        assert_eq!(read(&text).name_of("STARBUCKS"), "Starbucks", "{text}");
+        assert_eq!(text.matches("name = ").count(), 1, "joined: {text}");
+    }
     let by_words = "[[payees]]\nname = \"Zed\"\nmatch = \"ZZQ\"\n";
     let text = merge("Zed", "Zed Co").applied(by_words).unwrap();
     assert_eq!(read(&text).name_of("ZZQ SHOP"), "Zed Co", "{text}");
