@@ -58,8 +58,8 @@ fn spawn_dim(roots: Query<Entity, With<Root>>, mut commands: Commands) {
     ));
 }
 
-/// The layer of an overlay with `beneath` overlays under it: a band's
-/// three orders here are the dim just under it, it, and a menu just over.
+/// The layer of an overlay with `beneath` overlays under it, a band's step
+/// apart: the dim just under each, and a menu opened from it just over.
 const fn overlay_layer(beneath: i32) -> GlobalZIndex {
     GlobalZIndex(beneath.saturating_add(1).saturating_mul(BAND_STEP))
 }
