@@ -15,9 +15,8 @@ use crate::support::{
     Headless, ROOMY, headless_app_at, headless_app_dressed, scratch_full_plan, show,
 };
 
-/// The rows of the shortest window that opens on the year: a page of 40
-/// rows, whose table leaves the money its 27, under the window's 6 rows of
-/// tabs, keys and margin.
+/// The shortest window that opens on the year: a 40-row page leaving the
+/// money its 27, under 6 rows of tabs, keys and margin.
 const WINDOW_SPLIT_ROWS: u16 = 46;
 
 /// The Ledger on a window `rows` tall, in the window's chrome.

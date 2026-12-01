@@ -46,7 +46,6 @@ const PANES: [(Said, &str); 3] = [
     (Said::Tax, TAX),
 ];
 
-/// How many panes the money is in.
 pub(super) const MONEY_PANES: u16 = PANES.len() as u16;
 
 /// The rows the three panes keep, borders included, however many
