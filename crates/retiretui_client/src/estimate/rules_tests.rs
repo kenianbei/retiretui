@@ -6,7 +6,6 @@ use toml::Table;
 
 use super::{Change, Record, To};
 
-/// SOMEONE's record of $30.10 on 3 October 2026.
 fn someone() -> Record {
     Record {
         payee: "SOMEONE".to_owned(),
@@ -98,7 +97,6 @@ fn the_pages_ignore_is_taken_back_however_its_values_are_written() {
     }
 }
 
-/// Two payees merged under one name.
 const ZED: &str = "[[payees]]\nname = \"Zed\"\none_of = [\"ZZQ HELP\", \"ZZQ SHOP\"]\n";
 
 /// A category for all of `payee`, and one of its records ignored.

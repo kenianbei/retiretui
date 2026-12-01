@@ -309,8 +309,7 @@ fn restate(entry: &mut dyn TableLike, payee: &str, name: &str) {
     }
 }
 
-/// Whether `entry`'s `key` is the text `text`, letters of either case
-/// alike.
+/// Whether `entry`'s `key` reads `text`, in either case.
 fn names(entry: &dyn TableLike, key: &str, text: &str) -> bool {
     (entry.get(key).and_then(Item::as_value)).is_some_and(|held| reads(held, text))
 }
