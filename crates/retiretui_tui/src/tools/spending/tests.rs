@@ -231,7 +231,7 @@ fn w_writes_the_highlighted_ceiling_and_compares_it() {
     let expected = spending_overlay(
         "plan.toml",
         &app.world().resource::<Draft>().plan,
-        &ceilings(&app).at_target.expenses,
+        ceilings(&app).at_target.factor,
     )
     .unwrap();
     let write = app.world_mut().run_system_cached(write_picker).unwrap();

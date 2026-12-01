@@ -18,7 +18,7 @@ use bevy_ui::{FlexDirection, Node, Val};
 use retiretui_client::searches::spending::{
     self, ABOUT, AT_TARGET, Answers, FIELDS, ITEM_COLUMNS, LEADING, Listed, search, taken, total,
 };
-use retiretui_engine::optimize::{ScaledExpense, apply_spending, spending_overlay};
+use retiretui_engine::optimize::{apply_spending, spending_overlay};
 use retiretui_engine::plan::Plan;
 
 use super::markets::MarketHistory;
@@ -258,7 +258,7 @@ fn say_help(
 }
 
 /// The `take-spending` command: asks before restating the plan's flexible
-/// expenses as the chosen ceiling's. The answer carries the amounts asked
+/// expenses as the chosen ceiling's. The answer carries the factor asked
 /// about, so a highlight that moves under the question changes nothing.
 pub fn adopt(tool: Res<Spending>, draft: Res<Draft>, mut confirm: ResMut<Confirm>) -> Outcome {
     let refusal = draft.refuse_if_read_only();
@@ -268,7 +268,7 @@ pub fn adopt(tool: Res<Spending>, draft: Res<Draft>, mut confirm: ResMut<Confirm
     let Some(listed) = tool.chosen() else {
         return Outcome::Refused(NOTHING_SEARCHED_YET.to_owned());
     };
-    let asked = (listed.ceiling.expenses.clone(), taken(listed.flexible()));
+    let asked = (listed.ceiling.factor, taken(listed.flexible()));
     let answers = vec![
         Answer::closing("Cancel"),
         Answer::running("Take", move |commands| {
@@ -280,16 +280,12 @@ pub fn adopt(tool: Res<Spending>, draft: Res<Draft>, mut confirm: ResMut<Confirm
     Outcome::Done
 }
 
-fn take(
-    In((expenses, said)): In<(Vec<ScaledExpense>, String)>,
-    tool: Res<Spending>,
-    mut editor: DraftEditor,
-) {
+fn take(In((factor, said)): In<(f64, String)>, tool: Res<Spending>, mut editor: DraftEditor) {
     if let Some(refusal) = tool.refuse_if_stale(is_drafted(&editor.draft)) {
         journal::warn(refusal);
         return;
     }
-    apply_spending(&mut editor.draft.plan, &expenses);
+    apply_spending(&mut editor.draft.plan, factor);
     editor.commit();
     journal::say(said);
 }
@@ -321,7 +317,7 @@ pub fn write_overlay(In(path): In<PathBuf>, world: &mut World) {
             .chosen()
             .ok_or_else(|| NOTHING_SEARCHED_YET.to_owned())?;
         let plan = &draft.plan;
-        spending_overlay(&base, plan, &listed.ceiling.expenses)
+        spending_overlay(&base, plan, listed.ceiling.factor)
             .map_err(|error| format!("not written: {error}"))
     });
     write::write(world, path, text);

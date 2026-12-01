@@ -2,7 +2,7 @@
 //! still meet a measure, found by scaling every flexible expense alike and
 //! judging the plan whole at each step.
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
 use super::measure::{Judged, Measure, judge};
 use crate::market::History;
@@ -19,7 +19,7 @@ pub const MAX_FACTOR: f64 = 8.0;
 const SETTLED_WITHIN: f64 = 100.0;
 
 /// One flexible expense at the ceiling.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 pub struct ScaledExpense {
@@ -27,9 +27,6 @@ pub struct ScaledExpense {
     pub id: String,
     /// Its annual amount at the ceiling, in today's dollars.
     pub amount: Dollars,
-    /// Each of its phases' amount at the ceiling, in the plan's order.
-    #[serde(default)]
-    pub phases: Vec<Dollars>,
 }
 
 /// The most flexible spending a measure allows.
@@ -61,7 +58,7 @@ struct Search<'a> {
 impl Search<'_> {
     fn judge_at(&mut self, factor: f64) -> Result<Judged, RunError> {
         let mut candidate = self.plan.clone();
-        apply_spending(&mut candidate, &scaled(self.plan, factor));
+        apply_spending(&mut candidate, factor);
         self.judged += 1;
         judge(
             &candidate,
@@ -128,20 +125,18 @@ fn refused(message: &str) -> RunError {
     RunError::refused("expenses", message)
 }
 
-/// Each flexible expense of `plan` at `factor` times its amount, floored to
-/// the dollar.
+/// `amount` at `factor` times itself, floored to the dollar.
+fn scaled_by(amount: Dollars, factor: f64) -> Dollars {
+    (amount as f64 * factor).floor() as Dollars
+}
+
+/// Each flexible expense of `plan` at `factor` times its amount.
 fn scaled(plan: &Plan, factor: f64) -> Vec<ScaledExpense> {
     let flexible = plan.expenses.iter().filter(|expense| expense.is_flexible());
-    let at = |amount: Dollars| (amount as f64 * factor).floor() as Dollars;
     flexible
         .map(|expense| ScaledExpense {
             id: expense.id.clone(),
-            amount: at(expense.amount),
-            phases: expense
-                .phases
-                .iter()
-                .map(|phase| at(phase.amount))
-                .collect(),
+            amount: scaled_by(expense.amount, factor),
         })
         .collect()
 }
@@ -194,32 +189,32 @@ pub fn spending_ceiling(
     })
 }
 
-/// What a ceiling does to a plan: each scaled expense's `amount` restated,
-/// and each of its phases'.
-pub fn apply_spending(plan: &mut Plan, expenses: &[ScaledExpense]) {
-    for scaled in expenses {
-        let stated = plan.expenses.iter_mut().find(|it| it.id == scaled.id);
-        if let Some(expense) = stated {
-            expense.amount = scaled.amount;
-            for (phase, &amount) in expense.phases.iter_mut().zip(&scaled.phases) {
-                phase.amount = amount;
-            }
+/// What a ceiling's `factor` does to `plan`: every flexible expense's
+/// amount, and each of its phases', multiplied by it and floored to the
+/// dollar - the expenses and phases the plan has now, whatever it had when
+/// the ceiling was searched.
+pub fn apply_spending(plan: &mut Plan, factor: f64) {
+    for expense in plan
+        .expenses
+        .iter_mut()
+        .filter(|expense| expense.is_flexible())
+    {
+        expense.amount = scaled_by(expense.amount, factor);
+        for phase in &mut expense.phases {
+            phase.amount = scaled_by(phase.amount, factor);
         }
     }
 }
 
-/// The scenario overlay for a ceiling over `plan`, as canonical TOML:
-/// `base` plus one `[[expenses]]` fragment per scaled expense, its `id`
-/// and `amount`, and its `phases` whole where it has any.
+/// The scenario overlay for a ceiling's `factor` over `plan`, as canonical
+/// TOML: `base` plus one `[[expenses]]` fragment per flexible expense, its
+/// `id` and scaled `amount`, and its `phases` whole and scaled where it has
+/// any.
 ///
 /// # Errors
 ///
 /// Returns [`PlanError::Serialize`] when serialization fails.
-pub fn spending_overlay(
-    base: &str,
-    plan: &Plan,
-    expenses: &[ScaledExpense],
-) -> Result<String, PlanError> {
+pub fn spending_overlay(base: &str, plan: &Plan, factor: f64) -> Result<String, PlanError> {
     #[derive(Serialize)]
     struct Fragment<'a> {
         id: &'a str,
@@ -233,19 +228,16 @@ pub fn spending_overlay(
         base: &'a str,
         expenses: Vec<Fragment<'a>>,
     }
-    let fragments = expenses.iter().map(|scaled| {
-        let stated = plan.expenses.iter().find(|it| it.id == scaled.id);
-        let phases = stated.into_iter().flat_map(|it| &it.phases).enumerate();
-        Fragment {
-            id: &scaled.id,
-            amount: scaled.amount,
-            phases: phases
-                .map(|(at, phase)| Phase {
-                    from: phase.from.clone(),
-                    amount: scaled.phases.get(at).copied().unwrap_or(phase.amount),
-                })
-                .collect(),
-        }
+    let flexible = plan.expenses.iter().filter(|expense| expense.is_flexible());
+    let fragments = flexible.map(|expense| Fragment {
+        id: &expense.id,
+        amount: scaled_by(expense.amount, factor),
+        phases: (expense.phases.iter())
+            .map(|phase| Phase {
+                from: phase.from.clone(),
+                amount: scaled_by(phase.amount, factor),
+            })
+            .collect(),
     });
     Ok(toml::to_string_pretty(&OverlayDocument {
         schema: SCHEMA_VERSION,

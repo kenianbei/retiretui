@@ -5,7 +5,7 @@ mod common;
 
 use retiretui_engine::optimize::{Measure, apply_spending, spending_ceiling, spending_overlay};
 use retiretui_engine::params::TaxTables;
-use retiretui_engine::plan::{Plan, Scenario};
+use retiretui_engine::plan::{Phase, Plan, Scenario};
 use retiretui_engine::project::project;
 use retiretui_engine::search::Progress;
 
@@ -235,26 +235,42 @@ amount = 1
     assert_issue(&issues(&unowned), "expenses[0].phases[0].from", "owner");
 }
 
-#[test]
-fn the_ceiling_scales_every_phase_and_its_overlay_restates_them() {
-    let text = plan(MOVE_IN_OCTOBER, "");
-    let plan = plan_from(&text);
-    let found = spending_ceiling(
-        &plan,
+/// The most `plan` could spend in its own market.
+fn ceiling_of(plan: &Plan) -> retiretui_engine::optimize::SpendingCeiling {
+    spending_ceiling(
+        plan,
         &TaxTables::embedded(),
         retiretui_engine::market::History::embedded(),
         Measure::Planned,
         &Progress::default(),
     )
-    .unwrap();
-    let scaled = &found.expenses[0];
+    .unwrap()
+}
+
+/// Each phase's amount of `plan`'s first expense.
+fn phase_amounts(plan: &Plan) -> Vec<i64> {
+    plan.expenses[0]
+        .phases
+        .iter()
+        .map(|phase| phase.amount)
+        .collect()
+}
+
+#[test]
+fn the_ceiling_scales_every_phase_and_its_overlay_restates_them() {
+    let text = plan(MOVE_IN_OCTOBER, "");
+    let plan = plan_from(&text);
+    let found = ceiling_of(&plan);
+    let mut applied = plan.clone();
+    apply_spending(&mut applied, found.factor);
+    let scaled = phase_amounts(&applied);
     assert_eq!(
-        scaled.phases,
+        scaled,
         [(24000.0 * found.factor).floor() as i64],
         "{found:?}"
     );
-    assert_ne!(scaled.phases[0], 24000);
-    let overlay = spending_overlay("base.toml", &plan, &found.expenses).unwrap();
+    assert_ne!(scaled[0], 24000);
+    let overlay = spending_overlay("base.toml", &plan, found.factor).unwrap();
     assert!(
         overlay.contains("[[expenses.phases]]\namount = ")
             && overlay.contains("[expenses.phases.from]\ndate = 2029-10-15\n"),
@@ -265,11 +281,27 @@ fn the_ceiling_scales_every_phase_and_its_overlay_restates_them() {
         .expect("a scenario");
     let merged = scenario.apply(toml::from_str(&text).unwrap()).unwrap();
     let merged_plan = Plan::from_toml_table(merged).unwrap();
-    let mut applied = plan.clone();
-    apply_spending(&mut applied, &found.expenses);
     assert_eq!(applied, merged_plan);
     assert_eq!(
         project(&merged_plan, &TaxTables::embedded()),
         found.judged.projection
     );
+}
+
+#[test]
+fn a_phase_added_since_the_ceiling_was_searched_is_scaled_by_it_too() {
+    let plan = plan_from(&plan(MOVE_IN_OCTOBER, ""));
+    let found = ceiling_of(&plan);
+    let mut edited = plan.clone();
+    let from = edited.expenses[0].phases[0].from.clone();
+    let amount = 12_000;
+    edited.expenses[0].phases.insert(0, Phase { from, amount });
+    let at = |amount: i64| (amount as f64 * found.factor).floor() as i64;
+    let overlay = spending_overlay("base.toml", &edited, found.factor).unwrap();
+    assert!(
+        overlay.contains(&format!("amount = {}", at(12_000))),
+        "{overlay}"
+    );
+    apply_spending(&mut edited, found.factor);
+    assert_eq!(phase_amounts(&edited), [at(12_000), at(24_000)]);
 }
