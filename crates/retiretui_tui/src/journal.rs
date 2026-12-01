@@ -11,7 +11,7 @@ use bevy_ecs::prelude::{
     IntoScheduleConfigs, Message, MessageReader, MessageWriter, Res, ResMut, Resource,
 };
 use bevy_ecs::schedule::SystemSet;
-use jiff::Zoned;
+use jiff::ZonedDateTime;
 use tracing::field::{Field, Visit};
 use tracing::{Event, Level, Subscriber};
 use tracing_subscriber::Layer;
@@ -35,7 +35,7 @@ pub fn warn(text: impl AsRef<str>) {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {
-    pub at: Zoned,
+    pub at: ZonedDateTime,
     pub level: Level,
     pub text: String,
 }
@@ -97,7 +97,7 @@ impl<S: Subscriber> Layer<S> for Recorder {
         let mut said = Words::default();
         event.record(&mut said);
         self.0.record(Entry {
-            at: Zoned::now(),
+            at: ZonedDateTime::now(),
             level: *event.metadata().level(),
             text: said.text,
         });
