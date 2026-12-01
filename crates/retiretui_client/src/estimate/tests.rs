@@ -299,7 +299,7 @@ fn a_payee_is_moved_named_or_ignored_from_its_record_and_alike_ones_by_words() {
     );
     assert!(estimator.refresh(&plan));
     let reach = estimator.reach("taqueria");
-    assert_eq!((reach.payees, reach.spent), (1, 480));
+    assert_eq!((reach.payees, reach.spent), (0, 0), "its own rule holds it");
     assert_eq!(estimator.reach("  ").payees, 0);
 
     let someone = listed(estimator.estimate())
@@ -336,6 +336,8 @@ fn a_payee_is_moved_named_or_ignored_from_its_record_and_alike_ones_by_words() {
 #[test]
 fn a_space_typed_at_either_end_of_some_words_stays_a_words_edge() {
     let mut estimator = estimated(&retired());
+    let reach = estimator.reach("taqueria");
+    assert_eq!((reach.payees, reach.spent), (1, 480));
     assert_eq!(estimator.reach("ROCK").payees, 1);
     assert_eq!(estimator.reach("ROCK ").payees, 0);
     let to = To::Category(Category::Housing);
