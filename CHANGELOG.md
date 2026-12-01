@@ -22,7 +22,6 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   invalid plan, or while the take is being asked about.
 - In the window, the frame dims under an overlay from the frame it opens, not the
   one after.
-
 - In the Spending Estimate, naming a payee that is listed under a merged name
   renames it, from its row or one of its records, and its category and ignored
   records follow it to the new name. A payee named into a group of others is
