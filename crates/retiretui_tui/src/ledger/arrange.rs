@@ -86,21 +86,14 @@ impl Shape {
     }
 }
 
-/// The lines the money panes show between them at least, under a table.
+/// The lines the money panes show between them at least: a page opens on
+/// the year under the table where what a landscape table leaves holds them,
+/// each pane in its frame, and on the table alone where it does not.
 const MONEY_LEAST_LINES: u16 = 15;
 
 /// The rows of a terminal of `size` its pages are laid out in.
 fn page_rows(size: TerminalSize, chrome: ChromeRows) -> u16 {
     size.rows.saturating_sub(chrome.0)
-}
-
-/// Whether a page `page` rows tall opens on the year under the table: what
-/// a landscape table leaves holds the money panes at their least, each in
-/// its frame. A shorter one opens on the table alone.
-fn has_room_for_year(page: u16, frame: FrameRows) -> bool {
-    let left = page - Shape::Landscape.table_rows(page);
-    let frames = MONEY_PANES * frame.0;
-    left >= MONEY_LEAST_LINES + frames
 }
 
 /// Settles the shape as the terminal is resized, and the view a terminal
@@ -117,7 +110,9 @@ fn measure(
         return;
     }
     shape.set_if_neq(Shape::of(*size));
-    let is_split = has_room_for_year(page_rows(*size, *chrome), *frame);
+    let page = page_rows(*size, *chrome);
+    let left = page - Shape::Landscape.table_rows(page);
+    let is_split = left >= MONEY_LEAST_LINES + MONEY_PANES * frame.0;
     if was_split.replace(is_split) != Some(is_split) {
         view.set_if_neq(if is_split {
             LedgerView::Year

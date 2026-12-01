@@ -179,6 +179,18 @@ fn headless_app_on(
     headless_app_from(Arc::new(DiskStore), path, size, settings, today)
 }
 
+/// The shell over the plan at `path`, `dress` adding what a skin lays
+/// over the terminal's before anything is spawned.
+pub fn headless_app_dressed(
+    path: PathBuf,
+    size: TerminalSize,
+    dress: impl FnOnce(&mut App),
+) -> Headless {
+    let mut app = assembled(Arc::new(DiskStore), path, size, Settings::still(), TODAY);
+    dress(&mut app);
+    started(app)
+}
+
 fn headless_app_from(
     store: Arc<dyn Store>,
     path: PathBuf,
@@ -186,6 +198,16 @@ fn headless_app_from(
     settings: Settings,
     today: Today,
 ) -> Headless {
+    started(assembled(store, path, size, settings, today))
+}
+
+fn assembled(
+    store: Arc<dyn Store>,
+    path: PathBuf,
+    size: TerminalSize,
+    settings: Settings,
+    today: Today,
+) -> App {
     let session = Session::at(Arc::clone(&store), path, TaxTables::embedded());
     let (projected, files) = watch::load_session(&session, today).unwrap();
     let mut app = App::new();
@@ -202,6 +224,11 @@ fn headless_app_from(
     app.insert_resource(watch::Watch::new(store, files));
     crate::add_tui(&mut app, crate::cells::plugin);
     app.insert_resource(Searches(false));
+    app
+}
+
+/// Starts `app`, its journal listened to for as long as it runs.
+fn started(mut app: App) -> Headless {
     let inbox = app.world().resource::<Inbox>().clone();
     let subscriber = tracing_subscriber::registry().with(journal::layer(inbox));
     let listening = tracing::subscriber::set_default(subscriber);
