@@ -136,7 +136,7 @@ impl Today {
     /// The year the clock says it is.
     #[must_use]
     pub fn now() -> Self {
-        Self(jiff::Zoned::now().date().year())
+        Self(jiff::ZonedDateTime::now().date().year())
     }
 }
 
