@@ -155,7 +155,7 @@ fn runs_table(first: &str, entries: &[RunEntry]) -> String {
             ]
         })
         .collect();
-    align(&header, &rows)
+    align(&header, &rows, &[0])
 }
 
 fn monte_carlo_text(reply: &MonteCarloReply) -> String {
@@ -183,7 +183,7 @@ fn monte_carlo_text(reply: &MonteCarloReply) -> String {
         reply.draw,
         reply.seed,
         runs_table("market", &reply.markets),
-        align(&header, &rows),
+        align(&header, &rows, &[]),
     )
 }
 

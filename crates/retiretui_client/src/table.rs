@@ -18,9 +18,14 @@ pub(crate) const SUMMARY_LABELS: [&str; 9] = [
 ];
 
 /// A table with one summary per row: `leading` labels head the cells each
-/// row brings of its own, the summary figures after them.
+/// row brings of its own, the summary figures after them. The leading
+/// columns at `text` stand on the left, as [`align`] puts them.
 #[must_use]
-pub fn summary_table(leading: &[&str], rows: Vec<(Vec<String>, Summary)>) -> String {
+pub fn summary_table(
+    leading: &[&str],
+    text: &[usize],
+    rows: Vec<(Vec<String>, Summary)>,
+) -> String {
     let header: Vec<String> = leading
         .iter()
         .chain(SUMMARY_LABELS.iter())
@@ -33,7 +38,7 @@ pub fn summary_table(leading: &[&str], rows: Vec<(Vec<String>, Summary)>) -> Str
             cells
         })
         .collect();
-    align(&header, &rows)
+    align(&header, &rows, text)
 }
 
 /// One table row of a summary's figures, in [`SUMMARY_LABELS`] order.
@@ -193,12 +198,14 @@ pub fn display_dollars(amount: Dollars, deflator: f64, nominal: bool) -> String 
     basis_amount(amount, deflator, nominal).to_string()
 }
 
-/// A table of `header` over `rows`, each column padded to its widest cell.
-pub fn align(header: &[String], rows: &[Vec<String>]) -> String {
-    let mut widths: Vec<usize> = header.iter().map(String::len).collect();
+/// A table of `header` over `rows`, each column padded to its widest cell
+/// in characters: the columns at `text` on the left, the rest on the right.
+#[must_use]
+pub fn align(header: &[String], rows: &[Vec<String>], text: &[usize]) -> String {
+    let mut widths: Vec<usize> = header.iter().map(|cell| cell.chars().count()).collect();
     for row in rows {
         for (i, cell) in row.iter().enumerate() {
-            widths[i] = widths[i].max(cell.len());
+            widths[i] = widths[i].max(cell.chars().count());
         }
     }
     let mut lines = Vec::with_capacity(rows.len() + 1);
@@ -206,7 +213,14 @@ pub fn align(header: &[String], rows: &[Vec<String>]) -> String {
         let line: Vec<String> = cells
             .iter()
             .enumerate()
-            .map(|(i, cell)| format!("{cell:>width$}", width = widths[i]))
+            .map(|(i, cell)| {
+                let width = widths[i];
+                if text.contains(&i) {
+                    format!("{cell:<width$}")
+                } else {
+                    format!("{cell:>width$}")
+                }
+            })
             .collect();
         lines.push(line.join("  ").trim_end().to_owned());
     }
@@ -217,4 +231,20 @@ pub fn align(header: &[String], rows: &[Vec<String>]) -> String {
 #[must_use]
 pub fn percentile_label(percentile: u8) -> String {
     format!("{percentile}th percentile")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::align;
+
+    #[test]
+    fn text_columns_stand_left_and_are_measured_in_characters() {
+        let owned = |cells: &[&str]| cells.iter().map(|&cell| cell.to_owned()).collect();
+        let header: Vec<String> = owned(&["plan", "net"]);
+        let rows: Vec<Vec<String>> = vec![owned(&["Retraité", "5"]), owned(&["Early", "1200"])];
+        assert_eq!(
+            align(&header, &rows, &[0]),
+            "plan       net\nRetraité     5\nEarly     1200\n"
+        );
+    }
 }

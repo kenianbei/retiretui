@@ -133,14 +133,13 @@ pub fn run(args: &EstimateArgs) -> anyhow::Result<()> {
 /// left-aligned so the nesting shows.
 fn estimate_text(found: &Estimate) -> String {
     let header = estimate::COLUMNS.map(str::to_lowercase);
-    let header: Vec<&str> = header.iter().map(String::as_str).collect();
     let rows: Vec<Vec<String>> = listed(found)
         .map(|row| row.cells(MoneyForm::Full).to_vec())
         .collect();
     format!(
         "{}\n{}",
         estimate::summary(found, MoneyForm::Full),
-        tabled(&header, rows, &[0])
+        align(&header, &rows, &[0])
     )
 }
 
@@ -153,24 +152,12 @@ fn records_text(found: &RecordsReply) -> String {
     format!(
         "{}\n{}",
         found.heading(),
-        tabled(&RecordReply::COLUMNS, rows, &RECORD_TEXT_COLUMNS)
+        align(
+            &RecordReply::COLUMNS.map(str::to_owned),
+            &rows,
+            &RECORD_TEXT_COLUMNS
+        )
     )
-}
-
-/// `rows` under `header`, the columns at `left` left-aligned and the rest
-/// right.
-fn tabled(header: &[&str], mut rows: Vec<Vec<String>>, left: &[usize]) -> String {
-    let mut header: Vec<String> = header.iter().map(|&cell| cell.to_owned()).collect();
-    for &at in left {
-        let width = (rows.iter().map(|row| row[at].len()))
-            .chain([header[at].len()])
-            .max()
-            .unwrap_or_default();
-        for cells in rows.iter_mut().chain([&mut header]) {
-            cells[at] = format!("{:<width$}", cells[at]);
-        }
-    }
-    align(&header, &rows)
 }
 
 fn write_applied(

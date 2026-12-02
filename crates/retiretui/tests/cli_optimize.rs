@@ -81,7 +81,7 @@ fn optimize_claims_ranks_the_grid_and_writes_the_best() {
     assert!(ranked.status.success(), "{ranked:?}");
     let stdout = String::from_utf8(ranked.stdout).unwrap();
     let header = stdout.lines().next().unwrap();
-    assert!(header.trim_start().starts_with("rank"), "{stdout}");
+    assert!(header.starts_with("rank "), "{stdout}");
     assert!(header.contains(" ss "), "{stdout}");
     assert!(
         stdout.lines().nth(1).unwrap().starts_with("baseline"),
@@ -161,7 +161,7 @@ fn optimize_order_ranks_the_orders_and_writes_the_best() {
     let stdout = String::from_utf8(ranked.stdout).unwrap();
     let mut lines = stdout.lines();
     let header = lines.next().unwrap();
-    assert!(header.trim_start().starts_with("rank"), "{stdout}");
+    assert!(header.starts_with("rank "), "{stdout}");
     assert!(header.contains(" order "), "{stdout}");
     let baseline = lines.next().unwrap();
     assert!(
@@ -169,7 +169,7 @@ fn optimize_order_ranks_the_orders_and_writes_the_best() {
         "{stdout}"
     );
     let best = lines.next().unwrap();
-    assert!(best.trim_start().starts_with("1  "), "{stdout}");
+    assert!(best.starts_with("1 "), "{stdout}");
     assert!(lines.count() >= 1, "more than one order: {stdout}");
 
     let overlay = dir.join("best.toml");
@@ -300,9 +300,12 @@ fn optimize_spending_finds_both_ceilings_and_writes_the_one_at_the_target() {
     assert!(found.status.success(), "{found:?}");
     let stdout = String::from_utf8(found.stdout).unwrap();
     let mut lines = stdout.lines();
-    let header = lines.next().unwrap().trim_start();
-    assert!(
-        header.starts_with("held to  flexible  change  success"),
+    let header = lines.next().unwrap();
+    let words: Vec<&str> = header.split_whitespace().collect();
+    assert!(header.starts_with("held to "), "{stdout}");
+    assert_eq!(
+        words[..5],
+        ["held", "to", "flexible", "change", "success"],
         "{stdout}"
     );
     let baseline: Vec<&str> = lines.next().unwrap().split_whitespace().collect();
@@ -316,7 +319,9 @@ fn optimize_spending_finds_both_ceilings_and_writes_the_one_at_the_target() {
         flexible.parse::<i64>().unwrap() < 40_000,
         "the plan runs short: {stdout}"
     );
-    assert!(stdout.contains("living  40000"), "{stdout}");
+    let living = stdout.lines().find(|line| line.starts_with("living "));
+    let living: Vec<&str> = living.unwrap().split_whitespace().collect();
+    assert_eq!(living[..2], ["living", "40000"], "{stdout}");
     assert!(
         stdout.trim_end().ends_with(&format!("wrote {overlay}")),
         "{stdout}"

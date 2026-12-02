@@ -90,7 +90,7 @@ fn sweep_table(sweep: &BracketSweep, deflated: bool) -> String {
         ];
         (cells, bracket.optimized.summary(deflated))
     }));
-    summary_table(&["bracket", "converted"], rows)
+    summary_table(&["bracket", "converted"], &[0], rows)
 }
 
 fn run_single(
@@ -143,7 +143,7 @@ fn ladder_table(steps: &[LadderStep], optimized: &Projection, nominal: bool) -> 
             ]
         })
         .collect();
-    align(&header, &rows)
+    align(&header, &rows, &[1])
 }
 
 fn comparison_table(ladder: &OptimizedLadder, deflated: bool) -> String {
@@ -154,6 +154,7 @@ fn comparison_table(ladder: &OptimizedLadder, deflated: bool) -> String {
     ];
     summary_table(
         &["plan", "converted"],
+        &[0],
         vec![
             (baseline, ladder.baseline.summary(deflated)),
             (optimized, ladder.ladder.optimized.summary(deflated)),

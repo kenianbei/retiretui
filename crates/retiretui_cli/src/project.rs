@@ -66,7 +66,7 @@ fn render_table(plan: &Plan, projection: &Projection, args: &ProjectArgs) -> Str
         .iter()
         .map(|row| format_row(plan, row, &columns, args.nominal))
         .collect();
-    align(&header, &rows)
+    align(&header, &rows, &[])
 }
 
 fn balance_columns(plan: &Plan, by_account: bool) -> Vec<Column> {
