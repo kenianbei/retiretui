@@ -446,7 +446,6 @@ mod redraw_tests {
     use super::*;
     use crate::support::{SIZE, headless_app, show};
 
-    /// The redraws asked for in one frame.
     fn redraws_in_a_frame(app: &mut App) -> usize {
         app.world_mut()
             .resource_mut::<Messages<RequestRedraw>>()

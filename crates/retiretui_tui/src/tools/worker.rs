@@ -144,9 +144,8 @@ mod deferred {
 }
 
 /// Asks for the next frame while `is_working` says `W` holds work under
-/// way or not yet taken, so that the window draws it as it happens and
-/// takes its answer as it lands; run last, it counts work spawned in the
-/// frame.
+/// way or not yet taken, so the window draws it and takes its answer as
+/// it lands; run last, so that work spawned in the frame counts.
 pub(crate) fn redraw_while<W: Resource>(
     is_working: fn(&W) -> bool,
 ) -> impl FnMut(Res<W>, MessageWriter<RequestRedraw>) + Send + Sync + 'static {
