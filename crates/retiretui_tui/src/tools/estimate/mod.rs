@@ -95,14 +95,8 @@ pub fn plugin(app: &mut App) {
 
 /// The exports the session holds and what they say the draft spends,
 /// named by the user's patterns.
-#[derive(Resource)]
+#[derive(Resource, Default)]
 pub struct Held(pub Estimator);
-
-impl Default for Held {
-    fn default() -> Self {
-        Self(Estimator::new())
-    }
-}
 
 /// The user's patterns file a payee named on the page is remembered in;
 /// none where there is no machine to keep one.

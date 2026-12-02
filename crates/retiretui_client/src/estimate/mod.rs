@@ -131,9 +131,9 @@ pub enum Applied {
 }
 
 /// What a session holds for the tool: the exports, the user's patterns
-/// file and the patterns it and the embedded table name their payees by,
-/// and what they say the plan last estimated over spends, with whatever
-/// its proposals were edited to since.
+/// file, the patterns that name their payees, and what they say the plan
+/// last estimated over spends, with whatever its proposals were edited to
+/// since.
 #[derive(Debug, Clone)]
 pub struct Estimator {
     exports: Exports,
@@ -175,12 +175,10 @@ impl Estimator {
     ///
     /// Where `text` does not read as a patterns file.
     pub fn over(file: &str, text: &str) -> Result<Self, PatternError> {
-        let mut patterns = Patterns::embedded();
-        patterns.add(file, text)?;
         Ok(Self {
             file: file.to_owned(),
             text: text.to_owned(),
-            patterns,
+            patterns: parsed(file, text)?,
             ..Self::new()
         })
     }
@@ -278,13 +276,19 @@ impl Estimator {
     /// Where the change cannot be made to them, in its words.
     fn make(&mut self, change: &Change) -> Result<(), String> {
         let text = change.applied(&self.text)?;
-        let mut patterns = Patterns::embedded();
-        (patterns.add(&self.file, &text)).map_err(|error| error.to_string())?;
+        self.patterns = parsed(&self.file, &text).map_err(|error| error.to_string())?;
         self.text = text;
-        self.patterns = patterns;
         self.over = None;
         Ok(())
     }
+}
+
+/// `text`, the user's patterns file named `file`, before the embedded
+/// table.
+fn parsed(file: &str, text: &str) -> Result<Patterns, PatternError> {
+    let mut patterns = Patterns::embedded();
+    patterns.add(file, text)?;
+    Ok(patterns)
 }
 
 /// The overlay over `base` that makes `plan` into itself with the

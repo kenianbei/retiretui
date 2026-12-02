@@ -182,8 +182,8 @@ pub(super) fn read_user_patterns(
     let read = (session.store.read_if_present(path))
         .map_err(|error| error.to_string())
         .and_then(|text| {
-            let text = text.unwrap_or_default();
-            Estimator::over(&session::file_name(path), &text).map_err(|error| error.to_string())
+            Estimator::over(&session::file_name(path), &text.unwrap_or_default())
+                .map_err(|error| error.to_string())
         });
     match read {
         Ok(estimator) => held.0 = estimator,
