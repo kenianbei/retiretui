@@ -12,7 +12,7 @@ use super::*;
 use crate::compare::Compared;
 use crate::support::{
     Headless, SETTLING_TICKS, SIZE, answer_back, composed_frame, headless_app_at, is_asking,
-    is_browsing, picker_rows, press_key, said, scratch_workspace, show, type_text,
+    is_browsing, picker_rows, press_key, said, scratch_dir, scratch_workspace, show, type_text,
 };
 
 const CHASE: &str = include_str!("../../../../retiretui_engine/tests/fixtures/bank/chase.csv");
@@ -142,26 +142,19 @@ fn an_export_is_picked_by_its_extension_and_dropped_from_the_files() {
 #[test]
 fn exports_of_one_name_in_two_directories_are_two_exports() {
     let (dir, mut app) = workspace_app();
-    let outside = scratch_workspace(crate::support::TEST_PLAN).join("chase.csv");
-    std::fs::write(&outside, CHASE).unwrap();
+    let outside = scratch_dir().join("chase.csv");
     let picked = [dir.join("a/chase.csv"), dir.join("b/chase.csv")];
     for path in picked.iter().chain([&picked[0], &outside]) {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, CHASE).unwrap();
-        let world = app.world_mut();
-        world
+        app.world_mut()
             .run_system_cached_with(add_export, path.clone())
             .unwrap();
     }
-    let held = app.world().resource::<Held>();
-    let names: Vec<_> = held
-        .0
-        .exports()
-        .listed()
-        .map(|(name, _)| name.to_owned())
-        .collect();
+    let exports = app.world().resource::<Held>().0.exports();
+    let names: Vec<_> = exports.listed().map(|(name, _)| name).collect();
     let outside = outside.display().to_string();
-    assert_eq!(names, ["b/chase.csv", "a/chase.csv", outside.as_str()]);
+    assert_eq!(names, ["b/chase.csv", "a/chase.csv", &outside]);
     for _ in 0..SETTLING_TICKS {
         app.update();
     }
