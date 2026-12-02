@@ -193,8 +193,9 @@ impl PlanServer {
     /// household ends with. A class the plan leaves out stays out, accounts
     /// with a `drain_priority` still drain first, and orders that project
     /// alike are one candidate. The best order is returned as a scenario
-    /// overlay document restating `[plan] withdrawal_order` and, with
-    /// `write_to`, stored through the validated write gate.
+    /// overlay document stating `[plan] withdrawal_order` where it differs
+    /// from the plan's and, with `write_to`, stored through the validated
+    /// write gate.
     #[tool]
     fn optimize_order(
         &self,
@@ -220,8 +221,9 @@ impl PlanServer {
     /// in `success` of its Monte Carlo markets, a run succeeding as
     /// `monte_carlo` counts it. A plan that falls short is answered with
     /// less than it spends. The ceiling at `success` is returned as a
-    /// scenario overlay document restating each scaled expense's `amount`
-    /// and, with `write_to`, stored through the validated write gate.
+    /// scenario overlay document stating each expense's `amount` and
+    /// `phases` the ceiling changes and, with `write_to`, stored through the
+    /// validated write gate.
     #[tool]
     fn optimize_spending(
         &self,

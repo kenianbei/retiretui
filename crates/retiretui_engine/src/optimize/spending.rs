@@ -7,7 +7,7 @@ use serde::Serialize;
 use super::measure::{Judged, Measure, judge};
 use crate::market::History;
 use crate::params::TaxTables;
-use crate::plan::{Dollars, Phase, Plan, PlanError, SCHEMA_VERSION};
+use crate::plan::{Dollars, Plan};
 use crate::search::{Progress, RunError};
 
 /// The most plans a search judges.
@@ -204,44 +204,4 @@ pub fn apply_spending(plan: &mut Plan, factor: f64) {
             phase.amount = scaled_by(phase.amount, factor);
         }
     }
-}
-
-/// The scenario overlay for a ceiling's `factor` over `plan`, as canonical
-/// TOML: `base` plus one `[[expenses]]` fragment per flexible expense, its
-/// `id` and scaled `amount`, and its `phases` whole and scaled where it has
-/// any.
-///
-/// # Errors
-///
-/// Returns [`PlanError::Serialize`] when serialization fails.
-pub fn spending_overlay(base: &str, plan: &Plan, factor: f64) -> Result<String, PlanError> {
-    #[derive(Serialize)]
-    struct Fragment<'a> {
-        id: &'a str,
-        amount: Dollars,
-        #[serde(skip_serializing_if = "Vec::is_empty")]
-        phases: Vec<Phase>,
-    }
-    #[derive(Serialize)]
-    struct OverlayDocument<'a> {
-        schema: u32,
-        base: &'a str,
-        expenses: Vec<Fragment<'a>>,
-    }
-    let mut scaled = plan.clone();
-    apply_spending(&mut scaled, factor);
-    let flexible = scaled
-        .expenses
-        .iter()
-        .filter(|expense| expense.is_flexible());
-    let fragments = flexible.map(|expense| Fragment {
-        id: &expense.id,
-        amount: expense.amount,
-        phases: expense.phases.clone(),
-    });
-    Ok(toml::to_string_pretty(&OverlayDocument {
-        schema: SCHEMA_VERSION,
-        base,
-        expenses: fragments.collect(),
-    })?)
 }

@@ -2,10 +2,8 @@
 //! tried in every order they can be drained in, and the orders ranked by
 //! what the household ends with.
 
-use serde::Serialize;
-
 use crate::params::TaxTables;
-use crate::plan::{Plan, PlanError, SCHEMA_VERSION, TreatmentClass};
+use crate::plan::{Plan, TreatmentClass};
 use crate::project::{Projection, project};
 use crate::search::{Progress, RunError, run_all};
 
@@ -132,30 +130,4 @@ fn permutations(classes: &[TreatmentClass]) -> Vec<Vec<TreatmentClass>> {
 /// What an order does to a plan: its `withdrawal_order` restated.
 pub fn apply_order(plan: &mut Plan, order: &[TreatmentClass]) {
     plan.plan.withdrawal_order = order.to_vec();
-}
-
-/// The scenario overlay for an order, as canonical TOML: `base` plus a
-/// `[plan]` table stating `withdrawal_order`.
-///
-/// # Errors
-///
-/// Returns [`PlanError::Serialize`] when serialization fails.
-pub fn order_overlay(base: &str, order: &[TreatmentClass]) -> Result<String, PlanError> {
-    #[derive(Serialize)]
-    struct Restated<'a> {
-        withdrawal_order: &'a [TreatmentClass],
-    }
-    #[derive(Serialize)]
-    struct OverlayDocument<'a> {
-        schema: u32,
-        base: &'a str,
-        plan: Restated<'a>,
-    }
-    Ok(toml::to_string_pretty(&OverlayDocument {
-        schema: SCHEMA_VERSION,
-        base,
-        plan: Restated {
-            withdrawal_order: order,
-        },
-    })?)
 }
