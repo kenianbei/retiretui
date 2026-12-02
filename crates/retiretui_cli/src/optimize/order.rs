@@ -69,7 +69,7 @@ fn order_table(plan: &Plan, search: &OrderSearch, deflated: bool) -> String {
                 (cells, candidate.projection.summary(deflated))
             }),
     );
-    summary_table(&["rank", "order"], rows)
+    summary_table(&["rank", "order"], &[0, 1], rows)
 }
 
 fn write_best(out: &Path, plan_path: &Path, search: &OrderSearch) -> anyhow::Result<()> {

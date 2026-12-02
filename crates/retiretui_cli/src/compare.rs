@@ -76,7 +76,7 @@ fn compared_table(compared: &[ComparedPlan], nominal: bool) -> String {
         .iter()
         .map(|plan| (vec![plan.label()], plan.projection.summary(!nominal)))
         .collect();
-    summary_table(&["plan"], rows)
+    summary_table(&["plan"], &[0], rows)
 }
 
 fn metric_table(compared: &[ComparedPlan], metric: Metric, nominal: bool) -> String {
@@ -91,7 +91,7 @@ fn metric_table(compared: &[ComparedPlan], metric: Metric, nominal: bool) -> Str
         .filter_map(|plan| plan.projection.years.last().map(|row| row.year))
         .max();
     let (Some(first), Some(last)) = (first, last) else {
-        return align(&header, &[]);
+        return align(&header, &[], &[]);
     };
     let rows: Vec<Vec<String>> = (first..=last)
         .map(|year| {
@@ -105,7 +105,7 @@ fn metric_table(compared: &[ComparedPlan], metric: Metric, nominal: bool) -> Str
             cells
         })
         .collect();
-    align(&header, &rows)
+    align(&header, &rows, &[])
 }
 
 #[derive(Serialize)]

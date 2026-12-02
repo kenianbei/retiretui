@@ -74,7 +74,7 @@ fn claims_table(search: &ClaimSearch, deflated: bool) -> String {
                 (cells, candidate.projection.summary(deflated))
             }),
     );
-    summary_table(&leading, rows)
+    summary_table(&leading, &[0], rows)
 }
 
 fn write_best(out: &Path, plan_path: &Path, search: &ClaimSearch) -> anyhow::Result<()> {

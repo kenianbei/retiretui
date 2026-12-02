@@ -83,7 +83,7 @@ fn spending_text(plan: &Plan, found: &Found, deflated: bool) -> String {
         ];
         (cells, listed.ceiling.judged.projection.summary(deflated))
     }));
-    let ceilings = summary_table(&["held to", "flexible", "change", "success"], rows);
+    let ceilings = summary_table(&["held to", "flexible", "change", "success"], &[0], rows);
 
     let header = ["expense", "now"].into_iter();
     let header: Vec<String> = header
@@ -105,7 +105,7 @@ fn spending_text(plan: &Plan, found: &Found, deflated: bool) -> String {
             )
         })
         .collect();
-    format!("{ceilings}\n{}", align(&header, &expenses))
+    format!("{ceilings}\n{}", align(&header, &expenses, &[0]))
 }
 
 fn write_at_target(out: &Path, plan_path: &Path, plan: &Plan, found: &Found) -> anyhow::Result<()> {
