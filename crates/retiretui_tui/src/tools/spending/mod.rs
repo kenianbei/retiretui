@@ -38,7 +38,7 @@ use crate::pane::Pane;
 use crate::present::MoneyForm;
 use crate::session::Session;
 use crate::tabulate;
-use crate::theme::{Repainted, Theme};
+use crate::theme::Repainted;
 
 /// What a search found: the ceiling in the plan's own market and the one
 /// at the target.
@@ -239,14 +239,13 @@ fn on_options(tool: &Spending, plan: &Plan, keymap: &Keymap) -> String {
 
 fn say_help(
     (tool, draft, focus): (Res<Spending>, Res<Draft>, Res<InputFocus>),
-    (shown, theme, keymap): (ShownSurface, Res<Theme>, Res<Keymap>),
+    (shown, keymap): (ShownSurface, Res<Keymap>),
     options: Query<(), With<OptionsTable<Ceilings>>>,
     mut said_of: Local<usize>,
     mut help: Help,
 ) {
     let is_moved = tool.is_changed() || draft.is_changed() || focus.is_changed();
-    let is_redrawn = shown.is_changed() || theme.is_changed();
-    if !(is_moved || is_redrawn || *said_of != tool.highlighted) {
+    if !(is_moved || shown.is_changed() || *said_of != tool.highlighted) {
         return;
     }
     *said_of = tool.highlighted;

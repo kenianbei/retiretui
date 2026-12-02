@@ -38,7 +38,7 @@ use crate::nav::{self, FocusStop, Page, ShownSurface, Turn};
 use crate::overview::Better;
 use crate::pane::{Framed, Pane};
 use crate::session::Session;
-use crate::theme::Theme;
+use crate::theme::{Repainted, Theme};
 
 /// The historical record the market tools draw from: the user's own where
 /// the launch found one, else the embedded record.
@@ -102,7 +102,7 @@ fn install<R: MarketTool>(app: &mut App) {
     app.add_systems(
         Update,
         (
-            (search_by_itself::<R>, say_help::<R>).run_if(nav::shows(R::PAGE)),
+            (search_by_itself::<R>, say_help::<R>.before(Repainted)).run_if(nav::shows(R::PAGE)),
             title_runs::<R>,
         )
             .after(super::poll_search::<R>),
@@ -161,8 +161,8 @@ fn title_runs<R: MarketTool>(
     }
 }
 
-fn say_help<R: MarketTool>(shown: ShownSurface, theme: Res<Theme>, mut help: Help) {
-    if shown.is_changed() || theme.is_changed() {
+fn say_help<R: MarketTool>(shown: ShownSurface, mut help: Help) {
+    if shown.is_changed() {
         help.show(R::PAGE, R::ABOUT);
     }
 }

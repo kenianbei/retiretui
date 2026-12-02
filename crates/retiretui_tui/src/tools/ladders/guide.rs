@@ -13,7 +13,7 @@ use super::{PICK_DESTINATION, Swept, held};
 use crate::command::{Keymap, TAKE_LADDER, WRITE_LADDER};
 use crate::edit::Draft;
 use crate::nav::{self, Page, ShownSurface};
-use crate::theme::{Repainted, Theme};
+use crate::theme::Repainted;
 use retiretui_client::searches::ladders::ABOUT;
 
 pub fn plugin(app: &mut App) {
@@ -38,7 +38,7 @@ pub(super) fn on_conversions(keymap: &Keymap) -> String {
 }
 
 fn say_help(
-    (draft, focus, shown, theme): (Res<Draft>, Res<InputFocus>, ShownSurface, Res<Theme>),
+    (draft, focus, shown): (Res<Draft>, Res<InputFocus>, ShownSurface),
     keymap: Res<Keymap>,
     places: (
         Query<(), With<OptionsTable<Swept>>>,
@@ -46,8 +46,7 @@ fn say_help(
     ),
     mut help: Help,
 ) {
-    let is_moved = draft.is_changed() || focus.is_changed() || shown.is_changed();
-    if !(is_moved || theme.is_changed()) {
+    if !(draft.is_changed() || focus.is_changed() || shown.is_changed()) {
         return;
     }
     let (options, conversions) = places;

@@ -29,7 +29,7 @@ use crate::overview::Better;
 use crate::pane::Pane;
 use crate::present::MoneyForm;
 use crate::session::Session;
-use crate::theme::{Repainted, Theme};
+use crate::theme::Repainted;
 
 pub type Orders = Tool<OrderSearch>;
 
@@ -135,12 +135,12 @@ fn search_by_itself(
 }
 
 fn say_help(
-    (focus, shown, theme): (Res<InputFocus>, ShownSurface, Res<Theme>),
+    (focus, shown): (Res<InputFocus>, ShownSurface),
     keymap: Res<Keymap>,
     options: Query<(), With<OptionsTable<OrderSearch>>>,
     mut help: Help,
 ) {
-    if !(focus.is_changed() || shown.is_changed() || theme.is_changed()) {
+    if !(focus.is_changed() || shown.is_changed()) {
         return;
     }
     let text = match focus.get() {

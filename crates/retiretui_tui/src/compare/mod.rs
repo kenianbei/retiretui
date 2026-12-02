@@ -63,7 +63,7 @@ pub fn plugin(app: &mut App) {
             )
                 .chain()
                 .before(Repainted),
-            show_help,
+            show_help.before(Repainted),
             (plans::refresh_plans, changes::refresh_changes)
                 .chain()
                 .after(success::work_through)
@@ -302,8 +302,8 @@ impl Plans<'_> {
     }
 }
 
-fn show_help(theme: Res<Theme>, keymap: Res<Keymap>, mut help: tools::Help) {
-    if !theme.is_changed() {
+fn show_help(keymap: Res<Keymap>, mut help: tools::Help) {
+    if !keymap.is_changed() {
         return;
     }
     let adds = keymap.label_named(command::COMPARE_WITH, 0);

@@ -26,6 +26,7 @@ use bevy_ecs::event::EntityEvent;
 use bevy_ecs::hierarchy::ChildOf;
 use bevy_ecs::prelude::{
     Commands, Component, Entity, IntoScheduleConfigs, On, Query, Res, ResMut, With,
+    resource_changed,
 };
 use bevy_ecs::system::SystemParam;
 use bevy_input::keyboard::{Key, KeyboardInput};
@@ -56,6 +57,12 @@ use super::theme::{Hung, Repainted, Theme, hang, say};
 
 pub fn plugin(app: &mut App) {
     app.init_resource::<Searches>();
+    app.add_systems(
+        Update,
+        recolour_help
+            .run_if(resource_changed::<Theme>)
+            .in_set(Repainted),
+    );
     app.add_plugins((
         ladders::plugin,
         claims::plugin,
@@ -152,6 +159,17 @@ pub(crate) fn spawn_help(commands: &mut Commands, view: Entity, surface: Page) {
     hang(commands, line);
 }
 
+/// Says every help line again in the theme worn: its text is the same,
+/// its colours are not. In the repaint, after every page has said its own.
+fn recolour_help(theme: Res<Theme>, lines: Query<(&Hung, &HelpLine)>, mut commands: Commands) {
+    for (hung, help) in &lines {
+        if !help.said.is_empty() {
+            let line = Line::styled(help.said.clone(), theme.dimmed());
+            say(&mut commands, hung.0, line, &theme);
+        }
+    }
+}
+
 /// The help lines, said into.
 #[derive(SystemParam)]
 pub(crate) struct Help<'w, 's> {
@@ -162,10 +180,10 @@ pub(crate) struct Help<'w, 's> {
 
 impl Help<'_, '_> {
     /// Says `text`, dimmed, in the help line under `surface`'s panes,
-    /// unless it says that already in the theme worn.
+    /// unless it says that already.
     pub(crate) fn show(&mut self, surface: Page, text: &str) {
         for (hung, mut help) in self.lines.iter_mut() {
-            if help.surface != surface || (help.said == text && !self.theme.is_changed()) {
+            if help.surface != surface || help.said == text {
                 continue;
             }
             let line = Line::styled(text.to_owned(), self.theme.dimmed());
@@ -343,6 +361,8 @@ mod help_tests {
     use bevy_ecs::hierarchy::Children;
     use bevy_ecs::prelude::Resource;
     use bevy_ecs::system::SystemId;
+    use plurimus::bui::bevy_text::TextColor;
+    use plurimus::core::ratatui_core::style::Color;
 
     use super::*;
     use crate::support::{SIZE, headless_app, show};
@@ -395,6 +415,27 @@ mod help_tests {
             first,
             "changed, said again"
         );
+    }
+
+    #[test]
+    fn a_new_theme_alone_recolours_a_help_line() {
+        let mut app = headless_app(SIZE);
+        show(&mut app, Page::WithdrawalOrder);
+        let ink = |app: &mut App| {
+            let span = spans(app, Page::WithdrawalOrder)[0];
+            app.world().get::<TextColor>(span).expect("coloured").0
+        };
+        let dimmed = |app: &App| {
+            let theme = app.world().resource::<Theme>();
+            theme.ink(theme.dimmed())
+        };
+        let worn = dimmed(&app);
+        assert_eq!(ink(&mut app), worn, "said dimmed");
+        app.world_mut().resource_mut::<Theme>().dim = Color::Rgb(1, 2, 3);
+        app.update();
+        let new = dimmed(&app);
+        assert_ne!(new, worn);
+        assert_eq!(ink(&mut app), new, "in the new theme");
     }
 }
 
