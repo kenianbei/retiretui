@@ -18,8 +18,9 @@ use plurimus::core::ratatui_core::style::Style;
 use plurimus::core::ratatui_core::text::Line;
 
 use super::card::{Card, pad_the_card};
+use super::tabs::TAB_ROWS;
 use crate::guard::MIN_SIZE;
-use crate::layout::{Body, Rule};
+use crate::layout::{Body, ChromeRows, Rule};
 use crate::pane::{BORDERS, FrameRows, Framed, JOIN, Lit};
 use crate::theme::{Repainted, Theme, say, text};
 use retiretui_client::present::basis_name;
@@ -64,6 +65,7 @@ pub(super) const MARGIN: (u16, u16) = (3, 1);
 
 pub fn plugin(app: &mut App) {
     app.insert_resource(FrameRows(BORDERS + HEADER_GROWTH));
+    app.insert_resource(ChromeRows(2 * TAB_ROWS as u16 + 2 * MARGIN.1));
     app.add_observer(margin_the_body);
     app.add_observer(line_the_frame);
     app.add_observer(line_the_rule);

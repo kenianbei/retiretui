@@ -8,6 +8,7 @@ use bevy_ecs::change_detection::{DetectChanges, DetectChangesMut};
 use bevy_ecs::hierarchy::ChildOf;
 use bevy_ecs::prelude::{
     Bundle, Changed, Commands, Component, Entity, IntoScheduleConfigs, Mut, Query, Ref, Res,
+    Resource,
 };
 use bevy_ui::{ComputedNode, Display, FlexDirection, JustifyContent, Node, Val};
 use plurimus::bui::ComputedNodeRect;
@@ -34,6 +35,17 @@ use super::theme::{Repainted, Theme, text};
 
 /// Rows the frame spends on chrome: the tab row and the hint row.
 pub const CHROME_ROWS: u16 = TAB_ROW_ROWS + HINT_ROWS;
+
+/// Rows a page leaves the shell: its chrome, and whatever a skin keeps
+/// clear around the body.
+#[derive(Resource, Debug, Clone, Copy)]
+pub struct ChromeRows(pub u16);
+
+impl Default for ChromeRows {
+    fn default() -> Self {
+        Self(CHROME_ROWS)
+    }
+}
 
 /// Rows the tab row takes: a boxed tab is its label between the two rows
 /// of its border. `tabbar` asserts its look against this.
@@ -65,6 +77,7 @@ pub struct Body;
 pub struct HintRow;
 
 pub fn plugin(app: &mut App) {
+    app.init_resource::<ChromeRows>();
     app.add_plugins(cursor::plugin);
     app.add_systems(Startup, spawn_frame);
     app.add_systems(

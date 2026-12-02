@@ -46,6 +46,8 @@ const PANES: [(Said, &str); 3] = [
     (Said::Tax, TAX),
 ];
 
+pub(super) const MONEY_PANES: u16 = PANES.len() as u16;
+
 /// The rows the three panes keep, borders included, however many
 /// accounts the year touches.
 const FUNDS_LEAST: f32 = 7.0;

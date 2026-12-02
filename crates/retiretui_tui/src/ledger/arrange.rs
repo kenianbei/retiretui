@@ -12,14 +12,15 @@ use bevy_ecs::system::SystemParam;
 use bevy_ui::{FlexDirection, Node, Val};
 use plurimus::core::TerminalSize;
 
+use super::funds::MONEY_PANES;
 use super::years::{LedgerTable, YearsPane};
 use super::{LedgerSystems, open_run_on_its_year, say};
 use crate::command::{LEDGER_COLUMNS, LEDGER_TABLE};
 use crate::focus::PageFocus;
 use crate::hints::{CommandHint, CommandHints};
-use crate::layout::{self, growing, set_display};
+use crate::layout::{ChromeRows, growing, set_display};
 use crate::nav::FocusStop;
-use crate::pane;
+use crate::pane::FrameRows;
 
 pub(super) fn plugin(app: &mut App) {
     app.init_resource::<Shape>();
@@ -60,22 +61,21 @@ impl Shape {
         }
     }
 
-    /// The rows the table takes over the year on a terminal of `size`:
+    /// The rows the table takes over the year on a page `page` rows tall:
     /// whole rows, since a share that splits one leaves the panes under it
     /// a row out.
-    fn table_rows(self, size: TerminalSize) -> f32 {
-        let page = size.rows.saturating_sub(layout::CHROME_ROWS);
+    const fn table_rows(self, page: u16) -> u16 {
         let part = match self {
             Self::Landscape => LANDSCAPE_TABLE,
             Self::Portrait => PORTRAIT_TABLE,
         };
-        f32::from(page / part)
+        page / part
     }
 
     /// What a money pane of `lines` lines starts from along the way the
     /// three are laid: its own height down a column, in a frame of
     /// `frame` rows, and nothing across a row.
-    pub(super) fn money_basis(self, lines: usize, frame: pane::FrameRows) -> Val {
+    pub(super) fn money_basis(self, lines: usize, frame: FrameRows) -> Val {
         match self {
             Self::Landscape => {
                 let rows = u16::try_from(lines).unwrap_or(u16::MAX);
@@ -86,18 +86,22 @@ impl Shape {
     }
 }
 
-/// The terminal at least this tall opens on the year under the table: of
-/// the 31 rows between the tab row and the key row a landscape table takes
-/// 10, and the 21 it leaves hold the three money panes at their least. A
-/// shorter one opens on the table alone.
-const SPLIT_ROWS: u16 = 35;
+/// The lines the money panes show between them at least: a page opens on
+/// the year under the table where what a landscape table leaves holds them,
+/// each pane in its frame, and on the table alone where it does not.
+const MONEY_LEAST_LINES: u16 = 15;
+
+/// The rows of a terminal of `size` its pages are laid out in.
+fn page_rows(size: TerminalSize, chrome: ChromeRows) -> u16 {
+    size.rows.saturating_sub(chrome.0)
+}
 
 /// Settles the shape as the terminal is resized, and the view a terminal
 /// of its height opens on whenever it comes to have, or to lack, the room
 /// for the year; a run opened in the same frame is still shown by its
 /// year.
 fn measure(
-    size: Res<TerminalSize>,
+    (size, chrome, frame): (Res<TerminalSize>, Res<ChromeRows>, Res<FrameRows>),
     mut shape: ResMut<Shape>,
     mut view: ResMut<LedgerView>,
     mut was_split: Local<Option<bool>>,
@@ -106,7 +110,9 @@ fn measure(
         return;
     }
     shape.set_if_neq(Shape::of(*size));
-    let is_split = size.rows >= SPLIT_ROWS;
+    let page = page_rows(*size, *chrome);
+    let left = page - Shape::Landscape.table_rows(page);
+    let is_split = left >= MONEY_LEAST_LINES + MONEY_PANES * frame.0;
     if was_split.replace(is_split) != Some(is_split) {
         view.set_if_neq(if is_split {
             LedgerView::Year
@@ -200,11 +206,11 @@ impl Laid<'_, '_> {
     /// Sizes and turns each part of the page: the table to its share over
     /// the year or to the whole page, and the year's two sides beside each
     /// other on a landscape page and one over the other on a portrait one.
-    fn lay(&mut self, is_table: bool, shape: Shape, size: TerminalSize) {
+    fn lay(&mut self, is_table: bool, shape: Shape, page: u16) {
         let table = if is_table {
             Val::Percent(100.0)
         } else {
-            Val::Rem(shape.table_rows(size))
+            Val::Rem(f32::from(shape.table_rows(page)))
         };
         let (across, down) = (FlexDirection::Row, FlexDirection::Column);
         let (year_way, money_way, actions) = match shape {
@@ -229,7 +235,12 @@ impl Laid<'_, '_> {
 /// under the table alone the year's panes take no room and are not walked
 /// to, and the keyboard one of them held goes to the table.
 fn arrange(
-    (view, shape, size): (Res<LedgerView>, Res<Shape>, Res<TerminalSize>),
+    (view, shape, size, chrome): (
+        Res<LedgerView>,
+        Res<Shape>,
+        Res<TerminalSize>,
+        Res<ChromeRows>,
+    ),
     mut laid: Laid,
     mut focus: PageFocus,
     mut commands: Commands,
@@ -238,7 +249,7 @@ fn arrange(
         return;
     }
     let is_table = *view == LedgerView::Table;
-    laid.lay(is_table, *shape, *size);
+    laid.lay(is_table, *shape, page_rows(*size, *chrome));
     if !view.is_changed() {
         return;
     }
