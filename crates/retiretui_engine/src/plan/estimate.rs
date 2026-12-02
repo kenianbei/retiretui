@@ -79,7 +79,7 @@ pub struct Assign {
 }
 
 pub(super) fn check_estimate(plan: &Plan, settings: &EstimateSettings, issues: &mut Vec<Issue>) {
-    let is_expense = |id: &str| plan.expenses.iter().any(|expense| expense.id == id);
+    let is_expense = |id: &str| plan.expense(id).is_some();
     if let Some(bucket) = &settings.bucket
         && !is_expense(bucket)
     {

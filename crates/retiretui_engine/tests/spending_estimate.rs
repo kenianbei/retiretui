@@ -275,6 +275,20 @@ fn a_phased_expense_is_set_in_the_phase_in_force_scaled_or_whole() {
 }
 
 #[test]
+fn of_two_phases_fired_the_same_month_the_later_listed_is_in_force() {
+    let csv = "Date,Description,Amount\n2026-10-01,ROCKET MORTGAGE,-750.00\n2026-10-31,ROCKET MORTGAGE,-750.00\n";
+    let tied = format!(
+        "{PHASED_HOUSING}\n[[expenses.phases]]\nfrom = {{ date = 2026-06-01 }}\namount = 16000\n"
+    );
+    let mut plan = spending_plan(&tied);
+    let found = estimated(&plan, csv);
+    assert_eq!(found.proposals[0].now, Some(16000));
+    apply(&mut plan, &found);
+    let amounts: Vec<i64> = plan.expenses[0].phases.iter().map(|p| p.amount).collect();
+    assert_eq!(amounts, [15000, 18000]);
+}
+
+#[test]
 fn leaning_on_existing_folds_each_category_into_its_family_else_the_bucket() {
     let plan = spending_plan(&format!(
         "{GROCERY_AND_MISC}\n[estimate]\nlean = \"existing\"\n"

@@ -5,13 +5,13 @@
 //! written as a scenario.
 
 use retiretui_client::estimate::{
-    ABOUT, Action, Applied, COLUMNS, EXTENSIONS, Estimator, NOTHING_READ, SETTINGS_FORM, assign,
-    listed, overlay, reached, record_menu, starting_words, summary, take_question, taken,
+    ABOUT, Action, Applied, COLUMNS, EXTENSIONS, Estimator, NOTHING_READ, SETTINGS_FORM, To,
+    assign, listed, overlay, reached, record_menu, starting_words, summary, take_question, taken,
 };
 use retiretui_client::forms::details::{self, ReadRow};
 use retiretui_client::forms::edit::Entry;
 use retiretui_client::present::{MoneyForm, counted};
-use retiretui_engine::estimate::{Category, Patterns, apply};
+use retiretui_engine::estimate::{Patterns, apply};
 use serde::Serialize;
 use wasm_bindgen::prelude::{JsError, JsValue, wasm_bindgen};
 
@@ -49,8 +49,9 @@ pub struct EstimateView {
     /// What is asked before the proposals are taken; none where there are
     /// none.
     pub question: Option<String>,
-    /// What the bucket is called.
-    pub bucket: String,
+    /// Where a payee's rows can go, each with its name: the bucket, then
+    /// every category, each numbered by its place.
+    pub destinations: Vec<(To, String)>,
 }
 
 /// What the Spending Estimate tool says of itself.
@@ -63,9 +64,6 @@ pub struct EstimateWords {
     pub nothing_read: &'static str,
     /// The columns the rows are tabled under.
     pub columns: [&'static str; 5],
-    /// Each category a payee can be said to be for, by the value kept and
-    /// its words, numbered from one in this order.
-    pub categories: Vec<(Category, String)>,
     /// What the file dialog accepts: `.csv,.ofx,.qfx`.
     pub accept: String,
 }
@@ -91,7 +89,7 @@ fn view(estimator: &mut Estimator, document: &Document) -> EstimateView {
         summary: summary(found, MoneyForm::Full),
         rows,
         question: (!found.proposals.is_empty()).then(|| take_question(found)),
-        bucket: estimator.bucket_name(),
+        destinations: estimator.destinations(),
     }
 }
 
@@ -352,10 +350,6 @@ pub fn estimate_words() -> Result<JsValue, JsError> {
         about: ABOUT,
         nothing_read: NOTHING_READ,
         columns: COLUMNS,
-        categories: Category::ALL
-            .iter()
-            .map(|&category| (category, category.title()))
-            .collect(),
         accept: accept.join(","),
     })
 }

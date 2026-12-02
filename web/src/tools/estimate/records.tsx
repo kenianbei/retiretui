@@ -1,6 +1,5 @@
 import {
   type Behind,
-  type Category,
   type RecordAction,
   recordMenu,
   startingWords,
@@ -24,9 +23,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { NameDialog } from "@/files/name-dialog";
 
-/** What the dialog's category select keeps for the bucket. */
-const BUCKET = "bucket" satisfies To;
-
 /** What the record menu asks for in a dialog of its own. */
 export interface Asking {
   kind: "words" | "name";
@@ -38,10 +34,8 @@ export interface Asking {
 
 /** What the record menu does with what it is given. */
 export interface RecordActs {
-  /** Each category, by the value kept and its words, numbered from one. */
-  categories: [Category, string][];
-  /** What the bucket is called; it is numbered 0. */
-  bucket: string;
+  /** Where a payee's rows can go, each numbered by its place. */
+  destinations: [To, string][];
   act: (record: number, action: RecordAction) => void;
   ask: (asking: Asking) => void;
   /** How far a rule on some words reaches, in the client's words. */
@@ -139,21 +133,14 @@ function RecordMenu({
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>{is}</DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
-            <DropdownMenuItem
-              onSelect={() => {
-                acts.act(record, { "payee-is": BUCKET });
-              }}
-            >
-              0 {acts.bucket}
-            </DropdownMenuItem>
-            {acts.categories.map(([category, label], at) => (
+            {acts.destinations.map(([to, label], number) => (
               <DropdownMenuItem
-                key={category}
+                key={number}
                 onSelect={() => {
-                  acts.act(record, { "payee-is": { category } });
+                  acts.act(record, { "payee-is": to });
                 }}
               >
-                {at + 1} {label}
+                {number} {label}
               </DropdownMenuItem>
             ))}
           </DropdownMenuSubContent>
@@ -202,7 +189,7 @@ export function AskDialog({
   const [text, setText] = useState<string | null>(() =>
     isWords ? startingWords(asking.payee) : "",
   );
-  const [category, setCategory] = useState("");
+  const [destination, setDestination] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   return (
     <NameDialog
@@ -221,16 +208,20 @@ export function AskDialog({
       verb="Apply"
       problem={problem}
       named={(typed) => {
-        if (isWords && category === "") {
+        if (!isWords) {
+          acts.act(asking.record, { name: typed });
+          close();
+          return;
+        }
+        const picked =
+          destination === ""
+            ? undefined
+            : acts.destinations[Number(destination)];
+        if (!picked) {
           setProblem("Pick a category.");
           return;
         }
-        const to: To =
-          category === BUCKET ? BUCKET : { category: category as Category };
-        acts.act(
-          asking.record,
-          isWords ? { containing: [typed, to] } : { name: typed },
-        );
+        acts.act(asking.record, { containing: [typed, picked[0]] });
         close();
       }}
     >
@@ -241,16 +232,15 @@ export function AskDialog({
           </p>
           <LabelledSelect
             label="Category"
-            value={category}
+            value={destination}
             options={[
               { value: "", label: "Pick one" },
-              { value: BUCKET, label: `0 ${acts.bucket}` },
-              ...acts.categories.map(([value, label], at) => ({
-                value,
-                label: `${String(at + 1)} ${label}`,
+              ...acts.destinations.map(([, label], number) => ({
+                value: String(number),
+                label: `${String(number)} ${label}`,
               })),
             ]}
-            onChange={setCategory}
+            onChange={setDestination}
             className="w-full"
           />
         </>
