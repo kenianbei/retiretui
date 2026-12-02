@@ -11,6 +11,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Breaking:** in `retiretui_engine`, `apply_spending` and `spending_overlay`
   take the ceiling's factor, and `ScaledExpense` drops `phases`, as do the
   expenses in the spending ceiling's JSON from the command line and MCP.
+- **Breaking:** in `retiretui_client`, `table::align` and `table::summary_table`
+  take the columns that hold text. The command line's tables put names and
+  labels on the left and figures on the right.
 
 ### Fixed
 
@@ -35,6 +38,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - In the terminal, the window and the canvas page, the Spending Estimate keeps
   two exports of one name from different directories, each named by its path
   from the plan's directory.
+- The command line's tables and `theme list` line up a name with an accented
+  letter.
 
 ## [0.7.1] - 2026-11-22
 
