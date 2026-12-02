@@ -93,7 +93,7 @@ fn spending_text(plan: &Plan, found: &Found, deflated: bool) -> String {
     let planned = found.planned.expenses.iter();
     let expenses: Vec<Vec<String>> = planned
         .filter_map(|scaled| {
-            let stated = plan.expenses.iter().find(|it| it.id == scaled.id)?;
+            let stated = plan.expense(&scaled.id)?;
             let mut at_target = found.at_target.expenses.iter();
             let at_target = at_target.find(|it| it.id == scaled.id)?;
             let amounts = [stated.amount, scaled.amount, at_target.amount];

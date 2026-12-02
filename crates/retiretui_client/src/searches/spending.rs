@@ -224,7 +224,7 @@ impl Listed<'_> {
         let scaled = self.ceiling.expenses.iter();
         scaled
             .filter_map(|scaled| {
-                let stated = plan.expenses.iter().find(|it| it.id == scaled.id)?;
+                let stated = plan.expense(&scaled.id)?;
                 Some([
                     stated.display_name().to_owned(),
                     form.money(stated.amount),

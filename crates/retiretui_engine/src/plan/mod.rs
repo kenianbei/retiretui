@@ -227,6 +227,12 @@ impl Plan {
         self.accounts.iter().find(|account| account.id == id)
     }
 
+    /// The expense with the given id, if any.
+    #[must_use]
+    pub fn expense(&self, id: &str) -> Option<&Expense> {
+        self.expenses.iter().find(|expense| expense.id == id)
+    }
+
     /// The account unspent income is swept to: the one the plan names, or
     /// its first cash account.
     #[must_use]

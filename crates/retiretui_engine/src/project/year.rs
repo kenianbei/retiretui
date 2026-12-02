@@ -20,7 +20,7 @@ pub(crate) struct Simulation<'a> {
     /// How each account's return is found, by account index.
     pub(super) holdings: Vec<Holding>,
     /// Each expense's phases that fire, by expense index.
-    pub(super) phases: Vec<Vec<(i32, Dollars)>>,
+    pub(super) phases: Vec<Vec<(usize, i32, Dollars)>>,
     pub(super) index_of: BTreeMap<&'a str, usize>,
     pub(super) start_year: i16,
     pub(super) end_year: i16,

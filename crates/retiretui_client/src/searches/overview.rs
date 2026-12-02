@@ -304,7 +304,7 @@ mod tests {
         let mut found = spending::search(&plan, &tables, history, 0.9, &Progress::default())
             .expect("it has spending to scale");
         for scaled in &mut found.at_target.expenses {
-            let stated = plan.expenses.iter().find(|expense| expense.id == scaled.id);
+            let stated = plan.expense(&scaled.id);
             scaled.amount = stated.expect("a stated expense").amount;
         }
         assert_eq!(
