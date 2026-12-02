@@ -111,10 +111,9 @@ fn optimize_order_ranks_the_orders_and_stores_the_best() {
     );
     assert_eq!(reply["written"], true, "{reply}");
     let scenario = reply["scenario_toml"].as_str().unwrap();
-    assert!(scenario.contains("base = \"../opt.toml\""), "{scenario}");
-    assert!(
-        scenario.contains("[plan]\nwithdrawal_order = ["),
-        "{scenario}"
+    assert_eq!(
+        scenario, "base = \"../opt.toml\"\nschema = 1\n",
+        "the plan's own order is stated by nothing"
     );
     let valid = client.call("validate_plan", json!({"path": "nested/order.toml"}));
     assert_eq!(valid["issues"].as_array().unwrap().len(), 0, "{valid}");
@@ -149,7 +148,7 @@ fn optimize_spending_finds_both_ceilings_and_stores_the_one_at_the_target() {
     assert_eq!(
         scenario,
         format!(
-            "schema = 1\nbase = \"../opt.toml\"\n\n[[expenses]]\nid = \"living\"\namount = {}\n",
+            "base = \"../opt.toml\"\nschema = 1\n\n[[expenses]]\namount = {}\nid = \"living\"\n",
             at_target["flexible"]
         )
     );

@@ -9,19 +9,16 @@ mod measure;
 mod order;
 mod spending;
 
-pub use claims::{
-    Claim, ClaimCandidate, ClaimSearch, apply_claims, claims_overlay, optimize_claims,
-};
+pub use claims::{Claim, ClaimCandidate, ClaimSearch, apply_claims, optimize_claims};
 pub use conversions::{
     BracketSweep, GainsRate, LADDER_ID_PREFIX, LadderStep, OptimizeOptions, OptimizedLadder,
-    SweptBracket, apply_ladder, is_ladder, ladder_overlay, optimize_conversions, sweep_brackets,
+    SweptBracket, apply_ladder, is_ladder, optimize_conversions, sweep_brackets,
 };
 pub use estimate::{benefit_estimates, career_at_salary};
 pub use measure::{Judged, Measure};
-pub use order::{OrderCandidate, OrderSearch, apply_order, optimize_order, order_overlay};
+pub use order::{OrderCandidate, OrderSearch, apply_order, optimize_order};
 pub use spending::{
     CEILING_STEPS, MAX_FACTOR, ScaledExpense, SpendingCeiling, apply_spending, spending_ceiling,
-    spending_overlay,
 };
 
 use std::cmp::Reverse;

@@ -6,8 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::params::TaxTables;
 use crate::plan::{
-    ColaAnchor, ColaSpec, Income, IncomeKind, Issue, Item, Plan, PlanError, SCHEMA_VERSION,
-    Trigger, push_issue,
+    ColaAnchor, ColaSpec, Income, IncomeKind, Issue, Item, Plan, Trigger, push_issue,
 };
 use crate::project::{Projection, horizon_year, project};
 use crate::search::{Progress, RunError};
@@ -183,49 +182,6 @@ pub fn apply_claims(plan: &mut Plan, added: &[Income], claims: &[Claim]) {
             income.start = Some(claim.trigger());
         }
     }
-}
-
-/// The scenario overlay for a set of claims, as canonical TOML: `base` plus
-/// one `[[income]]` fragment per claim - `id` and the `start` it moves to,
-/// or the whole income where it is one of `added`, which the base lacks.
-///
-/// # Errors
-///
-/// Returns [`PlanError::Serialize`] when serialization fails.
-pub fn claims_overlay(base: &str, added: &[Income], claims: &[Claim]) -> Result<String, PlanError> {
-    #[derive(Serialize)]
-    #[serde(untagged)]
-    enum ClaimFragment<'a> {
-        Restated { id: &'a str, start: Trigger },
-        Added(Box<Income>),
-    }
-    #[derive(Serialize)]
-    struct OverlayDocument<'a> {
-        schema: u32,
-        base: &'a str,
-        income: Vec<ClaimFragment<'a>>,
-    }
-    let income = claims
-        .iter()
-        .map(|claim| {
-            let made_up = added.iter().find(|income| income.id == claim.income);
-            match made_up {
-                Some(income) => ClaimFragment::Added(Box::new(Income {
-                    start: Some(claim.trigger()),
-                    ..income.clone()
-                })),
-                None => ClaimFragment::Restated {
-                    id: &claim.income,
-                    start: claim.trigger(),
-                },
-            }
-        })
-        .collect();
-    Ok(toml::to_string_pretty(&OverlayDocument {
-        schema: SCHEMA_VERSION,
-        base,
-        income,
-    })?)
 }
 
 /// One searched income and the ages it can still be claimed at.

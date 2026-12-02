@@ -8,8 +8,8 @@ use super::scenario::{
     BASE_KEY, HOUSEHOLD_KEY, ID_KEY, PEOPLE_KEY, REMOVE_KEY, REPLACE_KEY, SCHEMA_KEY, is_fields,
     is_keyed, split_household,
 };
-use super::validate::push_issue;
-use super::{Issue, SCHEMA_VERSION, Scenario};
+use super::validate::{listed, push_issue};
+use super::{Issue, Plan, PlanError, SCHEMA_VERSION, Scenario, to_table};
 
 /// The merge replaces what an overlay states and deletes only items, so
 /// nothing else the base states can be cleared.
@@ -22,6 +22,37 @@ struct Sides<'a> {
     from: Option<&'a Value>,
     to: Option<&'a Value>,
     kept: Option<&'a Value>,
+}
+
+/// Why an overlay could not be stated.
+#[derive(Debug, thiserror::Error)]
+pub enum OverlayError {
+    /// A plan could not be serialized.
+    #[error(transparent)]
+    Serialize(#[from] PlanError),
+    /// What the overlay would have to clear, which no overlay can state.
+    #[error("{}", listed(.0))]
+    Cleared(Vec<Issue>),
+}
+
+/// The overlay naming `base` that makes `plan` into what `apply` makes of a
+/// copy of it, as canonical TOML.
+///
+/// # Errors
+///
+/// Returns [`OverlayError::Cleared`] where `apply` clears what no overlay
+/// can state, and [`OverlayError::Serialize`] where a plan does not
+/// serialize.
+pub fn overlay_of(
+    base: &str,
+    plan: &Plan,
+    apply: impl FnOnce(&mut Plan),
+) -> Result<String, OverlayError> {
+    let mut applied = plan.clone();
+    apply(&mut applied);
+    let scenario = Scenario::over(base, &to_table(plan)?, &to_table(&applied)?, None)
+        .map_err(OverlayError::Cleared)?;
+    Ok(scenario.to_toml_string()?)
 }
 
 impl Scenario {

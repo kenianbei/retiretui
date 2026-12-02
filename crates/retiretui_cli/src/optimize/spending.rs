@@ -8,8 +8,8 @@ use retiretui_client::searches::spending::{DEFAULT_TARGET, Found, search};
 use retiretui_client::store::DiskStore;
 use retiretui_client::table::{align, plain_dollars, rate, summary_table};
 use retiretui_engine::market::Progress;
-use retiretui_engine::optimize::spending_overlay;
-use retiretui_engine::plan::{Item, Plan};
+use retiretui_engine::optimize::apply_spending;
+use retiretui_engine::plan::{Item, Plan, overlay_of};
 
 use crate::project::OutputFormat;
 
@@ -110,7 +110,9 @@ fn spending_text(plan: &Plan, found: &Found, deflated: bool) -> String {
 
 fn write_at_target(out: &Path, plan_path: &Path, plan: &Plan, found: &Found) -> anyhow::Result<()> {
     let base = retiretui_client::files::overlay_base(&DiskStore, out, plan_path)?;
-    let overlay = spending_overlay(&base, plan, found.at_target.factor)?;
+    let overlay = overlay_of(&base, plan, |plan| {
+        apply_spending(plan, found.at_target.factor);
+    })?;
     retiretui_client::files::write_atomic(out, &overlay)?;
     Ok(())
 }

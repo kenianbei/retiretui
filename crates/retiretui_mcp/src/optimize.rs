@@ -3,9 +3,10 @@ use std::path::Path;
 use retiretui_client::searches::run_refusal;
 use retiretui_engine::market::Progress;
 use retiretui_engine::optimize::{
-    OptimizeOptions, claims_overlay, ladder_overlay, optimize_claims, optimize_conversions,
-    optimize_order, order_overlay, spending_overlay, sweep_brackets,
+    OptimizeOptions, apply_claims, apply_ladder, apply_order, apply_spending, optimize_claims,
+    optimize_conversions, optimize_order, sweep_brackets,
 };
+use retiretui_engine::plan::overlay_of;
 use rmcp::handler::server::wrapper::{Json, Parameters};
 use rmcp::{tool, tool_router};
 use schemars::JsonSchema;
@@ -127,7 +128,9 @@ impl PlanServer {
             .map_err(|issues| retiretui_client::issues::issue_listing(&issues))?;
         let (scenario_toml, written) =
             self.emit_overlay(&conversion.path, args.write_to.as_deref(), |base| {
-                ladder_overlay(base, &plan, &options, &ladder.ladder.steps)
+                overlay_of(base, &plan, |plan| {
+                    apply_ladder(plan, &options, &ladder.ladder.steps);
+                })
             })?;
         Ok(Json(WithOverlay {
             reply: LadderReply::new(&ladder, !conversion.nominal),
@@ -174,7 +177,9 @@ impl PlanServer {
         .map_err(run_refusal)?;
         let (scenario_toml, written) =
             self.emit_overlay(&args.path, args.write_to.as_deref(), |base| {
-                claims_overlay(base, &search.added, &search.best().claims)
+                overlay_of(base, &plan, |plan| {
+                    apply_claims(plan, &search.added, &search.best().claims);
+                })
             })?;
         Ok(Json(WithOverlay {
             reply: ClaimsReply::new(&search, !args.nominal),
@@ -188,8 +193,9 @@ impl PlanServer {
     /// household ends with. A class the plan leaves out stays out, accounts
     /// with a `drain_priority` still drain first, and orders that project
     /// alike are one candidate. The best order is returned as a scenario
-    /// overlay document restating `[plan] withdrawal_order` and, with
-    /// `write_to`, stored through the validated write gate.
+    /// overlay document stating `[plan] withdrawal_order` where it differs
+    /// from the plan's and, with `write_to`, stored through the validated
+    /// write gate.
     #[tool]
     fn optimize_order(
         &self,
@@ -200,7 +206,7 @@ impl PlanServer {
             optimize_order(&plan, &self.tables, &Progress::default()).map_err(run_refusal)?;
         let (scenario_toml, written) =
             self.emit_overlay(&args.path, args.write_to.as_deref(), |base| {
-                order_overlay(base, &search.best().order)
+                overlay_of(base, &plan, |plan| apply_order(plan, &search.best().order))
             })?;
         Ok(Json(WithOverlay {
             reply: OrderReply::new(&search, !args.nominal),
@@ -215,8 +221,9 @@ impl PlanServer {
     /// in `success` of its Monte Carlo markets, a run succeeding as
     /// `monte_carlo` counts it. A plan that falls short is answered with
     /// less than it spends. The ceiling at `success` is returned as a
-    /// scenario overlay document restating each scaled expense's `amount`
-    /// and, with `write_to`, stored through the validated write gate.
+    /// scenario overlay document stating each expense's `amount` and
+    /// `phases` the ceiling changes and, with `write_to`, stored through the
+    /// validated write gate.
     #[tool]
     fn optimize_spending(
         &self,
@@ -234,7 +241,9 @@ impl PlanServer {
         .map_err(run_refusal)?;
         let (scenario_toml, written) =
             self.emit_overlay(&args.path, args.write_to.as_deref(), |base| {
-                spending_overlay(base, &plan, found.at_target.factor)
+                overlay_of(base, &plan, |plan| {
+                    apply_spending(plan, found.at_target.factor);
+                })
             })?;
         Ok(Json(WithOverlay {
             reply: SpendingReply::new(&found, &plan, !args.nominal),

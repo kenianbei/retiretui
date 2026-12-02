@@ -14,7 +14,7 @@ mod fill;
 mod ladder;
 mod targets;
 
-pub use ladder::{LADDER_ID_PREFIX, apply_ladder, is_ladder, ladder_overlay};
+pub use ladder::{LADDER_ID_PREFIX, apply_ladder, is_ladder};
 
 use serde::de::IntoDeserializer;
 use serde::{Deserialize, Serialize};

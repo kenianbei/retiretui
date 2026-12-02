@@ -19,7 +19,7 @@ mod tests;
 use retiretui_engine::estimate::{
     BankError, Estimate, Patterns, Row, apply, estimate, merge, read,
 };
-use retiretui_engine::plan::{self, Plan, Scenario};
+use retiretui_engine::plan::{self, Plan};
 use schemars::JsonSchema;
 use serde::Serialize;
 use toml::Table;
@@ -261,20 +261,10 @@ impl Estimator {
 ///
 /// # Errors
 ///
-/// Where the plan does not serialize.
+/// Where the plan does not serialize, or the overlay cannot state the
+/// proposals.
 pub fn overlay(base: &str, plan: &Plan, estimate: &Estimate) -> Result<String, String> {
-    let mut applied = plan.clone();
-    apply(&mut applied, estimate);
-    let beneath = plan::to_table(plan).map_err(|e| e.to_string())?;
-    let draft = plan::to_table(&applied).map_err(|e| e.to_string())?;
-    let scenario = Scenario::over(base, &beneath, &draft, None).map_err(|issues| {
-        issues
-            .iter()
-            .map(ToString::to_string)
-            .collect::<Vec<_>>()
-            .join("; ")
-    })?;
-    scenario.to_toml_string().map_err(|e| e.to_string())
+    plan::overlay_of(base, plan, |applied| apply(applied, estimate)).map_err(|e| e.to_string())
 }
 
 /// The estimate as `estimate` and `estimate_spending` reply.

@@ -125,18 +125,18 @@ depends on UI.
   market or in a target share of its random markets, as the market runs count
   success, every candidate walked through the same markets; beside the claim
   search, a person's benefit is estimated at the ages that frame the choice, by
-  projection; each search emits its answer as a scenario overlay through the
-  schema's own serialization. Each projected row also records the actions the
-  engine executed - transfers, RMDs, contributions, conversion steps, funding
-  withdrawals, the surplus swept - with post-clamp nominal amounts, what each
-  account grew and what each expense spent, so every surface can answer "what do
-  I actually do this year" and where every account's money went without
-  re-deriving execution. `market` makes the markets a plan is walked through -
-  correlated draws from the plan's `[market]` assumptions on a seeded generator
-  of the engine's own, so a saved seed draws the same markets, historical years
-  bootstrapped in blocks, or history replayed from a start year - from an
-  embedded yearly record of U.S. returns and inflation since 1871 that a user
-  file may replace, and runs a plan through many of them at once across the
+  projection; each search emits its answer as the scenario overlay that makes
+  the plan into the plan with it taken. Each projected row also records the
+  actions the engine executed - transfers, RMDs, contributions, conversion
+  steps, funding withdrawals, the surplus swept - with post-clamp nominal
+  amounts, what each account grew and what each expense spent, so every surface
+  can answer "what do I actually do this year" and where every account's money
+  went without re-deriving execution. `market` makes the markets a plan is
+  walked through - correlated draws from the plan's `[market]` assumptions on a
+  seeded generator of the engine's own, so a saved seed draws the same markets,
+  historical years bootstrapped in blocks, or history replayed from a start year -
+  from an embedded yearly record of U.S. returns and inflation since 1871 that a
+  user file may replace, and runs a plan through many of them at once across the
   machine's threads where it has more than one, keeping of each run only what
   the tools show: success, ending, shortfall and net worth by year in that run's
   own today's dollars, with percentile bands and the runs singled out.

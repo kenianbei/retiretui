@@ -3,6 +3,7 @@
 use std::fmt;
 use std::path::{Path, PathBuf};
 
+use super::validate::listed;
 use super::{Issue, Plan, PlanError, Scenario, ScenarioError};
 
 /// Why a document did not resolve, and in which file of its chain.
@@ -76,10 +77,7 @@ impl fmt::Display for ResolveError {
             ResolveCause::Parse { error, .. } => write!(f, "{file}: {error}"),
             ResolveCause::Scenario(error) => write!(f, "{file}: {error}"),
             ResolveCause::Merged(error) => write!(f, "{error}"),
-            ResolveCause::Invalid(issues) => {
-                let listing: Vec<String> = issues.iter().map(ToString::to_string).collect();
-                write!(f, "{file}: {}", listing.join("; "))
-            }
+            ResolveCause::Invalid(issues) => write!(f, "{file}: {}", listed(issues)),
             ResolveCause::Unread(reason) => f.write_str(reason),
             ResolveCause::Cycle => write!(f, "{file}: scenario base chain forms a cycle"),
         }

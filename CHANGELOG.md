@@ -8,9 +8,14 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- **Breaking:** in `retiretui_engine`, `apply_spending` and `spending_overlay`
-  take the ceiling's factor, and `ScaledExpense` drops `phases`, as do the
-  expenses in the spending ceiling's JSON from the command line and MCP.
+- **Breaking:** in `retiretui_engine`, `apply_spending` takes the ceiling's
+  factor, and `ScaledExpense` drops `phases`, as do the expenses in the spending
+  ceiling's JSON from the command line and MCP. `spending_overlay`,
+  `ladder_overlay`, `order_overlay` and `claims_overlay` are removed for
+  `plan::overlay_of`, which states what an `apply_*` changes of the plan.
+- A scenario written from a Roth ladder, claims, withdrawal order or spending
+  ceiling states only what the option changes, keyed as every saved scenario is;
+  one the plan already holds states nothing.
 - **Breaking:** in `retiretui_client`, `table::align` and `table::summary_table`
   take the columns that hold text. The command line's tables put names and
   labels on the left and figures on the right.

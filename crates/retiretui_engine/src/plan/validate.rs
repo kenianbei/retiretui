@@ -34,6 +34,12 @@ impl fmt::Display for Issue {
     }
 }
 
+/// `issues` on one line, each as it displays.
+pub(crate) fn listed(issues: &[Issue]) -> String {
+    let listing: Vec<String> = issues.iter().map(ToString::to_string).collect();
+    listing.join("; ")
+}
+
 pub(crate) fn push_issue(
     issues: &mut Vec<Issue>,
     path: impl Into<String>,

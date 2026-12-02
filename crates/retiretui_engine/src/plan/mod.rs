@@ -51,6 +51,7 @@ pub use market::{
     Market, MonteCarloSettings,
 };
 pub use medicare::Medicare;
+pub use overlay::{OverlayError, overlay_of};
 pub use places::{COUNTRIES, Place, US, US_STATES, place_name};
 pub use scenario::{ID_KEY, Scenario, ScenarioError};
 pub(crate) use span::{Node, Span};

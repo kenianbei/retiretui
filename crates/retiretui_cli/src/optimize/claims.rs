@@ -5,7 +5,8 @@ use retiretui_client::replies::ClaimsReply;
 use retiretui_client::searches::run_refusal;
 use retiretui_client::store::DiskStore;
 use retiretui_engine::market::Progress;
-use retiretui_engine::optimize::{ClaimSearch, claims_overlay, optimize_claims};
+use retiretui_engine::optimize::{ClaimSearch, apply_claims, optimize_claims};
+use retiretui_engine::plan::{Plan, overlay_of};
 
 use crate::project::OutputFormat;
 use retiretui_client::table::summary_table;
@@ -48,7 +49,7 @@ pub fn run(args: &ClaimArgs) -> anyhow::Result<()> {
         OutputFormat::Table => print!("{}", claims_table(&search, deflated)),
     }
     if let Some(out) = &args.write {
-        write_best(out, &args.plan, &search)?;
+        write_best(out, &args.plan, &plan, &search)?;
         println!("wrote {}", out.display());
     }
     Ok(())
@@ -77,9 +78,17 @@ fn claims_table(search: &ClaimSearch, deflated: bool) -> String {
     summary_table(&leading, &[0], rows)
 }
 
-fn write_best(out: &Path, plan_path: &Path, search: &ClaimSearch) -> anyhow::Result<()> {
+fn write_best(
+    out: &Path,
+    plan_path: &Path,
+    plan: &Plan,
+    search: &ClaimSearch,
+) -> anyhow::Result<()> {
     let base = retiretui_client::files::overlay_base(&DiskStore, out, plan_path)?;
-    let overlay = claims_overlay(&base, &search.added, &search.best().claims)?;
+    let claims = &search.best().claims;
+    let overlay = overlay_of(&base, plan, |plan| {
+        apply_claims(plan, &search.added, claims);
+    })?;
     retiretui_client::files::write_atomic(out, &overlay)?;
     Ok(())
 }

@@ -182,10 +182,7 @@ fn optimize_order_ranks_the_orders_and_writes_the_best() {
     ]);
     assert!(written.status.success(), "{written:?}");
     let text = std::fs::read_to_string(&overlay).unwrap();
-    assert!(
-        text.starts_with("schema = 1\nbase = \"opt.toml\"\n\n[plan]\nwithdrawal_order = ["),
-        "{text}"
-    );
+    assert!(text.contains("base = \"opt.toml\"\n"), "{text}");
     let overlay = overlay.to_str().unwrap();
     let valid = retiretui(&["validate", overlay]);
     assert!(valid.status.success(), "{valid:?}");
@@ -325,8 +322,8 @@ fn optimize_spending_finds_both_ceilings_and_writes_the_one_at_the_target() {
     );
 
     let text = std::fs::read_to_string(overlay).unwrap();
-    let head = "schema = 1\nbase = \"opt.toml\"\n\n[[expenses]]\nid = \"living\"\n";
-    assert_eq!(text, format!("{head}amount = {flexible}\n"));
+    assert!(text.contains("id = \"living\"\n"), "{text}");
+    assert!(text.contains(&format!("amount = {flexible}\n")), "{text}");
     let valid = retiretui(&["validate", overlay]);
     assert!(valid.status.success(), "{valid:?}");
     let runs = json_of(&retiretui(&["monte-carlo", overlay, "--format", "json"]));

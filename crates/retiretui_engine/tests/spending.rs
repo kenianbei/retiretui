@@ -6,10 +6,9 @@ mod common;
 use retiretui_engine::market::{History, Progress, RunError, monte_carlo};
 use retiretui_engine::optimize::{
     CEILING_STEPS, MAX_FACTOR, Measure, SpendingCeiling, apply_spending, spending_ceiling,
-    spending_overlay,
 };
 use retiretui_engine::params::TaxTables;
-use retiretui_engine::plan::{Plan, Scenario};
+use retiretui_engine::plan::{Plan, Scenario, overlay_of};
 use retiretui_engine::project::project;
 
 use common::{assert_issue, plan_from};
@@ -230,10 +229,14 @@ fn a_cancelled_search_answers_cancelled() {
 fn overlay_round_trips_into_the_ceilings_projection() {
     let plan = plan_from(RETIREE);
     let found = ceiling_of(&plan, Measure::Planned).unwrap();
-    let overlay = spending_overlay("base.toml", &plan, found.factor).unwrap();
-    assert!(
-        overlay.starts_with("schema = 1\nbase = \"base.toml\"\n\n[[expenses]]\nid = \"living\"\n"),
-        "{overlay}"
+    let overlay = overlay_of("base.toml", &plan, |plan| {
+        apply_spending(plan, found.factor);
+    })
+    .unwrap();
+    let stated = overlay.parse::<toml::Table>().unwrap();
+    assert_eq!(
+        stated.keys().collect::<Vec<_>>(),
+        ["base", "expenses", "schema"]
     );
     assert_eq!(overlay.matches("[[expenses]]").count(), 2, "{overlay}");
     let scenario = Scenario::from_toml_str(&overlay)
