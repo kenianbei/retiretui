@@ -32,6 +32,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   rewritten by hand, such as `30.10` for `30.1`.
 - How far a rule on some words reaches no longer counts records another rule
   already sorts.
+- In the terminal, the window and the canvas page, the Spending Estimate keeps
+  two exports of one name from different directories, each named by its path
+  from the plan's directory.
 
 ## [0.7.1] - 2026-11-22
 
