@@ -17,10 +17,8 @@ use retiretui_client::searches::{AGAINST_PLAN, CURRENT_PLAN, FIGURES, page_refus
 use retiretui_client::store::normal;
 use retiretui_client::table::{account_name, basis_amount};
 use retiretui_engine::market::Progress;
-use retiretui_engine::optimize::{
-    LadderStep, OptimizeOptions, SweptBracket, apply_ladder, ladder_overlay,
-};
-use retiretui_engine::plan::{Dollars, Plan};
+use retiretui_engine::optimize::{LadderStep, OptimizeOptions, SweptBracket, apply_ladder};
+use retiretui_engine::plan::{Dollars, Plan, overlay_of};
 use retiretui_engine::project::Summary;
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::{JsError, JsValue, wasm_bindgen};
@@ -269,8 +267,10 @@ impl Document {
     ) -> Result<String, String> {
         let base = self.scenario_base(out)?;
         let steps = steps_of(years);
-        ladder_overlay(&base, &self.draft().plan, &into(destination), &steps)
-            .map_err(|error| error.to_string())
+        overlay_of(&base, &self.draft().plan, |plan| {
+            apply_ladder(plan, &into(destination), &steps);
+        })
+        .map_err(|error| error.to_string())
     }
 
     /// The `base` a scenario written at `out` names: the document's file,

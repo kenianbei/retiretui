@@ -3,9 +3,10 @@ use std::path::Path;
 use retiretui_client::searches::run_refusal;
 use retiretui_engine::market::Progress;
 use retiretui_engine::optimize::{
-    OptimizeOptions, claims_overlay, ladder_overlay, optimize_claims, optimize_conversions,
-    optimize_order, order_overlay, spending_overlay, sweep_brackets,
+    OptimizeOptions, apply_claims, apply_ladder, apply_order, apply_spending, optimize_claims,
+    optimize_conversions, optimize_order, sweep_brackets,
 };
+use retiretui_engine::plan::overlay_of;
 use rmcp::handler::server::wrapper::{Json, Parameters};
 use rmcp::{tool, tool_router};
 use schemars::JsonSchema;
@@ -127,7 +128,9 @@ impl PlanServer {
             .map_err(|issues| retiretui_client::issues::issue_listing(&issues))?;
         let (scenario_toml, written) =
             self.emit_overlay(&conversion.path, args.write_to.as_deref(), |base| {
-                ladder_overlay(base, &plan, &options, &ladder.ladder.steps)
+                overlay_of(base, &plan, |plan| {
+                    apply_ladder(plan, &options, &ladder.ladder.steps);
+                })
             })?;
         Ok(Json(WithOverlay {
             reply: LadderReply::new(&ladder, !conversion.nominal),
@@ -174,7 +177,9 @@ impl PlanServer {
         .map_err(run_refusal)?;
         let (scenario_toml, written) =
             self.emit_overlay(&args.path, args.write_to.as_deref(), |base| {
-                claims_overlay(base, &search.added, &search.best().claims)
+                overlay_of(base, &plan, |plan| {
+                    apply_claims(plan, &search.added, &search.best().claims);
+                })
             })?;
         Ok(Json(WithOverlay {
             reply: ClaimsReply::new(&search, !args.nominal),
@@ -200,7 +205,7 @@ impl PlanServer {
             optimize_order(&plan, &self.tables, &Progress::default()).map_err(run_refusal)?;
         let (scenario_toml, written) =
             self.emit_overlay(&args.path, args.write_to.as_deref(), |base| {
-                order_overlay(base, &search.best().order)
+                overlay_of(base, &plan, |plan| apply_order(plan, &search.best().order))
             })?;
         Ok(Json(WithOverlay {
             reply: OrderReply::new(&search, !args.nominal),
@@ -234,7 +239,9 @@ impl PlanServer {
         .map_err(run_refusal)?;
         let (scenario_toml, written) =
             self.emit_overlay(&args.path, args.write_to.as_deref(), |base| {
-                spending_overlay(base, &plan, found.at_target.factor)
+                overlay_of(base, &plan, |plan| {
+                    apply_spending(plan, found.at_target.factor);
+                })
             })?;
         Ok(Json(WithOverlay {
             reply: SpendingReply::new(&found, &plan, !args.nominal),

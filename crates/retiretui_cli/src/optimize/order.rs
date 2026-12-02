@@ -6,8 +6,8 @@ use retiretui_client::searches::run_refusal;
 use retiretui_client::store::DiskStore;
 use retiretui_client::table::summary_table;
 use retiretui_engine::market::Progress;
-use retiretui_engine::optimize::{OrderSearch, optimize_order, order_overlay};
-use retiretui_engine::plan::{Plan, TreatmentClass};
+use retiretui_engine::optimize::{OrderSearch, apply_order, optimize_order};
+use retiretui_engine::plan::{Plan, TreatmentClass, overlay_of};
 
 use crate::project::OutputFormat;
 
@@ -44,7 +44,7 @@ pub fn run(args: &OrderArgs) -> anyhow::Result<()> {
         OutputFormat::Table => print!("{}", order_table(&plan, &search, deflated)),
     }
     if let Some(out) = &args.write {
-        write_best(out, &args.plan, &search)?;
+        write_best(out, &args.plan, &plan, &search)?;
         println!("wrote {}", out.display());
     }
     Ok(())
@@ -72,9 +72,14 @@ fn order_table(plan: &Plan, search: &OrderSearch, deflated: bool) -> String {
     summary_table(&["rank", "order"], &[0, 1], rows)
 }
 
-fn write_best(out: &Path, plan_path: &Path, search: &OrderSearch) -> anyhow::Result<()> {
+fn write_best(
+    out: &Path,
+    plan_path: &Path,
+    plan: &Plan,
+    search: &OrderSearch,
+) -> anyhow::Result<()> {
     let base = retiretui_client::files::overlay_base(&DiskStore, out, plan_path)?;
-    let overlay = order_overlay(&base, &search.best().order)?;
+    let overlay = overlay_of(&base, plan, |plan| apply_order(plan, &search.best().order))?;
     retiretui_client::files::write_atomic(out, &overlay)?;
     Ok(())
 }

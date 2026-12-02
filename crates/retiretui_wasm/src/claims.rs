@@ -14,9 +14,9 @@ use retiretui_client::searches::overview::{
 use retiretui_client::searches::{AGAINST_PLAN, CURRENT_PLAN, option_cells, page_refusal};
 use retiretui_engine::market::Progress;
 use retiretui_engine::optimize::{
-    Claim, ClaimCandidate, ClaimSearch, apply_claims, claims_overlay, optimize_claims,
+    Claim, ClaimCandidate, ClaimSearch, apply_claims, optimize_claims,
 };
-use retiretui_engine::plan::{Income, Item, Plan};
+use retiretui_engine::plan::{Income, Item, Plan, overlay_of};
 use retiretui_engine::project::Summary;
 use serde::Serialize;
 use wasm_bindgen::prelude::{JsError, JsValue, wasm_bindgen};
@@ -227,7 +227,10 @@ impl Document {
         added: &[Income],
     ) -> Result<String, String> {
         let base = self.scenario_base(out)?;
-        claims_overlay(&base, added, claims).map_err(|error| error.to_string())
+        overlay_of(&base, &self.draft().plan, |plan| {
+            apply_claims(plan, added, claims);
+        })
+        .map_err(|error| error.to_string())
     }
 
     /// Does `action` to the person at `index`, still the one called

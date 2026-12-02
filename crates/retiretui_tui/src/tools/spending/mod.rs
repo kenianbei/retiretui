@@ -18,8 +18,8 @@ use bevy_ui::{FlexDirection, Node, Val};
 use retiretui_client::searches::spending::{
     self, ABOUT, AT_TARGET, Answers, FIELDS, ITEM_COLUMNS, LEADING, Listed, search, taken, total,
 };
-use retiretui_engine::optimize::{apply_spending, spending_overlay};
-use retiretui_engine::plan::Plan;
+use retiretui_engine::optimize::apply_spending;
+use retiretui_engine::plan::{Plan, overlay_of};
 
 use super::markets::MarketHistory;
 use super::options::{self, CURRENT_PLAN, Laid, OptionsTable, spawn_table};
@@ -317,8 +317,10 @@ pub fn write_overlay(In(path): In<PathBuf>, world: &mut World) {
             .chosen()
             .ok_or_else(|| NOTHING_SEARCHED_YET.to_owned())?;
         let plan = &draft.plan;
-        spending_overlay(&base, plan, listed.ceiling.factor)
-            .map_err(|error| format!("not written: {error}"))
+        overlay_of(&base, plan, |plan| {
+            apply_spending(plan, listed.ceiling.factor);
+        })
+        .map_err(|error| format!("not written: {error}"))
     });
     write::write(world, path, text);
 }

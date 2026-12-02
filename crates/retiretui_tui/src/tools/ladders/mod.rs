@@ -12,10 +12,8 @@ use std::path::PathBuf;
 use bevy_app::{App, Update};
 use bevy_ecs::change_detection::DetectChanges;
 use bevy_ecs::prelude::{In, IntoScheduleConfigs, Res, ResMut, World};
-use retiretui_engine::optimize::{
-    LadderStep, OptimizeOptions, SweptBracket, apply_ladder, ladder_overlay,
-};
-use retiretui_engine::plan::Plan;
+use retiretui_engine::optimize::{LadderStep, OptimizeOptions, SweptBracket, apply_ladder};
+use retiretui_engine::plan::{Plan, overlay_of};
 use retiretui_engine::project::Summary;
 
 use super::options::{CURRENT_PLAN, FIGURES, Laid};
@@ -235,8 +233,10 @@ pub fn write_overlay(In(path): In<PathBuf>, world: &mut World) {
             .found()
             .zip(ladders.highlighted_bracket())
             .ok_or_else(|| NOTHING_SEARCHED_YET.to_owned())?;
-        ladder_overlay(&base, over, &swept.options, &bracket.steps)
-            .map_err(|error| format!("not written: {error}"))
+        overlay_of(&base, over, |plan| {
+            apply_ladder(plan, &swept.options, &bracket.steps);
+        })
+        .map_err(|error| format!("not written: {error}"))
     });
     write::write(world, path, text);
 }

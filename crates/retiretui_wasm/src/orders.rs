@@ -9,10 +9,8 @@ use retiretui_client::searches::orders::{
 use retiretui_client::searches::overview::order_said;
 use retiretui_client::searches::{AGAINST_PLAN, CURRENT_PLAN, option_cells, page_refusal};
 use retiretui_engine::market::Progress;
-use retiretui_engine::optimize::{
-    OrderCandidate, OrderSearch, apply_order, optimize_order, order_overlay,
-};
-use retiretui_engine::plan::TreatmentClass;
+use retiretui_engine::optimize::{OrderCandidate, OrderSearch, apply_order, optimize_order};
+use retiretui_engine::plan::{TreatmentClass, overlay_of};
 use retiretui_engine::project::Summary;
 use serde::Serialize;
 use wasm_bindgen::prelude::{JsError, JsValue, wasm_bindgen};
@@ -129,7 +127,8 @@ impl Document {
     /// resolved from, or the scenario does not serialize.
     pub fn order_scenario(&self, out: &str, order: &[TreatmentClass]) -> Result<String, String> {
         let base = self.scenario_base(out)?;
-        order_overlay(&base, order).map_err(|error| error.to_string())
+        overlay_of(&base, &self.draft().plan, |plan| apply_order(plan, order))
+            .map_err(|error| error.to_string())
     }
 }
 
@@ -239,10 +238,12 @@ mod tests {
         );
         document.save(&mut |_| Ok(())).expect("saved");
         assert!(document.order_scenario("/plan.toml", chosen).is_err());
+        let held = document.order_scenario("/order.toml", chosen);
+        assert_eq!(held.as_deref(), Ok("base = \"plan.toml\"\nschema = 1\n"));
+        let other = &reply.options[1].order;
         let scenario = document
-            .order_scenario("/order.toml", chosen)
+            .order_scenario("/order.toml", other)
             .expect("written");
-        assert!(scenario.contains("base = \"plan.toml\""), "{scenario}");
         assert!(
             scenario.contains("[plan]\nwithdrawal_order = ["),
             "{scenario}"

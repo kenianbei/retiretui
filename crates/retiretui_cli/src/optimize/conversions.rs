@@ -8,11 +8,11 @@ use retiretui_client::store::DiskStore;
 use retiretui_engine::market::Progress;
 use retiretui_engine::optimize::LadderStep;
 use retiretui_engine::optimize::{
-    BracketSweep, OptimizeOptions, OptimizedLadder, ladder_overlay, optimize_conversions,
+    BracketSweep, OptimizeOptions, OptimizedLadder, apply_ladder, optimize_conversions,
     sweep_brackets,
 };
 use retiretui_engine::params::TaxTables;
-use retiretui_engine::plan::Plan;
+use retiretui_engine::plan::{Plan, overlay_of};
 use retiretui_engine::project::Projection;
 
 use crate::project::OutputFormat;
@@ -170,7 +170,9 @@ fn write_overlay(
     ladder: &OptimizedLadder,
 ) -> anyhow::Result<()> {
     let base = retiretui_client::files::overlay_base(&DiskStore, out, plan_path)?;
-    let overlay = ladder_overlay(&base, plan, options, &ladder.ladder.steps)?;
+    let overlay = overlay_of(&base, plan, |plan| {
+        apply_ladder(plan, options, &ladder.ladder.steps);
+    })?;
     retiretui_client::files::write_atomic(out, &overlay)?;
     Ok(())
 }

@@ -14,8 +14,8 @@ use retiretui_client::searches::spending::{
 };
 use retiretui_client::searches::{CURRENT_PLAN, page_refusal};
 use retiretui_engine::market::{History, Progress};
-use retiretui_engine::optimize::{apply_spending, spending_overlay};
-use retiretui_engine::plan::Plan;
+use retiretui_engine::optimize::apply_spending;
+use retiretui_engine::plan::{Plan, overlay_of};
 use serde::Serialize;
 use wasm_bindgen::prelude::{JsError, JsValue, wasm_bindgen};
 
@@ -178,7 +178,10 @@ impl Document {
     pub fn spending_scenario(&self, out: &str, factor: f64) -> Result<String, String> {
         let factor = ceiling_factor(factor)?;
         let base = self.scenario_base(out)?;
-        spending_overlay(&base, &self.draft().plan, factor).map_err(|error| error.to_string())
+        overlay_of(&base, &self.draft().plan, |plan| {
+            apply_spending(plan, factor);
+        })
+        .map_err(|error| error.to_string())
     }
 }
 

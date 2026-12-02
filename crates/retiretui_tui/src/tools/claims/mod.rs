@@ -20,9 +20,9 @@ use bevy_app::{App, Update};
 use bevy_ecs::change_detection::DetectChanges;
 use bevy_ecs::prelude::{In, IntoScheduleConfigs, Res, ResMut, World};
 use retiretui_engine::optimize::{
-    Claim, ClaimCandidate, ClaimSearch, apply_claims, claims_overlay, optimize_claims,
+    Claim, ClaimCandidate, ClaimSearch, apply_claims, optimize_claims,
 };
-use retiretui_engine::plan::{Income, Plan};
+use retiretui_engine::plan::{Income, Plan, overlay_of};
 
 use super::options::{CURRENT_PLAN, Laid};
 use super::{Found, NOTHING_SEARCHED_YET, Tool, ToolPage, write};
@@ -228,8 +228,11 @@ pub fn write_overlay(In(path): In<PathBuf>, world: &mut World) {
         let (found, candidate) = claims
             .chosen()
             .ok_or_else(|| NOTHING_SEARCHED_YET.to_owned())?;
-        claims_overlay(&base, &found.added, &candidate.claims)
-            .map_err(|error| format!("not written: {error}"))
+        let plan = &world.resource::<Draft>().plan;
+        overlay_of(&base, plan, |plan| {
+            apply_claims(plan, &found.added, &candidate.claims);
+        })
+        .map_err(|error| format!("not written: {error}"))
     });
     write::write(world, path, text);
 }

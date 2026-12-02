@@ -13,10 +13,8 @@ use bevy_ecs::entity::Entity;
 use bevy_ecs::prelude::{Commands, In, IntoScheduleConfigs, Query, Res, ResMut, With, World};
 use bevy_input_focus::InputFocus;
 use retiretui_client::searches::{option_cells, orders};
-use retiretui_engine::optimize::{
-    OrderCandidate, OrderSearch, apply_order, optimize_order, order_overlay,
-};
-use retiretui_engine::plan::{Plan, TreatmentClass};
+use retiretui_engine::optimize::{OrderCandidate, OrderSearch, apply_order, optimize_order};
+use retiretui_engine::plan::{Plan, TreatmentClass, overlay_of};
 
 use super::options::{CURRENT_PLAN, Laid, OptionsTable, spawn_table};
 use super::{Found, Help, NOTHING_SEARCHED_YET, Tool, ToolPage, write, writes_it};
@@ -217,7 +215,9 @@ pub fn write_overlay(In(path): In<PathBuf>, world: &mut World) {
         let candidate = orders
             .chosen()
             .ok_or_else(|| NOTHING_SEARCHED_YET.to_owned())?;
-        order_overlay(&base, &candidate.order).map_err(|error| format!("not written: {error}"))
+        let plan = &world.resource::<Draft>().plan;
+        overlay_of(&base, plan, |plan| apply_order(plan, &candidate.order))
+            .map_err(|error| format!("not written: {error}"))
     });
     write::write(world, path, text);
 }
