@@ -27,6 +27,9 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Breaking:** the spending estimate's `Proposal::is_new`, and `is_new` from
   its JSON on the command line and MCP; a new expense is one whose `now` is
   null. In `retiretui_engine`, `Patterns::text`.
+- The `pick-category` command, a step of the Spending Estimate's record menu
+  that could only refuse from the palette; a key bound to it is now refused at
+  launch.
 
 ### Fixed
 
