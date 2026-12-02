@@ -122,8 +122,7 @@ export function EstimatePage({ title }: { title: string }) {
   const [asking, setAsking] = useState<Asking | null>(null);
   const acts: RecordActs = useMemo(
     () => ({
-      categories: WORDS.categories,
-      bucket: view?.bucket ?? "",
+      destinations: view?.destinations ?? [],
       act: (record, action) => {
         try {
           setSaid(ESTIMATOR.act(at, record, action));
@@ -136,7 +135,7 @@ export function EstimatePage({ title }: { title: string }) {
       ask: setAsking,
       reach: (words) => ESTIMATOR.reach(words),
     }),
-    [at, refresh, view?.bucket],
+    [at, refresh, view?.destinations],
   );
   const behind = useMemo(
     () => (view && highlighted ? ESTIMATOR.behindRow(at) : null),

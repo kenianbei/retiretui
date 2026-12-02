@@ -2,7 +2,7 @@
 //! record ignored or counted again, a payee ignored, said to be for a
 //! category or named, and every payee containing some words sorted alike.
 
-use retiretui_engine::estimate::{Reach, Sorted, reach, sorted_records};
+use retiretui_engine::estimate::{Category, Reach, Sorted, reach, sorted_records};
 
 use serde::Deserialize;
 
@@ -125,6 +125,18 @@ impl Estimator {
     pub fn bucket_name(&self) -> String {
         let bucket = self.estimate.proposals.iter().find(|p| p.is_bucket);
         bucket.map_or_else(|| BUCKET.to_owned(), |p| format!("{}{BUCKET_MARK}", p.name))
+    }
+
+    /// Where a payee's rows can go, each with its name: the bucket, then
+    /// every category; a destination's number is its place here.
+    #[must_use]
+    pub fn destinations(&self) -> Vec<(To, String)> {
+        let categories = Category::ALL
+            .iter()
+            .map(|&it| (To::Category(it), it.title()));
+        std::iter::once((To::Bucket, self.bucket_name()))
+            .chain(categories)
+            .collect()
     }
 
     /// How far a rule on payees containing `part` reaches.

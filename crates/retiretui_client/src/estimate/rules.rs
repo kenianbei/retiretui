@@ -5,7 +5,7 @@
 
 use retiretui_engine::estimate::{Category, Cents, Patterns};
 use retiretui_engine::plan::PlanDate;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use toml_edit::{
     Array, ArrayOfTables, Date, Datetime, DocumentMut, InlineTable, Item, TableLike, Value,
 };
@@ -63,7 +63,7 @@ pub enum Change {
 
 /// Where a payee's rows go: a category, or the bucket as a payee nothing
 /// names goes.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
 #[serde(rename_all = "kebab-case")]
 pub enum To {

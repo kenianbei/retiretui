@@ -7,8 +7,7 @@ use bevy_app::{App, Startup};
 use bevy_ecs::prelude::{Commands, In, Query, Res, ResMut, Resource, With, World};
 use bevy_input_focus::InputFocus;
 use plurimus::widgets::ActiveDescendant;
-use retiretui_client::estimate::{Action, Listed, To, reached, record_menu, starting_words};
-use retiretui_engine::estimate::Category;
+use retiretui_client::estimate::{Action, Listed, reached, record_menu, starting_words};
 
 use super::edits::remember;
 use super::{BehindTable, Cursor, Held, PatternsFile, ProposalsTable, RecordRow, record_at};
@@ -229,11 +228,8 @@ pub fn pick_category(
 /// The bucket as 0, then every category by its number from 1: those whose
 /// number starts with the digits typed, else those whose name matches.
 fn list_categories(In(query): In<String>, held: Res<Held>) -> Vec<Offered> {
-    let names =
-        std::iter::once(held.0.bucket_name()).chain(Category::ALL.iter().map(|it| it.title()));
-    let offered = names
-        .enumerate()
-        .map(|(number, name)| Offered::new(number, format!("{number:>2} {name}")));
+    let offered = (held.0.destinations().into_iter().enumerate())
+        .map(|(number, (_, name))| Offered::new(number, format!("{number:>2} {name}")));
     if !query.is_empty() && query.chars().all(|c| c.is_ascii_digit()) {
         return offered
             .filter(|row| row.id.to_string().starts_with(&query))
@@ -248,10 +244,7 @@ fn chose_category(
     mut acting: ResMut<Acting>,
     mut held: ResMut<Held>,
 ) {
-    let to = match number.checked_sub(1) {
-        None => Some(To::Bucket),
-        Some(at) => Category::ALL.get(at).copied().map(To::Category),
-    };
+    let to = held.0.destinations().get(number).map(|&(to, _)| to);
     let (Some(to), Some(target)) = (to, acting.target) else {
         return;
     };
