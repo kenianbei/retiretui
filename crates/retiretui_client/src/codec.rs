@@ -190,8 +190,7 @@ fn set_in_list(items: &mut Vec<Value>, key: &str, value: Option<Value>) -> bool 
     items.is_empty()
 }
 
-/// Whether a list row holds nothing: a form keeps one in place while it is
-/// edited, and applying the item drops it.
+/// Whether a list row holds nothing.
 pub(crate) fn is_blank_row(row: &Value) -> bool {
     row.as_table().is_some_and(Table::is_empty)
 }
