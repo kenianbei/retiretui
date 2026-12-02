@@ -3,13 +3,13 @@
 
 use retiretui_engine::plan::Plan;
 use serde::Serialize;
-use toml::{Table, Value};
+use toml::Table;
 
 use super::cells::Shown;
 use super::lists::is_gate_open;
 use super::offers::NAME_KEY;
 use super::{FieldSpec, Form, ListOps, applies};
-use crate::codec::get_path;
+use crate::codec::{get_path, is_blank_row};
 
 /// Whether the domain's items say more than its columns show: a field no
 /// column shows, or a record. The identity is known to the table whether
@@ -52,8 +52,7 @@ fn is_row_held(key: &str, item: &Table) -> bool {
         }
         row.push_str(part);
         if part.parse::<usize>().is_ok() {
-            let held = get_path(item, &row).and_then(Value::as_table);
-            return held.is_some_and(|table| !table.is_empty());
+            return get_path(item, &row).is_some_and(|row| !is_blank_row(row));
         }
     }
     true

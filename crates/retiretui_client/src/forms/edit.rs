@@ -12,7 +12,7 @@ use super::cells::field_of;
 use super::lists::is_gate_open;
 use super::offers::display_name;
 use super::{FieldKind, FieldSpec, Form, ListOps, Target};
-use crate::codec::{get_path, is_within, set_path, to_text};
+use crate::codec::{get_path, is_blank_row, is_within, set_path, to_text};
 use crate::draft::Draft;
 
 mod entry;
@@ -31,6 +31,20 @@ pub fn known_as(form: &Form, draft: &Draft, index: usize) -> Option<String> {
     let list = form.list?;
     let item = (form.item)(draft, index)?;
     item.get(list.identity).map(to_text)
+}
+
+/// Drops each blank row a list of `item` holds, and a list left with
+/// none. A form keeps a blank row in place while it is edited, so the rows
+/// after it keep theirs.
+fn drop_blank_rows(item: &mut Table) {
+    item.retain(|_, value| {
+        let Value::Array(rows) = value else {
+            return true;
+        };
+        let held = rows.len();
+        rows.retain(|row| !is_blank_row(row));
+        rows.len() == held || !rows.is_empty()
+    });
 }
 
 /// The list `form` edits.
@@ -263,6 +277,7 @@ impl ItemEdit {
     /// `item` less what the item being edited has no use for, and with
     /// each field no file holds turned back into what one does.
     fn stripped(&self, mut item: Table) -> Table {
+        drop_blank_rows(&mut item);
         for spec in self.form.fields {
             if let Some(derived) = spec.derived {
                 if let Some(value) = item.remove(spec.key) {
@@ -345,10 +360,10 @@ impl ItemEdit {
 
 #[cfg(test)]
 mod tests {
-    use retiretui_engine::plan::{ColaAnchor, Item, Plan};
+    use retiretui_engine::plan::{Allocation, ColaAnchor, Item, Plan};
 
     use super::*;
-    use crate::forms::DomainId;
+    use crate::forms::{DomainId, accounts};
     use crate::setup::EXAMPLES;
 
     fn accounts() -> Form {
@@ -393,6 +408,47 @@ mod tests {
         assert_eq!(edit.apply(&mut draft, None), Ok(Some(0)));
         assert_eq!(draft.plan.accounts[0].name.as_deref(), Some("Renamed"));
         assert!(!edit.is_dirty(), "applied is the new pristine");
+    }
+
+    #[test]
+    fn a_list_drops_its_blank_rows_and_goes_once_it_holds_none() {
+        let mut item: Table = "phases = [{ amount = 2 }, {}]\nsteps = [{}]\nwithdrawal_order = [\"cash\"]\nassign = []"
+            .parse()
+            .unwrap();
+        drop_blank_rows(&mut item);
+        let kept: Table = "phases = [{ amount = 2 }]\nwithdrawal_order = [\"cash\"]\nassign = []"
+            .parse()
+            .unwrap();
+        assert_eq!(item, kept);
+    }
+
+    #[test]
+    fn a_blank_glide_step_is_dropped_before_the_others_fill_their_cash() {
+        let mut draft = draft(false);
+        let owner = draft.plan.accounts[0].owner.clone();
+        let from = |age: u8| {
+            Some(Value::Table(
+                format!("age = {age}\nowner = \"{owner}\"").parse().unwrap(),
+            ))
+        };
+        let mut edit = ItemEdit::open(accounts(), &draft, 0);
+        edit.set(
+            "invested",
+            Some(Value::String(accounts::GLIDE.to_owned())),
+            None,
+        );
+        edit.set("allocation.0.from", from(50), None);
+        edit.set("allocation.0.stocks", Some(Value::Float(0.8)), None);
+        edit.set("allocation.1.from", from(60), None);
+        edit.set("allocation.1.stocks", Some(Value::Float(0.6)), None);
+        edit.set("allocation.0.from", None, None);
+        edit.set("allocation.0.stocks", None, None);
+        assert_eq!(edit.apply(&mut draft, None), Ok(Some(0)));
+        let Some(Allocation::GlidePath(steps)) = &draft.plan.accounts[0].allocation else {
+            panic!("a glide path: {:?}", draft.plan.accounts[0].allocation);
+        };
+        assert_eq!(steps.len(), 1, "{steps:?}");
+        assert!((steps[0].cash - 0.4).abs() < 1e-12, "{steps:?}");
     }
 
     #[test]

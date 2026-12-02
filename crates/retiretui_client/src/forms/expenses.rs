@@ -4,6 +4,7 @@ use toml::{Table, Value};
 use super::applies::{self, ONCE};
 use super::cells::Column;
 use super::{Domain, DomainId, FieldSpec, GROWTH_HELP};
+use crate::codec::is_blank_row;
 use crate::present;
 
 const PHASES: &str = "phases";
@@ -17,28 +18,18 @@ fn phases(item: &Table) -> impl Iterator<Item = &Value> {
         .flatten()
 }
 
-fn is_filled_phase(phase: &Value) -> bool {
-    phase.as_table().is_some_and(|phase| !phase.is_empty())
-}
-
 /// Phase `AT` is offered while the expense recurs and it or a later phase
 /// holds anything, and after the last that does: every filled phase, then
 /// one blank one.
 fn phase_shown<const AT: usize>(item: &Table) -> bool {
-    applies::recurs(item) && (AT == 0 || phases(item).skip(AT - 1).any(is_filled_phase))
+    applies::recurs(item)
+        && (AT == 0 || phases(item).skip(AT - 1).any(|phase| !is_blank_row(phase)))
 }
 
-/// Drops the blank phases, and every phase of an expense made one-time.
+/// Drops every phase of an expense made one-time.
 fn write_phases(item: &mut Table, timing: &Value) {
     if timing.as_str() == Some(ONCE) {
         item.remove(PHASES);
-        return;
-    }
-    if let Some(Value::Array(rows)) = item.get_mut(PHASES) {
-        rows.retain(is_filled_phase);
-        if rows.is_empty() {
-            item.remove(PHASES);
-        }
     }
 }
 
@@ -188,10 +179,8 @@ mod tests {
         "amount = 1\nphases = [{ from = { age = 70, owner = \"me\" }, amount = 2 }, {}]";
 
     #[test]
-    fn a_blank_phase_is_dropped_and_a_one_time_expense_keeps_none() {
-        let kept = written(PHASED, applies::EVERY_YEAR);
-        assert_eq!(phases(&kept).count(), 1, "{kept}");
-        assert!(!written("amount = 1\nphases = [{}]", applies::EVERY_YEAR).contains_key(PHASES));
+    fn a_one_time_expense_keeps_no_phases() {
+        assert_eq!(phases(&written(PHASED, applies::EVERY_YEAR)).count(), 2);
         assert!(!written(PHASED, ONCE).contains_key(PHASES));
     }
 

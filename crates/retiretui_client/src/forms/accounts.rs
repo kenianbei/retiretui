@@ -9,7 +9,7 @@ use super::applies;
 use super::cells::Column;
 use super::offers::{RefSource, Vocabulary};
 use super::{Domain, DomainId, FieldSpec};
-use crate::codec::left_of;
+use crate::codec::{is_blank_row, left_of};
 
 /// The key of the pick that says how the account earns. No file holds
 /// it: it is read from the shape of `allocation`, and written back as that
@@ -38,29 +38,15 @@ fn seed_invested(item: &Table) -> Value {
 }
 
 /// Leaves `allocation` in the shape the pick names: none for a fixed
-/// return, a table for one mix, and a list of steps for a glide path, its
-/// blank steps dropped; each mix holding in cash what stocks and bonds
-/// leave.
+/// return, a table for one mix, and a list of steps for a glide path; each
+/// mix holding in cash what stocks and bonds leave.
 fn write_invested(item: &mut Table, form: &Value) {
-    let shape = item.get(ALLOCATION).map(Value::is_array);
-    match (form.as_str(), shape) {
-        (Some(MIX), Some(false)) => {
-            if let Some(Value::Table(mix)) = item.get_mut(ALLOCATION) {
-                fill_cash(mix);
-            }
-        }
-        (Some(GLIDE), Some(true)) => {
-            if let Some(Value::Array(steps)) = item.get_mut(ALLOCATION) {
-                steps.retain(is_filled_step);
-                steps
-                    .iter_mut()
-                    .filter_map(Value::as_table_mut)
-                    .for_each(fill_cash);
-                if steps.is_empty() {
-                    item.remove(ALLOCATION);
-                }
-            }
-        }
+    match (form.as_str(), item.get_mut(ALLOCATION)) {
+        (Some(MIX), Some(Value::Table(mix))) => fill_cash(mix),
+        (Some(GLIDE), Some(Value::Array(steps))) => steps
+            .iter_mut()
+            .filter_map(Value::as_table_mut)
+            .for_each(fill_cash),
         _ => {
             item.remove(ALLOCATION);
         }
@@ -77,11 +63,6 @@ fn fill_cash(mix: &mut Table) {
     } else {
         mix.insert(CASH.to_owned(), Value::Float(left));
     }
-}
-
-/// Whether a glide step holds anything; one that does not is dropped.
-fn is_filled_step(step: &Value) -> bool {
-    step.as_table().is_some_and(|step| !step.is_empty())
 }
 
 fn invested(item: &Table) -> &str {
@@ -110,7 +91,7 @@ fn step_shown<const STEP: usize>(item: &Table) -> bool {
             .into_iter()
             .flatten()
     };
-    glides(item) && (STEP == 0 || steps().skip(STEP - 1).any(is_filled_step))
+    glides(item) && (STEP == 0 || steps().skip(STEP - 1).any(|step| !is_blank_row(step)))
 }
 
 const fn share(key: &'static str, label: &'static str, shown: fn(&Table) -> bool) -> FieldSpec {
@@ -270,10 +251,9 @@ mod tests {
     }
 
     #[test]
-    fn a_glide_path_drops_its_blank_steps_and_keeps_those_the_form_does_not_show() {
+    fn a_glide_path_fills_the_cash_of_steps_the_form_does_not_show() {
         let step = |age: u8| format!("{{ from = {{ age = {age} }}, stocks = 0.5 }}");
-        let mut steps: Vec<String> = (50..57).map(step).collect();
-        steps.insert(1, "{}".to_owned());
+        let steps: Vec<String> = (50..57).map(step).collect();
         let steps = written(&format!("allocation = [{}]", steps.join(", ")), GLIDE);
         let steps = steps["allocation"].as_array().unwrap();
         assert_eq!(steps.len(), 7, "{steps:?}");
