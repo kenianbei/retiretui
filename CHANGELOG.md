@@ -19,6 +19,14 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Breaking:** in `retiretui_client`, `table::align` and `table::summary_table`
   take the columns that hold text. The command line's tables put names and
   labels on the left and figures on the right.
+- **Breaking:** in `retiretui_client`, `Estimator::new` takes nothing, and
+  `Estimator::over` reads the user's patterns file.
+
+### Removed
+
+- **Breaking:** the spending estimate's `Proposal::is_new`, and `is_new` from
+  its JSON on the command line and MCP; a new expense is one whose `now` is
+  null. In `retiretui_engine`, `Patterns::text`.
 
 ### Fixed
 
