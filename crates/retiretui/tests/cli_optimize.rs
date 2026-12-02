@@ -303,11 +303,7 @@ fn optimize_spending_finds_both_ceilings_and_writes_the_one_at_the_target() {
     let header = lines.next().unwrap();
     let words: Vec<&str> = header.split_whitespace().collect();
     assert!(header.starts_with("held to "), "{stdout}");
-    assert_eq!(
-        words[..5],
-        ["held", "to", "flexible", "change", "success"],
-        "{stdout}"
-    );
+    assert_eq!(words[2..5], ["flexible", "change", "success"], "{stdout}");
     let baseline: Vec<&str> = lines.next().unwrap().split_whitespace().collect();
     assert_eq!(baseline[..2], ["baseline", "40000"], "{stdout}");
     let planned = lines.next().unwrap();
@@ -319,9 +315,10 @@ fn optimize_spending_finds_both_ceilings_and_writes_the_one_at_the_target() {
         flexible.parse::<i64>().unwrap() < 40_000,
         "the plan runs short: {stdout}"
     );
-    let living = stdout.lines().find(|line| line.starts_with("living "));
-    let living: Vec<&str> = living.unwrap().split_whitespace().collect();
-    assert_eq!(living[..2], ["living", "40000"], "{stdout}");
+    assert!(
+        (stdout.lines()).any(|line| line.split_whitespace().take(2).eq(["living", "40000"])),
+        "{stdout}"
+    );
     assert!(
         stdout.trim_end().ends_with(&format!("wrote {overlay}")),
         "{stdout}"

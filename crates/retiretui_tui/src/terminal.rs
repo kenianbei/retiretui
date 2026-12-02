@@ -12,6 +12,7 @@ use plurimus::core::CorePlugin;
 use plurimus::crossterm::CrosstermPlugin;
 use retiretui_client::environment::{config_dir, state_dir};
 use retiretui_client::store::DiskStore;
+use retiretui_client::table::align;
 
 use crate::theme::document::{Variant, terminal_variant};
 use crate::theme::library::{DIRECTORY, EMBEDDED, Listed, Origin, SUFFIX, Themes, UNREAD};
@@ -63,7 +64,6 @@ pub enum ThemeCommand {
 }
 
 const LIST_HEADER: [&str; 4] = ["theme", "variant", "family", "from"];
-const COLUMN_GAP: &str = "  ";
 
 /// Lists the themes a terminal session can wear, or prints one's file.
 ///
@@ -95,20 +95,8 @@ fn listing(themes: &Themes) -> String {
         let [variant, family, from] = about(listed);
         [&*listed.slug, variant, family, from]
     });
-    let rows: Vec<[&str; 4]> = std::iter::once(LIST_HEADER).chain(listed).collect();
-    let widths: [usize; 4] =
-        std::array::from_fn(|column| rows.iter().map(|row| row[column].len()).max().unwrap_or(0));
-    let lines = rows.iter().map(|row| {
-        let cells = row
-            .iter()
-            .zip(widths)
-            .map(|(cell, width)| format!("{cell:<width$}"));
-        format!(
-            "{}\n",
-            cells.collect::<Vec<_>>().join(COLUMN_GAP).trim_end()
-        )
-    });
-    lines.collect()
+    let rows: Vec<Vec<String>> = listed.map(|row| row.map(str::to_owned).into()).collect();
+    align(&LIST_HEADER.map(str::to_owned), &rows, &[0, 1, 2, 3])
 }
 
 /// A theme's variant, its family, and where it comes from.

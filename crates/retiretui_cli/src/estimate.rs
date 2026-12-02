@@ -129,8 +129,8 @@ pub fn run(args: &EstimateArgs) -> anyhow::Result<()> {
 }
 
 /// Each expense with what it gathers beneath it, the bucket's last the
-/// payees nothing names, under the summary line; the first column
-/// left-aligned so the nesting shows.
+/// payees nothing names, under the summary line; its words left-aligned,
+/// so the nesting shows.
 fn estimate_text(found: &Estimate) -> String {
     let header = estimate::COLUMNS.map(str::to_lowercase);
     let rows: Vec<Vec<String>> = listed(found)
@@ -139,7 +139,7 @@ fn estimate_text(found: &Estimate) -> String {
     format!(
         "{}\n{}",
         estimate::summary(found, MoneyForm::Full),
-        align(&header, &rows, &[0])
+        align(&header, &rows, &[0, 4])
     )
 }
 
