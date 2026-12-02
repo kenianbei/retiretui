@@ -55,10 +55,9 @@ fn is_paste(input: &KeyboardInput, held: KeyModifiers) -> bool {
     is_v && held == PASTE_HELD && input.state.is_pressed()
 }
 
-/// A paste asked for where no upstream field holds the keyboard - a
-/// picker's query - takes the system clipboard as the terminal's bracketed
-/// paste arrives, for plurimus to hand the focused widget this frame. A
-/// field pastes for itself, and would take a message too.
+/// The clipboard sent as a terminal's bracketed paste where no upstream
+/// field holds the keyboard, dispatched this frame; a field pastes for
+/// itself, and a message too would paste it twice.
 fn paste_beside_fields(
     mut keys: MessageReader<KeyboardInput>,
     held: HeldModifiers,
