@@ -198,12 +198,12 @@ assert.match(
 );
 assert.ok(converting.constraintsRead().some(({ label }) => label === "Fill bracket"));
 
+const unladdered = Document.open("/plans/early.toml", read);
 files.set(
   "/plans/early-ladder.toml",
-  converting.ladderScenario("/plans/early-ladder.toml", found.destination, ladder.steps),
+  unladdered.ladderScenario("/plans/early-ladder.toml", found.destination, ladder.steps),
 );
 const laddered = Document.open("/plans/early-ladder.toml", read);
-const unladdered = Document.open("/plans/early.toml", read);
 const words = compareWords();
 assert.equal(words.metrics[0].key, "net-worth");
 const [from, to] = unladdered.years();
@@ -248,15 +248,19 @@ const ordering = Document.open("/plans/ordering.toml", read);
 const ranked = orders(ordering.planText());
 assert.equal(ranked.columns[1], orderWords().against_plan);
 assert.equal(ranked.better.today, "Withdrawal order as planned is best");
-const [, another] = ranked.options;
+const [planned, another] = ranked.options;
 assert.equal(another.key, another.order.join("-"));
 assert.match(another.question, /^Withdraw in this order\? /);
 assert.match(ordering.takeOrder(another.order), /^now withdrawing in the order /);
 assert.throws(() => ordering.orderScenario("/plans/ordered.toml", another.order), /save first/);
 ordering.save(() => {});
-assert.match(
+assert.equal(
   ordering.orderScenario("/plans/ordered.toml", another.order),
-  /base = "ordering.toml"\n\n\[plan\]\nwithdrawal_order = \[/,
+  'base = "ordering.toml"\nschema = 1\n',
+);
+assert.match(
+  ordering.orderScenario("/plans/ordered.toml", planned.order),
+  /^base = "ordering.toml"\n[^]*\[plan\]\nwithdrawal_order = \[/,
 );
 assert.throws(() => ordering.takeOrder(["cash"]));
 
@@ -285,7 +289,7 @@ assert.throws(() => spent.spendingScenario("/plans/ceiling.toml", atTarget.facto
 spent.save(() => {});
 assert.match(
   spent.spendingScenario("/plans/ceiling.toml", atTarget.factor),
-  /base = "spending.toml"\n\n\[\[expenses\]\]\nid = /,
+  /^base = "spending.toml"\n[^]*\[\[expenses\]\]\namount = /,
 );
 assert.throws(() => spent.takeSpending(Number.NaN), /factor/);
 assert.throws(() => spending(spent.planText(), 2), /share/);
