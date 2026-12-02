@@ -38,9 +38,8 @@ fn seed_invested(item: &Table) -> Value {
 }
 
 /// Leaves `allocation` in the shape the pick names: none for a fixed
-/// return, a table for one mix, and a list of steps for a glide path, its
-/// blank steps dropped; each mix holding in cash what stocks and bonds
-/// leave.
+/// return, a table for one mix, and a list of steps for a glide path; each
+/// mix holding in cash what stocks and bonds leave.
 fn write_invested(item: &mut Table, form: &Value) {
     let shape = item.get(ALLOCATION).map(Value::is_array);
     match (form.as_str(), shape) {
@@ -51,14 +50,10 @@ fn write_invested(item: &mut Table, form: &Value) {
         }
         (Some(GLIDE), Some(true)) => {
             if let Some(Value::Array(steps)) = item.get_mut(ALLOCATION) {
-                steps.retain(is_filled_step);
                 steps
                     .iter_mut()
                     .filter_map(Value::as_table_mut)
                     .for_each(fill_cash);
-                if steps.is_empty() {
-                    item.remove(ALLOCATION);
-                }
             }
         }
         _ => {
@@ -79,7 +74,7 @@ fn fill_cash(mix: &mut Table) {
     }
 }
 
-/// Whether a glide step holds anything; one that does not is dropped.
+/// Whether a glide step holds anything.
 fn is_filled_step(step: &Value) -> bool {
     step.as_table().is_some_and(|step| !step.is_empty())
 }
@@ -235,6 +230,7 @@ mod tests {
 
     fn written(text: &str, form: &str) -> Table {
         let mut item = item(text);
+        super::super::edit::drop_blank_rows(&mut item);
         write_invested(&mut item, &Value::String(form.to_owned()));
         item
     }

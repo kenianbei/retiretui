@@ -28,17 +28,10 @@ fn phase_shown<const AT: usize>(item: &Table) -> bool {
     applies::recurs(item) && (AT == 0 || phases(item).skip(AT - 1).any(is_filled_phase))
 }
 
-/// Drops the blank phases, and every phase of an expense made one-time.
+/// Drops every phase of an expense made one-time.
 fn write_phases(item: &mut Table, timing: &Value) {
     if timing.as_str() == Some(ONCE) {
         item.remove(PHASES);
-        return;
-    }
-    if let Some(Value::Array(rows)) = item.get_mut(PHASES) {
-        rows.retain(is_filled_phase);
-        if rows.is_empty() {
-            item.remove(PHASES);
-        }
     }
 }
 
@@ -180,6 +173,7 @@ mod tests {
 
     fn written(text: &str, timing: &str) -> Table {
         let mut item: Table = text.parse().unwrap();
+        super::super::edit::drop_blank_rows(&mut item);
         write_phases(&mut item, &Value::String(timing.to_owned()));
         item
     }
