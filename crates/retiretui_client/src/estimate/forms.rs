@@ -177,13 +177,13 @@ impl ToolAnswers for PayeeAnswers {
 
 /// The plan expense a proposal sets, none where it adds one.
 fn stated(proposal: &Proposal) -> Option<String> {
-    (!proposal.is_new).then(|| proposal.id.clone())
+    proposal.now.is_some().then(|| proposal.id.clone())
 }
 
 /// The form `row` is edited in, and the answers it opens on.
 pub(super) fn opened(row: Listed<'_>) -> Option<(RowForm, Table)> {
     Some(match row {
-        Listed::Expense(proposal) if !proposal.is_new => {
+        Listed::Expense(proposal) if proposal.now.is_some() => {
             let answers = SetAnswers {
                 amount: proposal.amount,
                 phases: proposal.phases,
@@ -270,7 +270,7 @@ fn payee_changes(payee: &str, answers: PayeeAnswers) -> Result<Applied, String> 
 
 /// Writes the expense form's answers in `draft` into `proposal`.
 pub(super) fn hold(proposal: &mut Proposal, draft: &Draft) -> Result<(), String> {
-    if proposal.is_new {
+    if proposal.now.is_none() {
         let answers: NewAnswers = from_table(draft.answers::<NewAnswers>())?;
         proposal.name = answers.name;
         proposal.amount = answers.amount;
