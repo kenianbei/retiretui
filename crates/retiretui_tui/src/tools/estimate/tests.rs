@@ -140,6 +140,37 @@ fn an_export_is_picked_by_its_extension_and_dropped_from_the_files() {
 }
 
 #[test]
+fn exports_of_one_name_in_two_directories_are_two_exports() {
+    let (dir, mut app) = workspace_app();
+    let outside = scratch_workspace(crate::support::TEST_PLAN).join("chase.csv");
+    std::fs::write(&outside, CHASE).unwrap();
+    let picked = [dir.join("a/chase.csv"), dir.join("b/chase.csv")];
+    for path in picked.iter().chain([&picked[0], &outside]) {
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, CHASE).unwrap();
+        let world = app.world_mut();
+        world
+            .run_system_cached_with(add_export, path.clone())
+            .unwrap();
+    }
+    let held = app.world().resource::<Held>();
+    let names: Vec<_> = held
+        .0
+        .exports()
+        .listed()
+        .map(|(name, _)| name.to_owned())
+        .collect();
+    let outside = outside.display().to_string();
+    assert_eq!(names, ["b/chase.csv", "a/chase.csv", outside.as_str()]);
+    for _ in 0..SETTLING_TICKS {
+        app.update();
+    }
+    let frame = composed_frame(&app);
+    assert!(frame.contains("a/chase.csv  5 rows"), "{frame}");
+    assert!(frame.contains("b/chase.csv  5 rows"), "{frame}");
+}
+
+#[test]
 fn taking_the_proposals_sets_and_adds_the_expenses_after_asking() {
     let (_, mut app) = workspace_app();
     add(&mut app, "chase.csv", CHASE);

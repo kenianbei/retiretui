@@ -62,10 +62,11 @@ pub fn add_picker(pickers: Res<Pickers>, mut browsing: ResMut<Browsing>) -> Outc
     Outcome::Done
 }
 
-/// Reads the export at `path` into the session, in place of one of the
-/// same name.
+/// Reads the export at `path` into the session, named by its path from the
+/// workspace, in place of one at the same path.
 pub fn add_export(In(path): In<PathBuf>, session: Res<Session>, mut held: ResMut<Held>) {
-    let name = session::file_name(&path).into_owned();
+    let within = path.strip_prefix(session.workspace()).unwrap_or(&path);
+    let name = within.display().to_string();
     let read = session
         .store
         .read(&path)
