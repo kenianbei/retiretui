@@ -278,14 +278,6 @@ fn estimate_menu() -> Vec<CommandSpec> {
             register: Box::new(|world| world.register_system(tools::estimate::move_containing)),
         },
         CommandSpec {
-            name: tools::estimate::PICK_CATEGORY,
-            scope: Scope::On(Page::SpendingEstimate),
-            doc: "pick the category for the payees containing the words typed",
-            keys: vec![],
-            hint: None,
-            register: Box::new(|world| world.register_system(tools::estimate::pick_category)),
-        },
-        CommandSpec {
             name: tools::estimate::IGNORE_PAYEE,
             scope: Scope::On(Page::SpendingEstimate),
             doc: "ignore every record of the highlighted payee",

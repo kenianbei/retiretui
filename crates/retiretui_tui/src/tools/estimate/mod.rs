@@ -27,8 +27,8 @@ pub use edits::{
     add_export, add_picker, adopt, edit_row, remove_export, write_overlay, write_picker,
 };
 pub use moves::{
-    IGNORE, IGNORE_PAYEE, MOVE_CONTAINING, MOVE_PAYEE, NAME_PAYEE, PICK_CATEGORY, RECORD_ACTIONS,
-    ignore, ignore_payee, move_containing, move_payee, name_payee, pick_category, record_actions,
+    IGNORE, IGNORE_PAYEE, MOVE_CONTAINING, MOVE_PAYEE, NAME_PAYEE, RECORD_ACTIONS, ignore,
+    ignore_payee, move_containing, move_payee, name_payee, record_actions,
 };
 
 use super::{EnterRuns, Help, ToolPage, writes_it};

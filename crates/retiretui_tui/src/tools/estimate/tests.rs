@@ -428,6 +428,13 @@ fn payees_containing_a_records_words_are_moved_from_its_menu() {
     let written = std::fs::read_to_string(&file).unwrap();
     assert!(written.contains("match = "), "{written}");
     assert!(written.contains("category = \"pets\""), "{written}");
+    assert!(!is_picking(&app));
+    let records = app
+        .world_mut()
+        .query_filtered::<bevy_ecs::prelude::Entity, With<BehindTable>>()
+        .single(app.world())
+        .unwrap();
+    assert_eq!(app.world().resource::<InputFocus>().get(), Some(records));
 }
 
 /// The place of the first payee nothing names among the held rows.
