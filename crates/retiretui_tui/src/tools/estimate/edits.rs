@@ -10,7 +10,7 @@ use retiretui_client::estimate::{
     self, Applied, Change, Estimator, RowForm, SETTINGS_FORM, assign, take_question, taken,
 };
 use retiretui_client::present::counted;
-use retiretui_engine::estimate::{Estimate, Patterns, apply};
+use retiretui_engine::estimate::{Estimate, apply};
 
 use super::{Cursor, FileList, FileRow, Held, PatternsFile};
 use crate::command::Outcome;
@@ -179,15 +179,14 @@ pub(super) fn read_user_patterns(
     let Some(path) = file.0.as_deref() else {
         return;
     };
-    let mut patterns = Patterns::embedded();
-    let added = (session.store.read_if_present(path))
+    let read = (session.store.read_if_present(path))
         .map_err(|error| error.to_string())
         .and_then(|text| {
-            let text = text.unwrap_or_default();
-            (patterns.add(&session::file_name(path), &text)).map_err(|error| error.to_string())
+            Estimator::over(&session::file_name(path), &text.unwrap_or_default())
+                .map_err(|error| error.to_string())
         });
-    match added {
-        Ok(()) => held.0 = Estimator::new(patterns),
+    match read {
+        Ok(estimator) => held.0 = estimator,
         Err(reason) => journal::warn(format!("{} is left out: {reason}", path.display())),
     }
 }

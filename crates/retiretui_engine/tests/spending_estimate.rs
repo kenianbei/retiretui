@@ -68,10 +68,8 @@ fn a_csv_sorts_its_rows_and_names_the_expense_each_sets() {
     let [groceries] = &found.proposals[..] else {
         panic!("{:?}", found.proposals)
     };
-    assert_eq!(
-        (groceries.id.as_str(), groceries.is_new),
-        ("groceries", false)
-    );
+    assert_eq!(groceries.id, "groceries");
+    assert!(groceries.now.is_some());
     assert_eq!(
         groceries.name, "groceries",
         "the expense as the plan names it"
@@ -193,7 +191,7 @@ fn a_banks_own_category_wins_and_a_payee_nothing_names_is_listed() {
         ("SOMEONE", 720, 2)
     );
     let dining = &found.proposals[0];
-    assert!(dining.is_new);
+    assert_eq!(dining.now, None);
     assert_eq!(dining.name, "Dining");
     assert!(found.proposals[1].is_bucket && found.proposals[1].unknown == 720);
 }
@@ -359,7 +357,7 @@ fn a_plan_without_a_bucket_is_proposed_one_and_the_named_one_wins() {
     let mut taken = spending_plan(&format!("{GROCERIES}\n[estimate]\nlean = \"existing\"\n"));
     let found = estimated(&taken, MIXED);
     let bucket = found.proposals.last().unwrap();
-    assert_eq!((bucket.id.as_str(), bucket.is_new), ("other", true));
+    assert_eq!((bucket.id.as_str(), bucket.now), ("other", None));
     assert!(bucket.is_bucket && gathers(bucket, Category::Subscriptions));
     apply(&mut taken, &found);
     assert_eq!(

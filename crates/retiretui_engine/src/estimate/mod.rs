@@ -67,8 +67,6 @@ pub struct Estimate {
 pub struct Proposal {
     /// The plan expense it sets, or the id a new one is added under.
     pub id: String,
-    /// Whether it adds an expense rather than setting one the plan holds.
-    pub is_new: bool,
     /// The expense's name, or the one a new expense is given.
     pub name: String,
     /// Whether it collects what fits nowhere else.
@@ -302,7 +300,6 @@ fn proposal(
     let (id, now, name) = identified(plan, target, window.end);
     Proposal {
         id,
-        is_new: now.is_none(),
         name,
         is_bucket,
         now,

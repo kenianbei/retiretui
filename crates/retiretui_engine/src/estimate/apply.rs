@@ -14,7 +14,7 @@ use crate::project::fired_phases;
 pub fn apply(plan: &mut Plan, estimate: &Estimate) {
     let end = estimate.through.map(month_of);
     for proposal in &estimate.proposals {
-        let at = (!proposal.is_new)
+        let at = (proposal.now.is_some())
             .then(|| plan.expenses.iter().position(|e| e.id == proposal.id))
             .flatten();
         match at {

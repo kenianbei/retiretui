@@ -88,7 +88,7 @@ pub fn listed(estimate: &Estimate) -> impl Iterator<Item = Listed<'_>> {
 
 /// The expense's name, marked where it is new or the bucket.
 fn marked(proposal: &Proposal) -> String {
-    let mark = match (proposal.is_new, proposal.is_bucket) {
+    let mark = match (proposal.now.is_none(), proposal.is_bucket) {
         (false, true) => BUCKET_MARK,
         (false, false) => "",
         (true, true) => NEW_BUCKET_MARK,
@@ -285,7 +285,9 @@ pub fn summary(estimate: &Estimate, form: MoneyForm) -> String {
 }
 
 fn counts(estimate: &Estimate) -> (usize, usize) {
-    let set = estimate.proposals.iter().filter(|p| !p.is_new).count();
+    let set = (estimate.proposals.iter())
+        .filter(|p| p.now.is_some())
+        .count();
     (set, estimate.proposals.len() - set)
 }
 
