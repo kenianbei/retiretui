@@ -22,6 +22,7 @@ desktop = [
     "dep:bevy_a11y",
     "dep:bevy_asset",
     "dep:bevy_camera",
+    "dep:bevy_clipboard",
     "dep:bevy_core_pipeline",
     "dep:bevy_diagnostic",
     "dep:bevy_image",
@@ -43,6 +44,9 @@ bevy_a11y = { version = "0.20.0", optional = true }
 bevy_app = "0.20.0"
 bevy_asset = { version = "0.20.0", optional = true }
 bevy_camera = { version = "0.20.0", optional = true }
+# The system clipboard, X11's and Wayland's among them, behind the window's
+# fields; without these features it is a buffer inside the window.
+bevy_clipboard = { version = "0.20.0", features = ["system_clipboard", "wayland"], optional = true }
 bevy_color = "0.20.0"
 bevy_core_pipeline = { version = "0.20.0", optional = true }
 bevy_diagnostic = { version = "0.20.0", optional = true }
