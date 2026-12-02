@@ -184,13 +184,16 @@ fn set_in_list(items: &mut Vec<Value>, key: &str, value: Option<Value>) -> bool 
     if let Some(Value::Table(place)) = items.get_mut(at) {
         set_path(place, inner, value);
     }
-    while items
-        .last()
-        .is_some_and(|last| last.as_table().is_some_and(Table::is_empty))
-    {
+    while items.last().is_some_and(is_blank_row) {
         items.pop();
     }
     items.is_empty()
+}
+
+/// Whether a list row holds nothing: a form keeps one in place while it is
+/// edited, and applying the item drops it.
+pub(crate) fn is_blank_row(row: &Value) -> bool {
+    row.as_table().is_some_and(Table::is_empty)
 }
 
 /// An item as the table its fields edit.

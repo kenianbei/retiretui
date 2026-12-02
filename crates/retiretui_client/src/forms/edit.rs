@@ -12,7 +12,7 @@ use super::cells::field_of;
 use super::lists::is_gate_open;
 use super::offers::display_name;
 use super::{FieldKind, FieldSpec, Form, ListOps, Target};
-use crate::codec::{get_path, is_within, set_path, to_text};
+use crate::codec::{get_path, is_blank_row, is_within, set_path, to_text};
 use crate::draft::Draft;
 
 mod entry;
@@ -36,13 +36,13 @@ pub fn known_as(form: &Form, draft: &Draft, index: usize) -> Option<String> {
 /// Drops each blank row a list of `item` holds, and a list left with
 /// none. A form keeps a blank row in place while it is edited, so the rows
 /// after it keep theirs.
-pub(super) fn drop_blank_rows(item: &mut Table) {
+fn drop_blank_rows(item: &mut Table) {
     item.retain(|_, value| {
         let Value::Array(rows) = value else {
             return true;
         };
         let held = rows.len();
-        rows.retain(|row| row.as_table().is_none_or(|row| !row.is_empty()));
+        rows.retain(|row| !is_blank_row(row));
         rows.len() == held || !rows.is_empty()
     });
 }
@@ -411,14 +411,25 @@ mod tests {
     }
 
     #[test]
+    fn a_list_drops_its_blank_rows_and_goes_once_it_holds_none() {
+        let mut item: Table = "phases = [{ amount = 2 }, {}]\nsteps = [{}]\nwithdrawal_order = [\"cash\"]\nassign = []"
+            .parse()
+            .unwrap();
+        drop_blank_rows(&mut item);
+        let kept: Table = "phases = [{ amount = 2 }]\nwithdrawal_order = [\"cash\"]\nassign = []"
+            .parse()
+            .unwrap();
+        assert_eq!(item, kept);
+    }
+
+    #[test]
     fn a_blank_glide_step_is_dropped_before_the_others_fill_their_cash() {
         let mut draft = draft(false);
         let owner = draft.plan.accounts[0].owner.clone();
-        let from = |age: i64| {
-            let mut trigger = Table::new();
-            trigger.insert("age".to_owned(), Value::Integer(age));
-            trigger.insert("owner".to_owned(), Value::String(owner.clone()));
-            Some(Value::Table(trigger))
+        let from = |age: u8| {
+            Some(Value::Table(
+                format!("age = {age}\nowner = \"{owner}\"").parse().unwrap(),
+            ))
         };
         let mut edit = ItemEdit::open(accounts(), &draft, 0);
         edit.set(
