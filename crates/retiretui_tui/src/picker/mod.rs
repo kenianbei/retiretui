@@ -3,6 +3,7 @@
 //! system that is told which was chosen.
 
 mod matching;
+mod query;
 #[cfg(test)]
 mod tests;
 
@@ -17,22 +18,19 @@ use bevy_ecs::system::{SystemId, SystemParam};
 use bevy_input::keyboard::{Key, KeyboardInput};
 use bevy_input_focus::FocusedInput;
 use plurimus::core::ratatui_core::layout::Size;
-use plurimus::core::ratatui_core::text::{Line, Span};
+use plurimus::core::ratatui_core::text::Line;
 use plurimus::term::HeldModifiers;
-use plurimus::term::PasteMessage;
 use plurimus::ui::{KeyBinding, ModalDismiss, ModalOpen, ScrollArea, UiStyle, first_bound};
-use plurimus::widgets::{
-    ActiveDescendant, ListItemTrailing, TextInput, TextInputAction, TextInputKeys, ValueChange,
-    list_item, listbox,
-};
+use plurimus::widgets::{ActiveDescendant, ListItemTrailing, ValueChange, list_item, listbox};
 
 pub use matching::ranked;
+pub use query::PROMPT;
 
 use super::hints::Hints;
-use super::layout::{fixed, growing, list_cursor, placed};
+use super::layout::{growing, list_cursor, placed};
 use super::overlay::{self, Standing};
 use super::pane::Framed;
-use super::theme::{Theme, say, text};
+use super::theme::Theme;
 
 pub fn plugin(app: &mut App) {
     app.init_resource::<Picking>();
@@ -48,8 +46,6 @@ const WIDTH: u16 = 64;
 const LIST_ROWS: u16 = 10;
 /// The query row, and the rows of the list under it.
 const ROWS: u16 = 1 + LIST_ROWS;
-pub const PROMPT: &str = "> ";
-const CARET: &str = "█";
 /// One row a picker offers.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct Offered {
@@ -194,11 +190,6 @@ impl Picking {
 #[derive(Component, Default, Debug)]
 struct PickerRoot;
 
-/// The query row: the text typed, held by a field that never takes the
-/// keyboard.
-#[derive(Component)]
-struct Field;
-
 #[derive(Component)]
 struct Results;
 
@@ -232,16 +223,9 @@ fn sync_picker(
             Hints(&[("↑↓", "move"), ("⏎", "pick"), ("esc", "close")]),
         ))
         .observe(handle_key)
-        .observe(handle_paste)
+        .observe(query::handle_paste)
         .observe(handle_dismiss);
-    commands.spawn((
-        Field,
-        TextInput::new(picking.query.clone()),
-        query_keys(),
-        fixed(1.0),
-        text(),
-        ChildOf(root),
-    ));
+    commands.spawn((query::field(picking.query.clone()), ChildOf(root)));
     commands
         .spawn((
             Results,
@@ -254,25 +238,6 @@ fn sync_picker(
         ))
         .observe(handle_chosen);
     standing.focus(root);
-}
-
-/// The query's keys without the selecting ones: the query row draws no
-/// selection.
-fn query_keys() -> TextInputKeys {
-    let mut keys = TextInputKeys::default();
-    keys.0.retain(|(_, action)| {
-        !matches!(
-            action,
-            TextInputAction::SelectLeft
-                | TextInputAction::SelectRight
-                | TextInputAction::SelectWordLeft
-                | TextInputAction::SelectWordRight
-                | TextInputAction::SelectHome
-                | TextInputAction::SelectEnd
-                | TextInputAction::SelectAll
-        )
-    });
-    keys
 }
 
 /// How the list's keys move its cursor, said by the picker that holds the
@@ -342,22 +307,7 @@ fn relist(world: &mut World) {
         say_no_match(world, results, picker, &query, &theme);
     }
     world.entity_mut(results).insert(ActiveDescendant(first));
-    draw_query(world, query, &theme);
-}
-
-/// The query row says the same line twice: as a paragraph for the
-/// terminal, where the covering frame clears what bevy's text would draw
-/// beneath it, and as that text for the window.
-fn draw_query(world: &mut World, query: String, theme: &Theme) {
-    let typed = Line::from(vec![
-        Span::styled(PROMPT, theme.dimmed()),
-        Span::raw(query),
-        Span::styled(CARET, theme.accented()),
-    ]);
-    let Ok(field) = world.query_filtered::<Entity, With<Field>>().single(world) else {
-        return;
-    };
-    say(&mut world.commands(), field, typed, theme);
+    query::draw_query(world, query, &theme);
 }
 
 /// Writes `rows` over the rows under `results`, keeping the entities
@@ -465,10 +415,7 @@ impl ResultsList<'_, '_> {
 fn handle_key(
     mut input: On<FocusedInput<KeyboardInput>>,
     held: HeldModifiers,
-    (mut fields, results): (
-        Query<(&mut TextInput, &TextInputKeys), With<Field>>,
-        ResultsList,
-    ),
+    (mut query, results): (query::QueryRow, ResultsList),
     mut picking: ResMut<Picking>,
     mut commands: Commands,
 ) {
@@ -487,37 +434,9 @@ fn handle_key(
         choose(&mut picking, &mut commands, results.chosen());
         return;
     }
-    let Ok((mut field, keys)) = fields.single_mut() else {
-        return;
-    };
-    if !field.handle(keys, &input.input, held.get()) {
-        return;
+    if query.type_key(&input.input, held.get(), &mut picking) {
+        input.propagate(false);
     }
-    input.propagate(false);
-    follow(&mut picking, &field);
-}
-
-/// Takes the field's text as the query where it differs, leaving the
-/// picker unchanged where it does not.
-fn follow(picking: &mut ResMut<Picking>, field: &TextInput) {
-    if field.value() != picking.query {
-        field.value().clone_into(&mut picking.query);
-        picking.is_stale = true;
-    }
-}
-
-/// A paste goes into the query, whose field never holds the keyboard.
-fn handle_paste(
-    mut paste: On<FocusedInput<PasteMessage>>,
-    mut fields: Query<&mut TextInput, With<Field>>,
-    mut picking: ResMut<Picking>,
-) {
-    let Ok(mut field) = fields.single_mut() else {
-        return;
-    };
-    paste.propagate(false);
-    field.paste(&paste.input.0);
-    follow(&mut picking, &field);
 }
 
 /// A row clicked is chosen, as Enter chooses the row under the cursor.
