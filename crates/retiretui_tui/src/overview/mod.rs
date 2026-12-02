@@ -17,7 +17,7 @@ mod better_tests;
 #[cfg(test)]
 mod tests;
 
-use bevy_app::{App, Startup, Update};
+use bevy_app::{App, Last, Startup, Update};
 use bevy_ecs::change_detection::DetectChanges;
 use bevy_ecs::hierarchy::ChildOf;
 use bevy_ecs::prelude::{Commands, Entity, IntoScheduleConfigs, Query, ResMut, Resource, With};
@@ -46,6 +46,7 @@ pub fn plugin(app: &mut App) {
     app.init_resource::<Better>();
     app.init_resource::<Viewed>();
     app.add_systems(Startup, spawn_overview.after(layout::spawn_frame));
+    app.add_systems(Last, crate::tools::redraw_while(Better::is_running));
     app.add_systems(
         Update,
         (

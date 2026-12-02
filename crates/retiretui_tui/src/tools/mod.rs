@@ -20,7 +20,7 @@ use std::marker::PhantomData;
 #[cfg(test)]
 use std::time::Duration;
 
-use bevy_app::{App, Startup, Update};
+use bevy_app::{App, Last, Startup, Update};
 use bevy_ecs::change_detection::DetectChanges;
 use bevy_ecs::event::EntityEvent;
 use bevy_ecs::hierarchy::ChildOf;
@@ -44,8 +44,7 @@ pub use tool::Tool;
 use tool::is_due;
 pub(crate) use worker::Keyed;
 pub use worker::Searches;
-#[cfg(any(feature = "desktop", test))]
-pub(crate) use worker::is_any_live;
+pub(crate) use worker::redraw_while;
 pub use write::OVERLAY_OVER;
 
 use super::command::{self, Keymap};
@@ -213,6 +212,7 @@ fn install<R: Found>(app: &mut App, page: &'static ToolPage) {
     };
     app.add_systems(Startup, spawn.after(layout::spawn_frame));
     app.add_systems(Update, poll_search::<R>.before(Repainted));
+    app.add_systems(Last, redraw_while(Tool::<R>::is_running));
 }
 
 /// The tool's page: its panes in a row, over its line of help.
@@ -395,5 +395,38 @@ mod help_tests {
             first,
             "changed, said again"
         );
+    }
+}
+
+#[cfg(test)]
+mod redraw_tests {
+    use bevy_ecs::message::Messages;
+    use bevy_window::RequestRedraw;
+    use retiretui_engine::optimize::OrderSearch;
+
+    use super::*;
+    use crate::support::{SIZE, headless_app, show};
+
+    /// The redraws asked for in one frame.
+    fn redraws_in_a_frame(app: &mut App) -> usize {
+        app.world_mut()
+            .resource_mut::<Messages<RequestRedraw>>()
+            .clear();
+        app.update();
+        let mut messages = app.world_mut().resource_mut::<Messages<RequestRedraw>>();
+        messages.drain().count()
+    }
+
+    #[test]
+    fn every_frame_is_asked_for_while_a_search_runs_and_none_once_it_is_taken() {
+        let mut app = headless_app(SIZE);
+        hold::<OrderSearch>(&mut app, true);
+        show(&mut app, Page::WithdrawalOrder);
+        assert!(app.world().resource::<Tool<OrderSearch>>().is_running());
+        assert_eq!(redraws_in_a_frame(&mut app), 1, "searching");
+        assert_eq!(redraws_in_a_frame(&mut app), 1, "still searching");
+        hold::<OrderSearch>(&mut app, false);
+        settle_all(&mut app);
+        assert_eq!(redraws_in_a_frame(&mut app), 0, "answered");
     }
 }

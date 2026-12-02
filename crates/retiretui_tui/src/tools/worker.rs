@@ -2,10 +2,10 @@
 //! threads, and on the page between frames where there is one; how far it
 //! has got, and the way to stop it, which dropping it takes.
 
-use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
-use bevy_ecs::prelude::Resource;
+use bevy_ecs::prelude::{MessageWriter, Res, Resource};
+use bevy_window::RequestRedraw;
 use retiretui_engine::market::Progress;
 use web_time::Instant;
 
@@ -143,28 +143,17 @@ mod deferred {
     }
 }
 
-/// How much work is under way or not yet taken, across the process; the
-/// window reads it to draw every frame while there is any.
-static LIVE: AtomicUsize = AtomicUsize::new(0);
-
-#[cfg(any(feature = "desktop", test))]
-pub(crate) fn is_any_live() -> bool {
-    LIVE.load(Ordering::Relaxed) > 0
-}
-
-/// One count of [`LIVE`], held as long as its [`Keyed`] is.
-struct Live;
-
-impl Live {
-    fn take() -> Self {
-        LIVE.fetch_add(1, Ordering::Relaxed);
-        Self
-    }
-}
-
-impl Drop for Live {
-    fn drop(&mut self) {
-        LIVE.fetch_sub(1, Ordering::Relaxed);
+/// Asks for the next frame while `is_working` says `W` holds work under
+/// way or not yet taken, so that the window draws it as it happens and
+/// takes its answer as it lands; run last, it counts work spawned in the
+/// frame.
+pub(crate) fn redraw_while<W: Resource>(
+    is_working: fn(&W) -> bool,
+) -> impl FnMut(Res<W>, MessageWriter<RequestRedraw>) + Send + Sync + 'static {
+    move |working, mut redraw| {
+        if is_working(&working) {
+            redraw.write(RequestRedraw);
+        }
     }
 }
 
@@ -173,7 +162,6 @@ pub(crate) struct Keyed<K, T> {
     pub(crate) key: K,
     worker: Worker<T>,
     since: Instant,
-    _live: Live,
 }
 
 impl<K, T: Send + 'static> Keyed<K, T> {
@@ -182,7 +170,6 @@ impl<K, T: Send + 'static> Keyed<K, T> {
             key,
             worker: Worker::spawn(work),
             since: Instant::now(),
-            _live: Live::take(),
         }
     }
 }

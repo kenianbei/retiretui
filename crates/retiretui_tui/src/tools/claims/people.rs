@@ -6,7 +6,7 @@
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use bevy_app::{App, Update};
+use bevy_app::{App, Last, Update};
 use bevy_ecs::change_detection::{DetectChanges, DetectChangesMut};
 use bevy_ecs::prelude::{
     Changed, Commands, Component, Entity, IntoScheduleConfigs, Local, Query, Res, ResMut, Resource,
@@ -17,7 +17,7 @@ use retiretui_client::searches::claims::{PEOPLE_COLUMNS, person_row};
 use retiretui_engine::optimize::benefit_estimates;
 use retiretui_engine::plan::{Dollars, Person, Plan};
 
-use super::super::{EnterRuns, Keyed, handle_enter};
+use super::super::{EnterRuns, Keyed, handle_enter, redraw_while};
 use super::guide;
 use crate::edit::Draft;
 use crate::grid::{self, Grid};
@@ -42,6 +42,11 @@ pub fn plugin(app: &mut App) {
             )
                 .chain()
                 .before(Repainted),
+        )
+        .add_systems(
+            Last,
+            redraw_while::<Estimates>(|estimates| estimates.running.is_some())
+                .run_if(nav::shows(Page::SsaBenefits)),
         );
 }
 

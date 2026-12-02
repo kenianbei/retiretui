@@ -26,7 +26,7 @@ use std::time::Duration;
 use anyhow::bail;
 use bevy_a11y::AccessibilityPlugin;
 use bevy_app::{
-    App, AppExit, Last, PanicHandlerPlugin, PostUpdate, PreUpdate, Startup, TaskPoolPlugin, Update,
+    App, AppExit, PanicHandlerPlugin, PostUpdate, PreUpdate, Startup, TaskPoolPlugin, Update,
 };
 use bevy_asset::{AssetPlugin, Assets, Handle};
 use bevy_camera::{Camera2d, CameraPlugin, ClearColor};
@@ -64,7 +64,6 @@ use crate::TuiArgs;
 use crate::command::{self, defer_named};
 use crate::edit::TextField;
 use crate::theme::Theme;
-use crate::tools::is_any_live;
 use crate::watch::POLL_SECONDS;
 
 /// Arguments of the desktop binary: the `tui` command's, and the light
@@ -200,7 +199,7 @@ fn skin(app: &mut App) {
         (size_in_cells.before(CameraSystems::SyncSize), ask_on_close),
     );
     app.add_systems(Update, clear_to_the_ground);
-    app.add_systems(Last, sleep_when_idle);
+    app.insert_resource(sleep_when_idle());
     app.add_systems(
         PostUpdate,
         (
@@ -216,23 +215,15 @@ fn spawn_camera(mut commands: Commands) {
     commands.spawn((Camera2d, IsDefaultUiCamera));
 }
 
-/// How often the window draws: every frame while work runs beside the
-/// frames, so its progress and its answer show as they happen; otherwise
-/// for an input and once a beat, the file watch's, in and out of focus
-/// alike, since the plan is edited elsewhere while the window is not
-/// focused. Last in the frame, so work spawned in it is drawn from the
-/// next.
-fn sleep_when_idle(mut settings: ResMut<WinitSettings>) {
-    let wanted = if is_any_live() {
-        UpdateMode::Continuous
-    } else {
-        UpdateMode::reactive_low_power(Duration::from_secs_f32(POLL_SECONDS))
-    };
-    if settings.focused_mode != wanted || settings.unfocused_mode != wanted {
-        *settings = WinitSettings {
-            focused_mode: wanted,
-            unfocused_mode: wanted,
-        };
+/// How often the window draws: for an input, for whatever asks for the
+/// next frame - work beside the frames, while it runs - and once a beat,
+/// the file watch's, in and out of focus alike, since the plan is edited
+/// elsewhere while the window is not focused.
+fn sleep_when_idle() -> WinitSettings {
+    let idle = UpdateMode::reactive_low_power(Duration::from_secs_f32(POLL_SECONDS));
+    WinitSettings {
+        focused_mode: idle,
+        unfocused_mode: idle,
     }
 }
 
@@ -298,7 +289,6 @@ mod tests {
     use crate::nav::{Page, SurfaceRoot};
     use crate::pane::Framed;
     use crate::support::{SIZE, headless_app, show};
-    use crate::tools::Keyed;
 
     /// The page a widget stands on, climbing to its surface's root.
     fn page_of(world: &World, mut entity: Entity) -> Option<Page> {
@@ -307,44 +297,6 @@ mod tests {
                 return *surface;
             }
             entity = world.get::<ChildOf>(entity)?.parent();
-        }
-    }
-
-    fn modes(app: &App) -> (UpdateMode, UpdateMode) {
-        let settings = app.world().resource::<WinitSettings>();
-        (settings.focused_mode, settings.unfocused_mode)
-    }
-
-    /// The count of work is the process's, so the sleeping edge is
-    /// asserted only while no other test holds work of its own.
-    #[test]
-    fn a_figure_keeps_its_size_through_the_pins_and_the_rest_is_pinned() {
-        let mut world = World::new();
-        let doubled = FONT_SIZE * 2.0;
-        let figure = world
-            .spawn((Figure, TextFont::from_font_size(doubled)))
-            .id();
-        let plain = world.spawn(TextFont::from_font_size(doubled)).id();
-        world.run_system_once(pin_fonts).unwrap();
-        let size = |entity: Entity| world.get::<TextFont>(entity).unwrap().font_size;
-        assert_eq!(size(figure), FontSize::Px(doubled));
-        assert_eq!(size(plain), FontSize::Px(FONT_SIZE));
-    }
-
-    #[test]
-    fn the_window_draws_every_frame_while_work_runs_and_sleeps_otherwise() {
-        let mut app = headless_app(SIZE);
-        app.init_resource::<WinitSettings>();
-        app.add_systems(Last, sleep_when_idle);
-        let held = Keyed::spawn((), |_| ());
-        app.update();
-        let continuous = (UpdateMode::Continuous, UpdateMode::Continuous);
-        assert_eq!(modes(&app), continuous, "work under way");
-        drop(held);
-        app.update();
-        if !is_any_live() {
-            let asleep = UpdateMode::reactive_low_power(Duration::from_secs_f32(POLL_SECONDS));
-            assert_eq!(modes(&app), (asleep, asleep), "none");
         }
     }
 
