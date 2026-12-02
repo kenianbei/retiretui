@@ -2,11 +2,9 @@
 //! and the line it is drawn as.
 
 use bevy_ecs::prelude::{Bundle, Component, Entity, On, Query, ResMut, With, World};
-use bevy_ecs::system::SystemParam;
-use bevy_input::keyboard::KeyboardInput;
 use bevy_input_focus::FocusedInput;
 use plurimus::core::ratatui_core::text::{Line, Span};
-use plurimus::term::{KeyModifiers, PasteMessage};
+use plurimus::term::PasteMessage;
 use plurimus::widgets::{TextInput, TextInputAction, TextInputKeys};
 
 use super::Picking;
@@ -51,33 +49,9 @@ fn query_keys() -> TextInputKeys {
     keys
 }
 
-#[derive(SystemParam)]
-pub(super) struct QueryRow<'w, 's> {
-    fields: Query<'w, 's, (&'static mut TextInput, &'static TextInputKeys), With<Field>>,
-}
-
-impl QueryRow<'_, '_> {
-    /// Types `input` into the query; answers whether the query took it.
-    pub(super) fn type_key(
-        &mut self,
-        input: &KeyboardInput,
-        held: KeyModifiers,
-        picking: &mut ResMut<Picking>,
-    ) -> bool {
-        let Ok((mut field, keys)) = self.fields.single_mut() else {
-            return false;
-        };
-        if !field.handle(keys, input, held) {
-            return false;
-        }
-        follow(picking, &field);
-        true
-    }
-}
-
 /// Takes the field's text as the query where it differs, leaving the
 /// picker unchanged where it does not.
-fn follow(picking: &mut ResMut<Picking>, field: &TextInput) {
+pub(super) fn follow(picking: &mut ResMut<Picking>, field: &TextInput) {
     if field.value() != picking.query {
         field.value().clone_into(&mut picking.query);
         picking.is_stale = true;

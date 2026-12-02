@@ -1,8 +1,8 @@
 //! Text fields in the window: upstream's text input, which bevy edits and
 //! draws itself, its caret and selection in the accent; a form's dressed
 //! as a box ringed in the accent while it holds the keyboard, the brackets
-//! the terminal draws around it giving it their cells. Ctrl+V pastes the
-//! system clipboard into a picker's query, which is no such field.
+//! the terminal draws around it giving it their cells. Ctrl+V elsewhere -
+//! a picker's query - pastes the system clipboard as a terminal does.
 
 use bevy_app::{App, PreUpdate, Update};
 use bevy_clipboard::{Clipboard, ClipboardRead};

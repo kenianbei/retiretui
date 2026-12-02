@@ -21,7 +21,9 @@ use plurimus::core::ratatui_core::layout::Size;
 use plurimus::core::ratatui_core::text::Line;
 use plurimus::term::HeldModifiers;
 use plurimus::ui::{KeyBinding, ModalDismiss, ModalOpen, ScrollArea, UiStyle, first_bound};
-use plurimus::widgets::{ActiveDescendant, ListItemTrailing, ValueChange, list_item, listbox};
+use plurimus::widgets::{
+    ActiveDescendant, ListItemTrailing, TextInput, TextInputKeys, ValueChange, list_item, listbox,
+};
 
 pub use matching::ranked;
 pub use query::PROMPT;
@@ -415,7 +417,10 @@ impl ResultsList<'_, '_> {
 fn handle_key(
     mut input: On<FocusedInput<KeyboardInput>>,
     held: HeldModifiers,
-    (mut query, results): (query::QueryRow, ResultsList),
+    (mut fields, results): (
+        Query<(&mut TextInput, &TextInputKeys), With<query::Field>>,
+        ResultsList,
+    ),
     mut picking: ResMut<Picking>,
     mut commands: Commands,
 ) {
@@ -434,9 +439,14 @@ fn handle_key(
         choose(&mut picking, &mut commands, results.chosen());
         return;
     }
-    if query.type_key(&input.input, held.get(), &mut picking) {
-        input.propagate(false);
+    let Ok((mut field, keys)) = fields.single_mut() else {
+        return;
+    };
+    if !field.handle(keys, &input.input, held.get()) {
+        return;
     }
+    input.propagate(false);
+    query::follow(&mut picking, &field);
 }
 
 /// A row clicked is chosen, as Enter chooses the row under the cursor.
