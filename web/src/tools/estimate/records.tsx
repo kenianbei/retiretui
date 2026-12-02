@@ -208,17 +208,20 @@ export function AskDialog({
       verb="Apply"
       problem={problem}
       named={(typed) => {
+        if (!isWords) {
+          acts.act(asking.record, { name: typed });
+          close();
+          return;
+        }
         const picked =
           destination === ""
             ? undefined
             : acts.destinations[Number(destination)];
-        if (!isWords) acts.act(asking.record, { name: typed });
-        else if (picked) {
-          acts.act(asking.record, { containing: [typed, picked[0]] });
-        } else {
+        if (!picked) {
           setProblem("Pick a category.");
           return;
         }
+        acts.act(asking.record, { containing: [typed, picked[0]] });
         close();
       }}
     >
