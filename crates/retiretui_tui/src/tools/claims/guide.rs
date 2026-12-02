@@ -21,7 +21,7 @@ use crate::edit::Draft;
 use crate::nav::{self, Page, ShownSurface};
 use crate::picker::{Offered, Picker, Picking, ranked};
 use crate::present::compact_money;
-use crate::theme::{Repainted, Theme};
+use crate::theme::Repainted;
 
 pub fn plugin(app: &mut App) {
     app.add_systems(Startup, register).add_systems(
@@ -135,12 +135,11 @@ impl Keyboard<'_, '_> {
 fn say_help(
     state: (Res<Draft>, Res<PersonCursor>, Res<Keymap>, ShownSurface),
     keyboard: Keyboard,
-    theme: Res<Theme>,
     mut help: Help,
 ) {
     let (draft, cursor, keymap, shown) = state;
     let is_moved = draft.is_changed() || cursor.is_changed() || keyboard.focus.is_changed();
-    if !(is_moved || theme.is_changed() || shown.is_changed()) {
+    if !(is_moved || shown.is_changed()) {
         return;
     }
     let text = help_line(

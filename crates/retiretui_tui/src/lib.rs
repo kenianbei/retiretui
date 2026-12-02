@@ -68,6 +68,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use bevy_app::{App, Startup, Update};
+use bevy_window::RequestRedraw;
 use plurimus::widgets::WidgetsPlugin;
 use plurimus_filepicker::FilePickerPlugin;
 use retiretui_engine::market::History;
@@ -224,6 +225,7 @@ pub fn install_log(app: &App, file: anyhow::Result<PathBuf>) -> anyhow::Result<(
 fn add_tui(app: &mut App, skin: fn(&mut App)) {
     app.init_resource::<session::Basis>();
     app.init_resource::<session::YearCursor>();
+    app.add_message::<RequestRedraw>();
     app.add_plugins((WidgetsPlugin, FilePickerPlugin));
     skin(app);
     app.add_plugins((

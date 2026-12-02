@@ -6,7 +6,7 @@
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use bevy_app::{App, Update};
+use bevy_app::{App, Last, Update};
 use bevy_ecs::change_detection::{DetectChanges, DetectChangesMut};
 use bevy_ecs::prelude::{
     Changed, Commands, Component, Entity, IntoScheduleConfigs, Local, Query, Res, ResMut, Resource,
@@ -17,7 +17,7 @@ use retiretui_client::searches::claims::{PEOPLE_COLUMNS, person_row};
 use retiretui_engine::optimize::benefit_estimates;
 use retiretui_engine::plan::{Dollars, Person, Plan};
 
-use super::super::{EnterRuns, Keyed, handle_enter};
+use super::super::{EnterRuns, Keyed, handle_enter, redraw_while};
 use super::guide;
 use crate::edit::Draft;
 use crate::grid::{self, Grid};
@@ -42,6 +42,10 @@ pub fn plugin(app: &mut App) {
             )
                 .chain()
                 .before(Repainted),
+        )
+        .add_systems(
+            Last,
+            redraw_while(Estimates::is_running).run_if(nav::shows(Page::SsaBenefits)),
         );
 }
 
@@ -82,9 +86,15 @@ struct Estimates {
     running: Option<Keyed<(), Vec<Estimate>>>,
 }
 
+impl Estimates {
+    fn is_running(&self) -> bool {
+        self.running.is_some()
+    }
+}
+
 #[cfg(test)]
 pub(crate) fn is_estimating(app: &bevy_app::App) -> bool {
-    app.world().resource::<Estimates>().running.is_some()
+    app.world().resource::<Estimates>().is_running()
 }
 
 /// The table, which holds the keyboard for the page.

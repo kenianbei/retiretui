@@ -396,11 +396,11 @@ fn record_at(
 
 fn say_help(
     (held, focus, shown): (Res<Held>, Res<InputFocus>, ShownSurface),
-    (theme, keymap): (Res<Theme>, Res<Keymap>),
+    keymap: Res<Keymap>,
     tables: Query<(), With<ProposalsTable>>,
     mut foot: Help,
 ) {
-    if !(held.is_changed() || focus.is_changed() || shown.is_changed() || theme.is_changed()) {
+    if !(held.is_changed() || focus.is_changed() || shown.is_changed()) {
         return;
     }
     let found = held.0.estimate();

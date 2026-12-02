@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use bevy_app::{App, Update};
+use bevy_app::{App, Last, Update};
 use bevy_ecs::change_detection::{DetectChanges, DetectChangesMut};
 use bevy_ecs::prelude::{IntoScheduleConfigs, Res, ResMut, Resource};
 use retiretui_engine::market::{Band, History, RunError, monte_carlo};
@@ -20,11 +20,12 @@ use crate::nav::{Page, ShownSurface};
 use crate::session::{Projected, Session};
 use crate::theme::Repainted;
 use crate::tools::markets::MarketHistory;
-use crate::tools::{Keyed, Searches};
+use crate::tools::{Keyed, Searches, redraw_while};
 
 pub fn plugin(app: &mut App) {
     app.init_resource::<Successes>();
     app.add_systems(Update, work_through.before(Repainted));
+    app.add_systems(Last, redraw_while(Successes::is_running));
 }
 
 /// What the page knows of each plan's success.
@@ -97,7 +98,6 @@ impl Successes {
         answer.as_ref().map(|ran| ran.bands.as_slice())
     }
 
-    #[cfg(test)]
     pub fn is_running(&self) -> bool {
         self.running.is_some()
     }

@@ -20,12 +20,13 @@ use std::marker::PhantomData;
 #[cfg(test)]
 use std::time::Duration;
 
-use bevy_app::{App, Startup, Update};
+use bevy_app::{App, Last, Startup, Update};
 use bevy_ecs::change_detection::DetectChanges;
 use bevy_ecs::event::EntityEvent;
 use bevy_ecs::hierarchy::ChildOf;
 use bevy_ecs::prelude::{
     Commands, Component, Entity, IntoScheduleConfigs, On, Query, Res, ResMut, With,
+    resource_changed,
 };
 use bevy_ecs::system::SystemParam;
 use bevy_input::keyboard::{Key, KeyboardInput};
@@ -44,8 +45,7 @@ pub use tool::Tool;
 use tool::is_due;
 pub(crate) use worker::Keyed;
 pub use worker::Searches;
-#[cfg(any(feature = "desktop", test))]
-pub(crate) use worker::is_any_live;
+pub(crate) use worker::redraw_while;
 pub use write::OVERLAY_OVER;
 
 use super::command::{self, Keymap};
@@ -57,6 +57,12 @@ use super::theme::{Hung, Repainted, Theme, hang, say};
 
 pub fn plugin(app: &mut App) {
     app.init_resource::<Searches>();
+    app.add_systems(
+        Update,
+        recolour_help
+            .run_if(resource_changed::<Theme>)
+            .in_set(Repainted),
+    );
     app.add_plugins((
         ladders::plugin,
         claims::plugin,
@@ -153,6 +159,20 @@ pub(crate) fn spawn_help(commands: &mut Commands, view: Entity, surface: Page) {
     hang(commands, line);
 }
 
+/// Says every help line again in the theme worn: its text is the same,
+/// its colours are not. In the repaint, after every page has said its own.
+fn recolour_help(theme: Res<Theme>, lines: Query<(&Hung, &HelpLine)>, mut commands: Commands) {
+    for (hung, help) in &lines {
+        if !help.said.is_empty() {
+            say_dimmed(&mut commands, hung.0, help.said.clone(), &theme);
+        }
+    }
+}
+
+fn say_dimmed(commands: &mut Commands, hung: Entity, text: String, theme: &Theme) {
+    say(commands, hung, Line::styled(text, theme.dimmed()), theme);
+}
+
 /// The help lines, said into.
 #[derive(SystemParam)]
 pub(crate) struct Help<'w, 's> {
@@ -163,14 +183,13 @@ pub(crate) struct Help<'w, 's> {
 
 impl Help<'_, '_> {
     /// Says `text`, dimmed, in the help line under `surface`'s panes,
-    /// unless it says that already in the theme worn.
+    /// unless it says that already.
     pub(crate) fn show(&mut self, surface: Page, text: &str) {
         for (hung, mut help) in self.lines.iter_mut() {
-            if help.surface != surface || (help.said == text && !self.theme.is_changed()) {
+            if help.surface != surface || help.said == text {
                 continue;
             }
-            let line = Line::styled(text.to_owned(), self.theme.dimmed());
-            say(&mut self.commands, hung.0, line, &self.theme);
+            say_dimmed(&mut self.commands, hung.0, text.to_owned(), &self.theme);
             text.clone_into(&mut help.said);
         }
     }
@@ -213,6 +232,7 @@ fn install<R: Found>(app: &mut App, page: &'static ToolPage) {
     };
     app.add_systems(Startup, spawn.after(layout::spawn_frame));
     app.add_systems(Update, poll_search::<R>.before(Repainted));
+    app.add_systems(Last, redraw_while(Tool::<R>::is_running));
 }
 
 /// The tool's page: its panes in a row, over its line of help.
@@ -343,12 +363,13 @@ mod help_tests {
     use bevy_ecs::hierarchy::Children;
     use bevy_ecs::prelude::Resource;
     use bevy_ecs::system::SystemId;
+    use plurimus::bui::bevy_text::TextColor;
+    use plurimus::core::ratatui_core::style::Color;
 
     use super::*;
-    use crate::support::{SIZE, headless_app, show};
+    use crate::support::{SIZE, headless_app, show, worn};
 
-    /// What the registered system says next; one system keeps what it
-    /// last saw of the theme, as a page's own does.
+    /// What the registered system says next.
     #[derive(Resource)]
     struct ToSay(&'static str);
 
@@ -395,5 +416,55 @@ mod help_tests {
             first,
             "changed, said again"
         );
+    }
+
+    #[test]
+    fn a_new_theme_alone_recolours_a_help_line() {
+        let mut app = headless_app(SIZE);
+        show(&mut app, Page::WithdrawalOrder);
+        let ink = |app: &mut App| {
+            let span = spans(app, Page::WithdrawalOrder)[0];
+            app.world().get::<TextColor>(span).expect("coloured").0
+        };
+        let dimmed = |app: &App| worn(app).ink(worn(app).dimmed());
+        let worn = dimmed(&app);
+        assert_eq!(ink(&mut app), worn, "said dimmed");
+        app.world_mut().resource_mut::<Theme>().dim = Color::Rgb(1, 2, 3);
+        app.update();
+        let new = dimmed(&app);
+        assert_ne!(new, worn);
+        assert_eq!(ink(&mut app), new, "in the new theme");
+    }
+}
+
+#[cfg(test)]
+mod redraw_tests {
+    use bevy_ecs::message::Messages;
+    use bevy_window::RequestRedraw;
+    use retiretui_engine::optimize::OrderSearch;
+
+    use super::*;
+    use crate::support::{SIZE, headless_app, show};
+
+    fn redraws_in_a_frame(app: &mut App) -> usize {
+        app.world_mut()
+            .resource_mut::<Messages<RequestRedraw>>()
+            .clear();
+        app.update();
+        let mut messages = app.world_mut().resource_mut::<Messages<RequestRedraw>>();
+        messages.drain().count()
+    }
+
+    #[test]
+    fn every_frame_is_asked_for_while_a_search_runs_and_none_once_it_is_taken() {
+        let mut app = headless_app(SIZE);
+        hold::<OrderSearch>(&mut app, true);
+        show(&mut app, Page::WithdrawalOrder);
+        assert!(app.world().resource::<Tool<OrderSearch>>().is_running());
+        assert_eq!(redraws_in_a_frame(&mut app), 1, "searching");
+        assert_eq!(redraws_in_a_frame(&mut app), 1, "still searching");
+        hold::<OrderSearch>(&mut app, false);
+        settle_all(&mut app);
+        assert_eq!(redraws_in_a_frame(&mut app), 0, "answered");
     }
 }
