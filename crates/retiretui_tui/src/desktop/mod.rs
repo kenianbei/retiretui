@@ -300,6 +300,20 @@ mod tests {
         }
     }
 
+    #[test]
+    fn a_figure_keeps_its_size_through_the_pins_and_the_rest_is_pinned() {
+        let mut world = World::new();
+        let doubled = FONT_SIZE * 2.0;
+        let figure = world
+            .spawn((Figure, TextFont::from_font_size(doubled)))
+            .id();
+        let plain = world.spawn(TextFont::from_font_size(doubled)).id();
+        world.run_system_once(pin_fonts).unwrap();
+        let size = |entity: Entity| world.get::<TextFont>(entity).unwrap().font_size;
+        assert_eq!(size(figure), FontSize::Px(doubled));
+        assert_eq!(size(plain), FontSize::Px(FONT_SIZE));
+    }
+
     /// The window draws a pane's frame, a chart's plot, a rule, a list
     /// and a button itself and nothing else ratatui draws, so no page may
     /// hold another widget.

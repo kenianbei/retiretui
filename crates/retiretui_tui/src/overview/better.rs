@@ -239,7 +239,7 @@ pub(super) fn work(
         return;
     }
     if shown.surface() != Some(Page::Overview) || !searches.0 {
-        if better.running.is_some() || better.ceiling.running.is_some() {
+        if better.is_running() {
             better.running = None;
             better.ceiling.running = None;
         }

@@ -164,10 +164,13 @@ pub(crate) fn spawn_help(commands: &mut Commands, view: Entity, surface: Page) {
 fn recolour_help(theme: Res<Theme>, lines: Query<(&Hung, &HelpLine)>, mut commands: Commands) {
     for (hung, help) in &lines {
         if !help.said.is_empty() {
-            let line = Line::styled(help.said.clone(), theme.dimmed());
-            say(&mut commands, hung.0, line, &theme);
+            say_dimmed(&mut commands, hung.0, help.said.clone(), &theme);
         }
     }
+}
+
+fn say_dimmed(commands: &mut Commands, hung: Entity, text: String, theme: &Theme) {
+    say(commands, hung, Line::styled(text, theme.dimmed()), theme);
 }
 
 /// The help lines, said into.
@@ -186,8 +189,7 @@ impl Help<'_, '_> {
             if help.surface != surface || help.said == text {
                 continue;
             }
-            let line = Line::styled(text.to_owned(), self.theme.dimmed());
-            say(&mut self.commands, hung.0, line, &self.theme);
+            say_dimmed(&mut self.commands, hung.0, text.to_owned(), &self.theme);
             text.clone_into(&mut help.said);
         }
     }
@@ -365,10 +367,9 @@ mod help_tests {
     use plurimus::core::ratatui_core::style::Color;
 
     use super::*;
-    use crate::support::{SIZE, headless_app, show};
+    use crate::support::{SIZE, headless_app, show, worn};
 
-    /// What the registered system says next; one system keeps what it
-    /// last saw of the theme, as a page's own does.
+    /// What the registered system says next.
     #[derive(Resource)]
     struct ToSay(&'static str);
 
@@ -425,10 +426,7 @@ mod help_tests {
             let span = spans(app, Page::WithdrawalOrder)[0];
             app.world().get::<TextColor>(span).expect("coloured").0
         };
-        let dimmed = |app: &App| {
-            let theme = app.world().resource::<Theme>();
-            theme.ink(theme.dimmed())
-        };
+        let dimmed = |app: &App| worn(app).ink(worn(app).dimmed());
         let worn = dimmed(&app);
         assert_eq!(ink(&mut app), worn, "said dimmed");
         app.world_mut().resource_mut::<Theme>().dim = Color::Rgb(1, 2, 3);

@@ -45,8 +45,7 @@ pub fn plugin(app: &mut App) {
         )
         .add_systems(
             Last,
-            redraw_while::<Estimates>(|estimates| estimates.running.is_some())
-                .run_if(nav::shows(Page::SsaBenefits)),
+            redraw_while(Estimates::is_running).run_if(nav::shows(Page::SsaBenefits)),
         );
 }
 
@@ -87,9 +86,15 @@ struct Estimates {
     running: Option<Keyed<(), Vec<Estimate>>>,
 }
 
+impl Estimates {
+    fn is_running(&self) -> bool {
+        self.running.is_some()
+    }
+}
+
 #[cfg(test)]
 pub(crate) fn is_estimating(app: &bevy_app::App) -> bool {
-    app.world().resource::<Estimates>().running.is_some()
+    app.world().resource::<Estimates>().is_running()
 }
 
 /// The table, which holds the keyboard for the page.
