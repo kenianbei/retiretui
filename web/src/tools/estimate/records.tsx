@@ -135,7 +135,7 @@ function RecordMenu({
           <DropdownMenuSubContent>
             {acts.destinations.map(([to, label], number) => (
               <DropdownMenuItem
-                key={label}
+                key={number}
                 onSelect={() => {
                   acts.act(record, { "payee-is": to });
                 }}
