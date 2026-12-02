@@ -214,7 +214,7 @@ fn existing_conversions_layer_underneath() {
 fn overlay_round_trips_into_the_optimized_projection() {
     let base_plan = plan_from(BASE);
     let ladder = searched_ladder(&base_plan, &ladder_options(), 0.12);
-    let text = overlay_of("base.toml", &plan_from(BASE), |plan| {
+    let text = overlay_of("base.toml", &base_plan, |plan| {
         apply_ladder(plan, &ladder_options(), &ladder.steps);
     })
     .unwrap();

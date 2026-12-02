@@ -316,8 +316,7 @@ pub fn write_overlay(In(path): In<PathBuf>, world: &mut World) {
         let listed = tool
             .chosen()
             .ok_or_else(|| NOTHING_SEARCHED_YET.to_owned())?;
-        let plan = &draft.plan;
-        overlay_of(&base, plan, |plan| {
+        overlay_of(&base, &draft.plan, |plan| {
             apply_spending(plan, listed.ceiling.factor);
         })
         .map_err(|error| format!("not written: {error}"))

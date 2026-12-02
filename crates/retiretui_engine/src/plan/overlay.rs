@@ -8,7 +8,7 @@ use super::scenario::{
     BASE_KEY, HOUSEHOLD_KEY, ID_KEY, PEOPLE_KEY, REMOVE_KEY, REPLACE_KEY, SCHEMA_KEY, is_fields,
     is_keyed, split_household,
 };
-use super::validate::push_issue;
+use super::validate::{listed, push_issue};
 use super::{Issue, Plan, PlanError, SCHEMA_VERSION, Scenario, to_table};
 
 /// The merge replaces what an overlay states and deletes only items, so
@@ -33,11 +33,6 @@ pub enum OverlayError {
     /// What the overlay would have to clear, which no overlay can state.
     #[error("{}", listed(.0))]
     Cleared(Vec<Issue>),
-}
-
-fn listed(issues: &[Issue]) -> String {
-    let listing: Vec<String> = issues.iter().map(ToString::to_string).collect();
-    listing.join("; ")
 }
 
 /// The overlay naming `base` that makes `plan` into what `apply` makes of a

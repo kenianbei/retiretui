@@ -221,15 +221,15 @@ pub fn write_picker(
 pub fn write_overlay(In(path): In<PathBuf>, world: &mut World) {
     let text = write::base_of(world, &path).and_then(|base| {
         let claims = world.resource::<Claims>();
-        let is_drafted = is_drafted(world.resource::<Draft>(), world.resource::<HeldClaims>());
+        let draft = world.resource::<Draft>();
+        let is_drafted = is_drafted(draft, world.resource::<HeldClaims>());
         if let Some(refusal) = claims.refuse_if_stale(is_drafted) {
             return Err(refusal);
         }
         let (found, candidate) = claims
             .chosen()
             .ok_or_else(|| NOTHING_SEARCHED_YET.to_owned())?;
-        let plan = &world.resource::<Draft>().plan;
-        overlay_of(&base, plan, |plan| {
+        overlay_of(&base, &draft.plan, |plan| {
             apply_claims(plan, &found.added, &candidate.claims);
         })
         .map_err(|error| format!("not written: {error}"))

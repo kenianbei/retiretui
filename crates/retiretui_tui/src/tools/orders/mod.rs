@@ -209,15 +209,17 @@ pub fn write_picker(
 pub fn write_overlay(In(path): In<PathBuf>, world: &mut World) {
     let text = write::base_of(world, &path).and_then(|base| {
         let orders = world.resource::<Orders>();
-        if let Some(refusal) = orders.refuse_if_stale(is_drafted(world.resource::<Draft>())) {
+        let draft = world.resource::<Draft>();
+        if let Some(refusal) = orders.refuse_if_stale(is_drafted(draft)) {
             return Err(refusal);
         }
         let candidate = orders
             .chosen()
             .ok_or_else(|| NOTHING_SEARCHED_YET.to_owned())?;
-        let plan = &world.resource::<Draft>().plan;
-        overlay_of(&base, plan, |plan| apply_order(plan, &candidate.order))
-            .map_err(|error| format!("not written: {error}"))
+        overlay_of(&base, &draft.plan, |plan| {
+            apply_order(plan, &candidate.order);
+        })
+        .map_err(|error| format!("not written: {error}"))
     });
     write::write(world, path, text);
 }
