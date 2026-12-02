@@ -227,6 +227,13 @@ fn writing_the_proposals_makes_a_scenario_over_the_document() {
 const NAMELESS: &str =
     "Date,Description,Amount\n2026-10-01,SAFEWAY,-300.00\n2026-10-02,SOMEONE,-30.00\n";
 
+fn records_pane(app: &mut App) -> bevy_ecs::prelude::Entity {
+    app.world_mut()
+        .query_filtered::<bevy_ecs::prelude::Entity, With<BehindTable>>()
+        .single(app.world())
+        .unwrap()
+}
+
 /// Puts the cursor on the row at `at` and applies `answers` to it as its
 /// form, `row_form`, would.
 fn apply_at(app: &mut App, at: usize, row_form: RowForm, answers: toml::Table) {
@@ -293,11 +300,7 @@ fn on_record(app: &mut App, at: usize, keys: &[Key]) {
     for _ in 0..SETTLING_TICKS {
         app.update();
     }
-    let records = app
-        .world_mut()
-        .query_filtered::<bevy_ecs::prelude::Entity, With<BehindTable>>()
-        .single(app.world())
-        .unwrap();
+    let records = records_pane(app);
     app.world_mut()
         .insert_resource(InputFocus::from_entity(records));
     for key in keys {
@@ -428,6 +431,9 @@ fn payees_containing_a_records_words_are_moved_from_its_menu() {
     let written = std::fs::read_to_string(&file).unwrap();
     assert!(written.contains("match = "), "{written}");
     assert!(written.contains("category = \"pets\""), "{written}");
+    assert!(!is_picking(&app));
+    let records = records_pane(&mut app);
+    assert_eq!(app.world().resource::<InputFocus>().get(), Some(records));
 }
 
 /// The place of the first payee nothing names among the held rows.

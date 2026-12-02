@@ -21,10 +21,8 @@ pub const RECORD_ACTIONS: &str = "record-actions";
 pub const MOVE_CONTAINING: &str = "move-containing";
 pub const IGNORE_PAYEE: &str = "ignore-payee";
 pub const NAME_PAYEE: &str = "name-payee";
-pub const PICK_CATEGORY: &str = "pick-category";
 
 const NOTHING_HERE: &str = "highlight a record, or an unnamed payee's row, first";
-const NO_WORDS: &str = "type the words the payees contain first";
 
 pub fn plugin(app: &mut App) {
     app.init_resource::<Acting>();
@@ -213,18 +211,6 @@ pub fn name_payee(
     )
 }
 
-/// The `pick-category` command: picks the category the payees containing
-/// the words just typed are for.
-pub fn pick_category(
-    (pickers, acting, mut picking): (Res<MovePickers>, Res<Acting>, ResMut<Picking>),
-) -> Outcome {
-    if acting.words.is_none() || acting.target.is_none() {
-        return Outcome::Refused(NO_WORDS.to_owned());
-    }
-    picking.open(pickers.categories);
-    Outcome::Done
-}
-
 /// The bucket as 0, then every category by its number from 1: those whose
 /// number starts with the digits typed, else those whose name matches.
 fn list_categories(In(query): In<String>, held: Res<Held>) -> Vec<Offered> {
@@ -297,8 +283,9 @@ fn list_words(In(query): In<String>, mut acting: ResMut<Acting>, held: Res<Held>
     vec![Offered::new(0, said)]
 }
 
-fn chose_words(In(_): In<usize>, mut commands: Commands) {
-    command::defer_named(&mut commands, PICK_CATEGORY);
+/// Picks the category the payees containing the words typed are for.
+fn chose_words(In(_): In<usize>, pickers: Res<MovePickers>, mut picking: ResMut<Picking>) {
+    picking.open(pickers.categories);
 }
 
 /// The one row the name typed makes.
