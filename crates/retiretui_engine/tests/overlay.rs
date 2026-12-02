@@ -1,11 +1,16 @@
 //! A plan stated as an overlay over another resolves back to it exactly.
 
+mod common;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use retiretui_engine::plan::{Issue, Plan, Scenario, to_table};
+use retiretui_engine::optimize::{LadderStep, OptimizeOptions, apply_ladder};
+use retiretui_engine::plan::{Issue, Plan, Scenario, overlay_of, to_table};
 use toml::value::Datetime;
 use toml::{Table, Value};
+
+use common::{FULL, ladder_options, plan_from};
 
 const BASE: &str = "base.toml";
 
@@ -244,4 +249,78 @@ fn an_example_scenario_restates_what_it_stated() {
             assert!(after.contains_key(section), "{section} of {}", example.name);
         }
     }
+}
+
+fn into_roth() -> OptimizeOptions {
+    OptimizeOptions {
+        sources: vec!["fid-401k".to_owned()],
+        destination: "roth-ira".to_owned(),
+        ..ladder_options()
+    }
+}
+
+fn ladder(amounts: &[(i16, i64)]) -> Vec<LadderStep> {
+    (amounts.iter())
+        .map(|&(year, amount)| LadderStep {
+            year,
+            source: "fid-401k".to_owned(),
+            amount,
+        })
+        .collect()
+}
+
+/// The full fixture with a two-year ladder taken, its own conversion moved
+/// between the ladder's.
+fn laddered() -> Plan {
+    let mut plan = plan_from(FULL);
+    apply_ladder(
+        &mut plan,
+        &into_roth(),
+        &ladder(&[(2027, 10_000), (2028, 20_000)]),
+    );
+    plan.conversions.swap(0, 1);
+    plan
+}
+
+/// `steps` taken over `beneath` as an overlay, and that overlay merged back
+/// over it, which must be what taking them makes of it.
+fn taken_over(beneath: &Plan, steps: &[LadderStep]) -> String {
+    let text = overlay_of(BASE, beneath, |plan| {
+        apply_ladder(plan, &into_roth(), steps);
+    })
+    .unwrap();
+    let scenario = Scenario::from_toml_str(&text).unwrap().expect("a scenario");
+    let merged =
+        Plan::from_toml_table(scenario.apply(to_table(beneath).unwrap()).unwrap()).unwrap();
+    let mut applied = beneath.clone();
+    apply_ladder(&mut applied, &into_roth(), steps);
+    assert_eq!(merged, applied, "{text}");
+    assert!(merged.validate().is_empty(), "{:?}", merged.validate());
+    text
+}
+
+#[test]
+fn a_ladder_taken_again_around_the_plans_own_conversion_merges_to_it() {
+    let text = taken_over(&laddered(), &ladder(&[(2027, 15_000), (2028, 25_000)]));
+    assert_eq!(text.matches("remove = true").count(), 2, "{text}");
+}
+
+#[test]
+fn a_ladder_of_no_steps_over_nothing_else_removes_every_conversion() {
+    let mut beneath = laddered();
+    beneath
+        .conversions
+        .retain(|conversion| conversion.id != "roth-ladder");
+    let text = taken_over(&beneath, &[]);
+    assert_eq!(text.matches("remove = true").count(), 2, "{text}");
+}
+
+#[test]
+fn an_option_the_plan_already_holds_states_nothing() {
+    let steps = ladder(&[(2027, 10_000), (2028, 20_000)]);
+    let mut beneath = plan_from(FULL);
+    apply_ladder(&mut beneath, &into_roth(), &steps);
+    let text = taken_over(&beneath, &steps);
+    let stated = text.parse::<Table>().unwrap();
+    assert_eq!(stated.keys().collect::<Vec<_>>(), ["base", "schema"]);
 }

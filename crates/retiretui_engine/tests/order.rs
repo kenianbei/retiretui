@@ -4,12 +4,10 @@
 mod common;
 
 use retiretui_engine::market::{Progress, RunError};
-use retiretui_engine::optimize::{
-    OrderSearch, apply_order, optimize_order, order_overlay, rank_key,
-};
+use retiretui_engine::optimize::{OrderSearch, apply_order, optimize_order, rank_key};
 use retiretui_engine::params::TaxTables;
 use retiretui_engine::plan::TreatmentClass::{self, Deferred, Hsa, Roth, Taxable};
-use retiretui_engine::plan::{Plan, Scenario};
+use retiretui_engine::plan::{Plan, Scenario, overlay_of};
 use retiretui_engine::project::project;
 
 use common::{assert_issue, plan_from};
@@ -163,10 +161,11 @@ fn overlay_round_trips_into_the_winning_projection() {
     let plan = plan_from(&text);
     let found = search(&plan);
     let best = found.best();
-    let overlay = order_overlay("base.toml", &best.order).unwrap();
-    assert!(
-        overlay.starts_with("schema = 1\nbase = \"base.toml\"\n\n[plan]\nwithdrawal_order = ["),
-        "{overlay}"
+    let overlay = overlay_of("base.toml", &plan, |plan| apply_order(plan, &best.order)).unwrap();
+    let stated = overlay.parse::<toml::Table>().unwrap();
+    assert_eq!(
+        stated.keys().collect::<Vec<_>>(),
+        ["base", "plan", "schema"]
     );
     let scenario = Scenario::from_toml_str(&overlay)
         .unwrap()

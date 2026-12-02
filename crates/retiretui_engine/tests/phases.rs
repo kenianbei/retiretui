@@ -3,9 +3,9 @@
 
 mod common;
 
-use retiretui_engine::optimize::{Measure, apply_spending, spending_ceiling, spending_overlay};
+use retiretui_engine::optimize::{Measure, apply_spending, spending_ceiling};
 use retiretui_engine::params::TaxTables;
-use retiretui_engine::plan::{Phase, Plan, Scenario};
+use retiretui_engine::plan::{Phase, Plan, Scenario, overlay_of};
 use retiretui_engine::project::project;
 use retiretui_engine::search::Progress;
 
@@ -270,7 +270,10 @@ fn the_ceiling_scales_every_phase_and_its_overlay_restates_them() {
         "{found:?}"
     );
     assert_ne!(scaled[0], 24000);
-    let overlay = spending_overlay("base.toml", &plan, found.factor).unwrap();
+    let overlay = overlay_of("base.toml", &plan, |plan| {
+        apply_spending(plan, found.factor);
+    })
+    .unwrap();
     assert!(
         overlay.contains("[[expenses.phases]]\namount = ")
             && overlay.contains("[expenses.phases.from]\ndate = 2029-10-15\n"),
@@ -297,7 +300,10 @@ fn a_phase_added_since_the_ceiling_was_searched_is_scaled_by_it_too() {
     let amount = 12_000;
     edited.expenses[0].phases.insert(0, Phase { from, amount });
     let at = |amount: i64| (amount as f64 * found.factor).floor() as i64;
-    let overlay = spending_overlay("base.toml", &edited, found.factor).unwrap();
+    let overlay = overlay_of("base.toml", &edited, |plan| {
+        apply_spending(plan, found.factor);
+    })
+    .unwrap();
     assert!(
         overlay.contains(&format!("amount = {}", at(12_000))),
         "{overlay}"

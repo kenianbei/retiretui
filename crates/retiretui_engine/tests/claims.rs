@@ -4,9 +4,9 @@
 mod common;
 
 use retiretui_engine::market::{Progress, RunError};
-use retiretui_engine::optimize::{ClaimSearch, apply_claims, claims_overlay, optimize_claims};
+use retiretui_engine::optimize::{ClaimSearch, apply_claims, optimize_claims};
 use retiretui_engine::params::TaxTables;
-use retiretui_engine::plan::{Plan, Scenario};
+use retiretui_engine::plan::{Plan, Scenario, overlay_of};
 use retiretui_engine::project::project;
 
 use common::plan_from;
@@ -200,11 +200,10 @@ fn overlay_round_trips_into_the_winning_projection() {
     let plan = plan_from(&couple());
     let found = search(&plan, &[]).unwrap();
     let best = found.best();
-    let text = claims_overlay("base.toml", &found.added, &best.claims).unwrap();
-    assert!(
-        text.starts_with("schema = 1\nbase = \"base.toml\"\n"),
-        "{text}"
-    );
+    let text = overlay_of("base.toml", &plan, |plan| {
+        apply_claims(plan, &found.added, &best.claims);
+    })
+    .unwrap();
     let trigger = best.claims[0].trigger();
     assert_eq!(trigger.age, Some(best.claims[0].age));
     assert_eq!(trigger.owner.as_deref(), Some("me"));
@@ -259,7 +258,10 @@ fn a_record_without_an_income_is_searched_under_a_made_up_one() {
     assert!(taken.validate().is_empty(), "{:?}", taken.validate());
     assert_eq!(project(&taken, &TaxTables::embedded()), best.projection);
 
-    let text = claims_overlay("base.toml", &found.added, &best.claims).unwrap();
+    let text = overlay_of("base.toml", &plan, |plan| {
+        apply_claims(plan, &found.added, &best.claims);
+    })
+    .unwrap();
     assert!(text.contains("kind = \"social-security\""), "{text}");
     let scenario = Scenario::from_toml_str(&text).unwrap().expect("a scenario");
     let merged = scenario.apply(toml::from_str(&base).unwrap()).unwrap();

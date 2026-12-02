@@ -6,10 +6,10 @@ mod common;
 use retiretui_engine::market::{Progress, RunError};
 use retiretui_engine::optimize::{
     BracketSweep, OptimizeOptions, OptimizedLadder, SweptBracket, apply_ladder, is_ladder,
-    ladder_overlay, optimize_conversions, rank_key, sweep_brackets,
+    optimize_conversions, rank_key, sweep_brackets,
 };
 use retiretui_engine::params::TaxTables;
-use retiretui_engine::plan::{Plan, Scenario};
+use retiretui_engine::plan::{Plan, Scenario, overlay_of};
 use retiretui_engine::project::{Projection, project};
 
 use common::{ladder_options, params_2026, plan_from, searched_ladder};
@@ -214,17 +214,10 @@ fn existing_conversions_layer_underneath() {
 fn overlay_round_trips_into_the_optimized_projection() {
     let base_plan = plan_from(BASE);
     let ladder = searched_ladder(&base_plan, &ladder_options(), 0.12);
-    let text = ladder_overlay(
-        "base.toml",
-        &plan_from(BASE),
-        &ladder_options(),
-        &ladder.steps,
-    )
+    let text = overlay_of("base.toml", &plan_from(BASE), |plan| {
+        apply_ladder(plan, &ladder_options(), &ladder.steps);
+    })
     .unwrap();
-    assert!(
-        text.starts_with("schema = 1\nbase = \"base.toml\"\n"),
-        "{text}"
-    );
     assert!(
         text.contains("[conversions.on]\ndate = 2026-01-01\n"),
         "{text}"
@@ -305,7 +298,10 @@ fn an_overlay_removes_the_ladder_years_it_does_not_restate() {
     let mut shorter = ladder_options();
     shorter.end_year = Some(2027);
     let ladder = searched_ladder(&laddered, &shorter, 0.12);
-    let text = ladder_overlay("base.toml", &laddered, &shorter, &ladder.steps).unwrap();
+    let text = overlay_of("base.toml", &laddered, |plan| {
+        apply_ladder(plan, &shorter, &ladder.steps);
+    })
+    .unwrap();
     assert!(text.contains("remove = true"), "{text}");
     let scenario = Scenario::from_toml_str(&text).unwrap().expect("a scenario");
     let base = retiretui_engine::plan::to_table(&laddered).unwrap();
@@ -341,7 +337,10 @@ fn optimizer_is_deterministic() {
         optimize_conversions(&plan, &TaxTables::embedded(), &ladder_options(), 0.12).unwrap();
     assert_eq!(first.ladder.steps, second.ladder.steps);
     let overlay = |ladder: &OptimizedLadder| {
-        ladder_overlay("base.toml", &plan, &ladder_options(), &ladder.ladder.steps).unwrap()
+        overlay_of("base.toml", &plan, |plan| {
+            apply_ladder(plan, &ladder_options(), &ladder.ladder.steps);
+        })
+        .unwrap()
     };
     assert_eq!(overlay(&first), overlay(&second));
 }
