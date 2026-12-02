@@ -22,7 +22,6 @@ use plurimus::core::ratatui_core::style::Style;
 use plurimus::widgets::ActiveDescendant;
 use retiretui_client::estimate::{ABOUT, COLUMNS, Estimator, NOTHING_READ, listed, summary};
 use retiretui_client::present::counted;
-use retiretui_engine::estimate::Patterns;
 
 pub use edits::{
     add_export, add_picker, adopt, edit_row, remove_export, write_overlay, write_picker,
@@ -101,7 +100,7 @@ pub struct Held(pub Estimator);
 
 impl Default for Held {
     fn default() -> Self {
-        Self(Estimator::new(Patterns::embedded()))
+        Self(Estimator::new())
     }
 }
 

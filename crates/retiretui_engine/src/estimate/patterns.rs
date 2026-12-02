@@ -32,7 +32,6 @@ pub struct Patterns {
     user: Vec<Rule>,
     merges: Vec<Merge>,
     embedded: Arc<[Rule]>,
-    text: String,
 }
 
 impl Patterns {
@@ -61,14 +60,7 @@ impl Patterns {
         let (rules, merges) = read(text, Some(file))?;
         self.user.splice(0..0, rules);
         self.merges.splice(0..0, merges);
-        self.text.insert_str(0, text);
         Ok(())
-    }
-
-    /// The text of every file added, the latest first.
-    #[must_use]
-    pub fn text(&self) -> &str {
-        &self.text
     }
 
     /// The name a payee as the bank wrote it is listed under: merged,
@@ -246,6 +238,5 @@ mod tests {
         assert_eq!(patterns.merged("GOOGLE FI"), Some("Google Fi"));
         assert_eq!(patterns.merged("GOOGLE PLAY"), Some("Google"));
         assert_eq!(patterns.merged("SAFEWAY"), None);
-        assert_eq!(patterns.text().lines().next(), Some("payees = ["));
     }
 }

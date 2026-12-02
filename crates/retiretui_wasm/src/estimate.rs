@@ -11,7 +11,7 @@ use retiretui_client::estimate::{
 use retiretui_client::forms::details::{self, ReadRow};
 use retiretui_client::forms::edit::Entry;
 use retiretui_client::present::{MoneyForm, counted};
-use retiretui_engine::estimate::{Patterns, apply};
+use retiretui_engine::estimate::apply;
 use serde::Serialize;
 use wasm_bindgen::prelude::{JsError, JsValue, wasm_bindgen};
 
@@ -159,7 +159,7 @@ impl JsEstimator {
     #[wasm_bindgen(constructor)]
     #[must_use]
     pub fn new() -> Self {
-        Self(Estimator::new(Patterns::embedded()))
+        Self(Estimator::new())
     }
 
     /// Reads the export `text`, named `name`, in place of one of the same
@@ -371,7 +371,7 @@ mod tests {
     #[test]
     fn exports_are_viewed_read_out_and_their_rows_edited() {
         let mut document = opened();
-        let mut estimator = Estimator::new(Patterns::embedded());
+        let mut estimator = Estimator::new();
         assert_eq!(view(&mut estimator, &document).summary, NOTHING_READ);
         assert_eq!(estimator.add("chase.csv", CSV).expect("reads"), 5);
         let shown = view(&mut estimator, &document);

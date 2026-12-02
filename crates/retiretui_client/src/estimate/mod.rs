@@ -17,7 +17,7 @@ mod rules_tests;
 mod tests;
 
 use retiretui_engine::estimate::{
-    BankError, Estimate, Patterns, Row, apply, estimate, merge, read,
+    BankError, Estimate, PatternError, Patterns, Row, apply, estimate, merge, read,
 };
 use retiretui_engine::plan::{self, Plan};
 use schemars::JsonSchema;
@@ -130,12 +130,17 @@ pub enum Applied {
     },
 }
 
-/// What a session holds for the tool: the exports, the patterns that name
-/// their payees, and what they say the plan last estimated over spends,
-/// with whatever its proposals were edited to since.
+/// What a session holds for the tool: the exports, the user's patterns
+/// file and the patterns it and the embedded table name their payees by,
+/// and what they say the plan last estimated over spends, with whatever
+/// its proposals were edited to since.
 #[derive(Debug, Clone)]
 pub struct Estimator {
     exports: Exports,
+    /// The name of the user's patterns file.
+    file: String,
+    /// Its text, as each change made to it leaves it.
+    text: String,
     patterns: Patterns,
     estimate: Estimate,
     /// The plan last estimated over; none since the exports or the
@@ -143,16 +148,41 @@ pub struct Estimator {
     over: Option<Plan>,
 }
 
+impl Default for Estimator {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Estimator {
-    /// Holding no export, naming payees by `patterns`.
+    /// Holding no export, naming payees by the embedded table alone.
     #[must_use]
-    pub fn new(patterns: Patterns) -> Self {
+    pub fn new() -> Self {
         Self {
             exports: Exports::default(),
-            patterns,
+            file: PATTERNS_FILE.to_owned(),
+            text: String::new(),
+            patterns: Patterns::embedded(),
             estimate: Estimate::default(),
             over: None,
         }
+    }
+
+    /// Holding no export, naming payees by `text`, the user's patterns file
+    /// named `file`, before the embedded table.
+    ///
+    /// # Errors
+    ///
+    /// Where `text` does not read as a patterns file.
+    pub fn over(file: &str, text: &str) -> Result<Self, PatternError> {
+        let mut patterns = Patterns::embedded();
+        patterns.add(file, text)?;
+        Ok(Self {
+            file: file.to_owned(),
+            text: text.to_owned(),
+            patterns,
+            ..Self::new()
+        })
     }
 
     /// The exports held.
@@ -247,9 +277,10 @@ impl Estimator {
     ///
     /// Where the change cannot be made to them, in its words.
     fn make(&mut self, change: &Change) -> Result<(), String> {
-        let text = change.applied(self.patterns.text())?;
+        let text = change.applied(&self.text)?;
         let mut patterns = Patterns::embedded();
-        (patterns.add(PATTERNS_FILE, &text)).map_err(|error| error.to_string())?;
+        (patterns.add(&self.file, &text)).map_err(|error| error.to_string())?;
+        self.text = text;
         self.patterns = patterns;
         self.over = None;
         Ok(())

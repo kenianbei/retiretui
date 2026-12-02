@@ -1,4 +1,4 @@
-use retiretui_engine::estimate::{Category, Patterns, Phases, Unknown};
+use retiretui_engine::estimate::{By, Category, Of, Phases, Unknown};
 use retiretui_engine::plan::{Lean, Plan};
 use toml::{Table, Value};
 
@@ -28,11 +28,10 @@ fn hold(draft: &mut Draft, form: RowForm, answers: Table) {
 }
 
 fn estimated(plan: &Plan) -> Estimator {
-    estimated_with(plan, Patterns::embedded())
+    estimated_with(plan, Estimator::new())
 }
 
-fn estimated_with(plan: &Plan, patterns: Patterns) -> Estimator {
-    let mut estimator = Estimator::new(patterns);
+fn estimated_with(plan: &Plan, mut estimator: Estimator) -> Estimator {
     estimator.add("x.csv", CSV).unwrap();
     assert!(estimator.refresh(plan));
     estimator
@@ -182,12 +181,36 @@ fn a_move_and_the_settings_are_kept_in_the_plan() {
     );
 }
 
+/// A patterns file listing SOMEONE under another name.
+const MERGE: &str = "[[payees]]\nname = \"Someone Else\"\none_of = [\"SOMEONE\"]\n";
+
 /// The estimate, SOMEONE listed under a merge's name.
 fn merged(plan: &Plan) -> Estimator {
-    let mut patterns = Patterns::embedded();
-    let merge = "[[payees]]\nname = \"Someone Else\"\none_of = [\"SOMEONE\"]\n";
-    patterns.add(PATTERNS_FILE, merge).unwrap();
-    estimated_with(plan, patterns)
+    estimated_with(plan, Estimator::over(PATTERNS_FILE, MERGE).unwrap())
+}
+
+#[test]
+fn a_change_is_made_to_the_patterns_file_it_was_read_from() {
+    let plan = retired();
+    let mut estimator = estimated_with(&plan, Estimator::over("mine.toml", MERGE).unwrap());
+    let someone = listed(estimator.estimate())
+        .position(|row| matches!(row, Listed::Payee(_)))
+        .unwrap();
+    let travel = To::Category(Category::Travel);
+    let words = Action::Containing("SOMEONE".to_owned(), travel);
+    estimator.act(someone, None, words).unwrap();
+    assert!(estimator.refresh(&plan));
+    let of = Of::Category(Category::Travel);
+    let found = estimator.exports.records(&plan, &estimator.patterns, &of);
+    let [record] = &found.records[..] else {
+        panic!("{:?}", found.records)
+    };
+    assert_eq!(record.named, "Someone Else");
+    let rule = By::Rule {
+        file: "mine.toml".to_owned(),
+        at: 1,
+    };
+    assert_eq!(record.by, Some(rule));
 }
 
 #[test]
