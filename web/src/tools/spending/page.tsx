@@ -6,7 +6,7 @@ import {
 } from "@wasm/retiretui_wasm.js";
 import { useMemo } from "react";
 
-import { columnsFor } from "@/components/columns";
+import { gridColumns } from "@/components/columns";
 import { DataTable } from "@/components/data-table";
 import { MarginNote } from "@/components/margin-note";
 import type { Basis } from "@/overview/words";
@@ -44,14 +44,9 @@ const TARGET: Settings = {
   },
 };
 
-const column = columnsFor<[string, string, string]>();
-const ITEM_COLUMNS = WORDS.item_columns.map((header, at) =>
-  column.display({
-    id: String(at),
-    header,
-    meta: { isNumeric: at >= 1 },
-    cell: ({ row }) => row.original[at],
-  }),
+const ITEM_COLUMNS = gridColumns<[string, string, string]>(
+  WORDS.item_columns,
+  (at) => at >= 1,
 );
 
 /** The plan as it stands, then each ceiling. */

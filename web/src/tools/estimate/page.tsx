@@ -88,14 +88,26 @@ export function EstimatePage({ title }: { title: string }) {
     if (reading.document) setView(ESTIMATOR.estimate(reading.document));
   }, [reading]);
   useEffect(refresh, [refresh]);
+  /** Runs `act` on the exports, says its refusal, and estimates again. */
+  const estimating = useCallback(
+    (act: () => void) => {
+      try {
+        act();
+        setProblem(null);
+      } catch (thrown) {
+        setProblem(messageOf(thrown));
+      } finally {
+        refresh();
+      }
+    },
+    [refresh],
+  );
   const picker = useFilePicker(WORDS.accept, "Bank export", async (file) => {
-    try {
-      ESTIMATOR.addExport(file.name, await file.text());
-      setProblem(null);
-    } catch (thrown) {
-      setProblem(messageOf(thrown));
-    }
-    refresh();
+    const [read] = await Promise.allSettled([file.text()]);
+    estimating(() => {
+      if (read.status === "rejected") throw read.reason;
+      ESTIMATOR.addExport(file.name, read.value);
+    });
   });
   const remove = (name: string) => {
     ESTIMATOR.removeExport(name);
@@ -113,10 +125,9 @@ export function EstimatePage({ title }: { title: string }) {
       open: (document) => ESTIMATOR.openRow(document, at),
       apply: (document, editor) => {
         ESTIMATOR.applyRow(document, editor, at);
-        refresh();
       },
     }),
-    [highlighted, at, refresh],
+    [highlighted, at],
   );
   const [said, setSaid] = useState<string | null>(null);
   const [asking, setAsking] = useState<Asking | null>(null);
@@ -124,18 +135,14 @@ export function EstimatePage({ title }: { title: string }) {
     () => ({
       destinations: view?.destinations ?? [],
       act: (record, action) => {
-        try {
+        estimating(() => {
           setSaid(ESTIMATOR.act(at, record, action));
-          setProblem(null);
-        } catch (thrown) {
-          setProblem(messageOf(thrown));
-        }
-        refresh();
+        });
       },
       ask: setAsking,
       reach: (words) => ESTIMATOR.reach(words),
     }),
-    [at, refresh, view?.destinations],
+    [at, estimating, view?.destinations],
   );
   const behind = useMemo(
     () => (view && highlighted ? ESTIMATOR.behindRow(at) : null),
