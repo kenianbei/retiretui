@@ -330,6 +330,10 @@ numbers:
 - `name` (string, optional) - what the event is shown as; defaults to the id.
 - `trigger` (trigger, required) - when the event fires.
 
+The event a person's salaries `end` on is their retirement: `optimize_retirement`
+moves it to each age they could retire at, and whatever else names it moves
+with it.
+
 ## [[transfers]]
 
 One-time account-to-account moves (e.g. a rollover when a linked pension
@@ -605,5 +609,5 @@ matched item each stated field replaces the base field entirely - triggers never
 merge internally. `replace = true` substitutes the stated item wholesale, which
 is also how an optional field is cleared. `write_plan` accepts scenario
 documents and validates them fully resolved; `optimize_conversions`,
-`optimize_claims`, `optimize_order`, `optimize_spending` and `estimate_spending`
-each emit one.
+`optimize_claims`, `optimize_order`, `optimize_spending`, `optimize_retirement`
+and `estimate_spending` each emit one.

@@ -454,3 +454,97 @@ fn optimize_without_a_source_drains_the_destination_owner_s_deferred_accounts() 
     assert!(blank.status.success(), "{blank:?}");
     assert_eq!(blank.stdout, stated.stdout, "`k` is the owner's one");
 }
+
+/// One earner whose salary, deferral and retirement travel hang on one
+/// event, run through few markets.
+const RETIRING: &str = include_str!("../../retiretui_engine/tests/fixtures/retirement-plan.toml");
+
+#[test]
+fn optimize_retirement_tables_every_age_and_writes_the_earliest_at_the_target() {
+    let dir = scratch_dir("cli-retirement", "base.toml", &[("plan.toml", RETIRING)]);
+    let plan = dir.join("plan.toml");
+    let overlay = dir.join("retire.toml");
+    let (plan, overlay) = (plan.to_str().unwrap(), overlay.to_str().unwrap());
+    let found = retiretui(&[
+        "optimize",
+        "retirement",
+        plan,
+        "--success",
+        "0.8",
+        "--write",
+        overlay,
+    ]);
+    assert!(found.status.success(), "{found:?}");
+    let stdout = String::from_utf8(found.stdout).unwrap();
+    let mut lines = stdout.lines();
+    assert_eq!(
+        lines.next(),
+        Some("Earliest: 67 in the plan's own market, 71 in 80% of markets"),
+        "{stdout}"
+    );
+    let header = lines.nth(1).unwrap();
+    assert!(header.starts_with("retire at "), "{stdout}");
+    let words: Vec<&str> = header.split_whitespace().collect();
+    assert_eq!(words[2..4], ["lasts", "success"], "{stdout}");
+    assert!(lines.next().unwrap().starts_with("plan (60) "), "{stdout}");
+    let ages: Vec<&str> = (stdout.lines())
+        .filter_map(|line| line.split_whitespace().next())
+        .filter(|first| first.parse::<u8>().is_ok())
+        .collect();
+    assert_eq!(ages.first(), Some(&"50"), "{stdout}");
+    assert_eq!(ages.last(), Some(&"75"), "{stdout}");
+    assert!(
+        stdout.trim_end().ends_with(&format!("wrote {overlay}")),
+        "{stdout}"
+    );
+
+    let text = std::fs::read_to_string(overlay).unwrap();
+    assert!(text.contains("id = \"retire\"\n"), "{text}");
+    assert!(text.contains("age = 71\n"), "{text}");
+    let valid = retiretui(&["validate", overlay]);
+    assert!(valid.status.success(), "{valid:?}");
+}
+
+#[test]
+fn optimize_retirement_json_names_its_fields_and_refuses_whom_it_cannot_move() {
+    let dir = scratch_dir(
+        "cli-retirement-json",
+        "base.toml",
+        &[("plan.toml", RETIRING)],
+    );
+    let plan = dir.join("plan.toml");
+    let plan = plan.to_str().unwrap();
+    let reply = json_of(&retiretui(&[
+        "optimize",
+        "retirement",
+        plan,
+        "--format",
+        "json",
+    ]));
+    assert_eq!(
+        fields(&reply),
+        [
+            "ages",
+            "baseline",
+            "current",
+            "earliest_at_target",
+            "earliest_lasting",
+            "event",
+            "lasts",
+            "others",
+            "owner",
+            "success",
+            "target"
+        ]
+    );
+    assert_eq!(reply["owner"], "me", "the first person with a salary");
+    assert_eq!(reply["current"], 60);
+    let age = &reply["ages"][0];
+    assert_eq!(fields(age), ["age", "lasts", "success", "summary"]);
+    assert_eq!(age["age"], 50);
+
+    let refused = retiretui(&["optimize", "retirement", plan, "--person", "nobody"]);
+    assert!(!refused.status.success());
+    let said = String::from_utf8(refused.stderr).unwrap();
+    assert!(said.contains("no one in the plan is `nobody`"), "{said}");
+}

@@ -3,8 +3,8 @@ use std::path::Path;
 use retiretui_client::searches::run_refusal;
 use retiretui_engine::market::Progress;
 use retiretui_engine::optimize::{
-    OptimizeOptions, apply_claims, apply_ladder, apply_order, apply_spending, optimize_claims,
-    optimize_conversions, optimize_order, sweep_brackets,
+    OptimizeOptions, apply_claims, apply_ladder, apply_order, apply_retirement, apply_spending,
+    optimize_claims, optimize_conversions, optimize_order, sweep_brackets,
 };
 use retiretui_engine::plan::overlay_of;
 use rmcp::handler::server::wrapper::{Json, Parameters};
@@ -14,8 +14,10 @@ use serde::{Deserialize, Serialize};
 
 use super::PlanServer;
 use retiretui_client::ladder::LadderConstraints;
-use retiretui_client::replies::{ClaimsReply, LadderReply, OrderReply, SpendingReply, SweepReply};
-use retiretui_client::searches::spending;
+use retiretui_client::replies::{
+    ClaimsReply, LadderReply, OrderReply, RetirementReply, SpendingReply, SweepReply,
+};
+use retiretui_client::searches::{retirement, spending};
 
 /// What the conversion tools take besides the ladder's constraints.
 #[derive(Deserialize, JsonSchema)]
@@ -96,6 +98,25 @@ pub struct SpendingToolArgs {
     /// Store the ceiling at that share as a scenario overlay at this path
     /// (`.toml`, relative to the served directory); its `base` points back
     /// at `path`.
+    pub write_to: Option<String>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+pub struct RetirementToolArgs {
+    /// Plan or scenario path, relative to the served directory.
+    pub path: String,
+    /// Id of the person whose retirement age is searched; absent takes the
+    /// first person with a salary.
+    pub person: Option<String>,
+    /// The share of its Monte Carlo markets an age must last in, as a
+    /// fraction; 0.9 where absent.
+    pub success: Option<f64>,
+    /// Report nominal dollars instead of today's dollars.
+    #[serde(default)]
+    pub nominal: bool,
+    /// Store the earliest age lasting in that share as a scenario overlay
+    /// at this path (`.toml`, relative to the served directory); its `base`
+    /// points back at `path`.
     pub write_to: Option<String>,
 }
 
@@ -247,6 +268,64 @@ impl PlanServer {
             })?;
         Ok(Json(WithOverlay {
             reply: SpendingReply::new(&found, &plan, !args.nominal),
+            scenario_toml,
+            written,
+        }))
+    }
+
+    /// Try every age one person could retire at: the event their salaries
+    /// `end` on - which whatever else names it follows: contributions,
+    /// expenses, a move, a pension - set to each whole age from theirs in
+    /// the plan's first year through 75, each run through the plan's own
+    /// market and its Monte Carlo markets, every age through the same
+    /// markets. A salary ending on no event, salaries ending on different
+    /// events, or someone already retired is refused. The earliest age
+    /// lasting in `success` of its markets is returned as a scenario
+    /// overlay document stating the event's `trigger` and, with `write_to`,
+    /// stored through the validated write gate; where no age does,
+    /// `scenario_toml` is empty and nothing can be stored.
+    #[tool]
+    fn optimize_retirement(
+        &self,
+        Parameters(args): Parameters<RetirementToolArgs>,
+    ) -> Result<Json<WithOverlay<RetirementReply>>, String> {
+        let plan = self.load_valid_plan(&args.path)?;
+        let person = args
+            .person
+            .clone()
+            .unwrap_or_else(|| retirement::first_earner(&plan));
+        let target = args.success.unwrap_or(retirement::DEFAULT_TARGET);
+        let found = retirement::search(
+            &plan,
+            &self.tables,
+            &self.history,
+            (&person, target),
+            &Progress::default(),
+        )
+        .map_err(run_refusal)?;
+        let reply = RetirementReply::new(&found, !args.nominal);
+        let Some(earliest) = found.earliest_at_target() else {
+            if args.write_to.is_some() {
+                return Err(format!(
+                    "no age lasts in {} of its markets, so nothing was stored",
+                    retiretui_client::table::rate(target)
+                ));
+            }
+            return Ok(Json(WithOverlay {
+                reply,
+                scenario_toml: String::new(),
+                written: false,
+            }));
+        };
+        let search = &found.search;
+        let (scenario_toml, written) =
+            self.emit_overlay(&args.path, args.write_to.as_deref(), |base| {
+                overlay_of(base, &plan, |plan| {
+                    apply_retirement(plan, &search.event, &search.owner, earliest.age);
+                })
+            })?;
+        Ok(Json(WithOverlay {
+            reply,
             scenario_toml,
             written,
         }))

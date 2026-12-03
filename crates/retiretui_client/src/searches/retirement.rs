@@ -74,8 +74,10 @@ pub fn answers_in(plan: &Plan, answers: toml::Table) -> (String, f64) {
     )
 }
 
-/// The first person with a salary, or the first person.
-fn first_earner(plan: &Plan) -> String {
+/// The first person with a salary, or the first person: who retires where
+/// no one is named.
+#[must_use]
+pub fn first_earner(plan: &Plan) -> String {
     let people = &plan.household.people;
     let earns = |id: &str| {
         let salaries = plan.income.iter();
