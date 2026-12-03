@@ -12,7 +12,7 @@ use retiretui_engine::params::TaxTables;
 use retiretui_engine::plan::{Plan, Scenario, overlay_of};
 use retiretui_engine::project::{Projection, project};
 
-use common::{ladder_options, params_2026, plan_from, searched_ladder};
+use common::{ladder_options, params_2026, params_in, plan_from, searched_ladder};
 
 const BASE: &str = r#"
 schema = 1
@@ -80,9 +80,9 @@ fn a_cancelled_sweep_answers_cancelled() {
     assert_eq!(answer.unwrap_err(), RunError::Cancelled);
 }
 
-/// The 12% bracket's top for a single filer at zero inflation.
-fn twelve_top() -> i64 {
-    let params = params_2026();
+/// The 12% bracket's top for a single filer in `year` at zero inflation.
+fn twelve_top(year: i16) -> i64 {
+    let params = params_in(year);
     let brackets = params
         .brackets
         .for_status(retiretui_engine::plan::FilingStatus::Single);
@@ -106,9 +106,9 @@ fn fills_to_the_bracket_top() {
         0.12,
     )
     .unwrap();
-    let top = twelve_top();
     assert_ne!(ladder.ladder.steps, []);
     for year in 2026..=2030 {
+        let top = twelve_top(year);
         assert_eq!(taxable_in(&ladder.ladder.optimized, year), top, "{year}");
         assert!(taxable_in(&ladder.baseline, year) < top, "{year}");
     }
@@ -131,7 +131,7 @@ fn headroom_and_annual_and_total_caps_bind() {
     let mut cushioned = ladder_options();
     cushioned.headroom = 1000;
     let ladder = searched_ladder(&plan_from(BASE), &cushioned, 0.12);
-    assert_eq!(taxable_in(&ladder.optimized, 2026), twelve_top() - 1000);
+    assert_eq!(taxable_in(&ladder.optimized, 2026), twelve_top(2026) - 1000);
 
     let mut capped = ladder_options();
     capped.annual_max = Some(5000);
@@ -188,7 +188,7 @@ fn sources_drain_in_the_given_order() {
     assert_eq!(first_year[1].source, "k2");
     assert_eq!(
         taxable_in(&ladder.optimized, 2026),
-        twelve_top(),
+        twelve_top(2026),
         "the pair still fills the bracket"
     );
 }
@@ -207,7 +207,7 @@ fn existing_conversions_layer_underneath() {
         bare.steps[0].amount - 5000,
         "the base ladder fills part of the bracket"
     );
-    assert_eq!(taxable_in(&ladder.optimized, 2026), twelve_top());
+    assert_eq!(taxable_in(&ladder.optimized, 2026), twelve_top(2026));
 }
 
 #[test]
@@ -450,7 +450,7 @@ fn irmaa_tier_zero_holds_magi_at_the_first_threshold() {
     capped.irmaa_tier = Some(0);
     // Fill a high bracket so only the IRMAA ceiling binds.
     let ladder = searched_ladder(&plan, &capped, 0.24);
-    let first_threshold = params_2026().irmaa[0].magi_over.single;
+    let first_threshold = params_in(2043).irmaa[0].magi_over.single;
     let year_2043 = ladder.optimized.row(2043).unwrap();
     assert_eq!(
         year_2043.taxes.magi, first_threshold,

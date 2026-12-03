@@ -22,7 +22,12 @@ pub fn benefit_params() -> BenefitParams {
 
 /// The embedded 2026 tables as a zero-inflation plan reads them.
 pub fn params_2026() -> TaxParams {
-    TaxTables::embedded().params_for(2026, &Inflation::constant(0.0))
+    params_in(2026)
+}
+
+/// The embedded tables as a zero-inflation plan reads `year`.
+pub fn params_in(year: i16) -> TaxParams {
+    TaxTables::embedded().params_for(year, &Inflation::constant(0.0))
 }
 
 /// A ladder from `k` into `r`, held to nothing.

@@ -1,0 +1,208 @@
+schema = 1
+year = 2027
+
+# Rev. Proc. 2026-35, sections 3.15 (standard deduction), 3.01 (brackets) and
+# 3.03 (gains thresholds).
+[deductions.standard]
+single = 16600
+married-joint = 33200
+
+[brackets]
+single = [
+  { over = 0, rate = 0.10 },
+  { over = 12800, rate = 0.12 },
+  { over = 52025, rate = 0.22 },
+  { over = 109125, rate = 0.24 },
+  { over = 208325, rate = 0.32 },
+  { over = 264550, rate = 0.35 },
+  { over = 661375, rate = 0.37 },
+]
+married-joint = [
+  { over = 0, rate = 0.10 },
+  { over = 25600, rate = 0.12 },
+  { over = 104050, rate = 0.22 },
+  { over = 218250, rate = 0.24 },
+  { over = 416650, rate = 0.32 },
+  { over = 529100, rate = 0.35 },
+  { over = 793650, rate = 0.37 },
+]
+
+[ltcg]
+middle-rate = 0.15
+top-rate = 0.20
+
+[ltcg.zero-until]
+single = 51050
+married-joint = 102100
+
+[ltcg.fifteen-until]
+single = 563200
+married-joint = 633600
+
+[payroll]
+oasdi = 0.062
+medicare = 0.0145
+additional-medicare = 0.009
+self-employment-share = 0.9235
+
+# Statutory, not inflation-indexed. IRC §3101(b)(2).
+[payroll.additional-medicare-over]
+single = 200000
+married-joint = 250000
+
+# Statutory, not inflation-indexed.
+[social-security.provisional-base]
+single = 25000
+married-joint = 32000
+
+[social-security.provisional-upper]
+single = 34000
+married-joint = 44000
+
+[early-withdrawal]
+penalty = 0.10
+hsa-penalty = 0.20
+
+# Notice 2026-66; the HSA amounts Rev. Proc. 2026-24, section 3.01, the
+# HSA catch-up statutory (IRC 223(b)(3)).
+[limits]
+employer-plan = 25500
+employer-plan-catch-up-50 = 8500
+employer-plan-catch-up-60 = 11750
+overall-plan = 75000
+simple = 17500
+simple-catch-up-50 = 4000
+simple-catch-up-60 = 5250
+ira = 7500
+ira-catch-up-50 = 1100
+hsa-self = 4500
+hsa-family = 9000
+hsa-catch-up-55 = 1000
+
+[limits.roth-ira-phase-out]
+single = { from = 158000, to = 173000 }
+married-joint = { from = 250000, to = 260000 }
+
+[limits.ira-deduction-phase-out]
+single = { from = 83000, to = 93000 }
+married-joint = { from = 133000, to = 153000 }
+
+# A joint filer no workplace plan covers, whose spouse one does.
+[limits.ira-deduction-phase-out-spouse]
+from = 250000
+to = 260000
+
+# Uniform Lifetime Table.
+[rmd]
+divisors = [
+  { age = 72, divisor = 27.4 },
+  { age = 73, divisor = 26.5 },
+  { age = 74, divisor = 25.5 },
+  { age = 75, divisor = 24.6 },
+  { age = 76, divisor = 23.7 },
+  { age = 77, divisor = 22.9 },
+  { age = 78, divisor = 22.0 },
+  { age = 79, divisor = 21.1 },
+  { age = 80, divisor = 20.2 },
+  { age = 81, divisor = 19.4 },
+  { age = 82, divisor = 18.5 },
+  { age = 83, divisor = 17.7 },
+  { age = 84, divisor = 16.8 },
+  { age = 85, divisor = 16.0 },
+  { age = 86, divisor = 15.2 },
+  { age = 87, divisor = 14.4 },
+  { age = 88, divisor = 13.7 },
+  { age = 89, divisor = 12.9 },
+  { age = 90, divisor = 12.2 },
+  { age = 91, divisor = 11.5 },
+  { age = 92, divisor = 10.8 },
+  { age = 93, divisor = 10.1 },
+  { age = 94, divisor = 9.5 },
+  { age = 95, divisor = 8.9 },
+  { age = 96, divisor = 8.4 },
+  { age = 97, divisor = 7.8 },
+  { age = 98, divisor = 7.3 },
+  { age = 99, divisor = 6.8 },
+  { age = 100, divisor = 6.4 },
+  { age = 101, divisor = 6.0 },
+  { age = 102, divisor = 5.6 },
+  { age = 103, divisor = 5.2 },
+  { age = 104, divisor = 4.9 },
+  { age = 105, divisor = 4.6 },
+  { age = 106, divisor = 4.3 },
+  { age = 107, divisor = 4.1 },
+  { age = 108, divisor = 3.9 },
+  { age = 109, divisor = 3.7 },
+  { age = 110, divisor = 3.5 },
+  { age = 111, divisor = 3.4 },
+  { age = 112, divisor = 3.3 },
+  { age = 113, divisor = 3.1 },
+  { age = 114, divisor = 3.0 },
+  { age = 115, divisor = 2.9 },
+  { age = 116, divisor = 2.8 },
+  { age = 117, divisor = 2.7 },
+  { age = 118, divisor = 2.5 },
+  { age = 119, divisor = 2.3 },
+  { age = 120, divisor = 2.0 },
+]
+
+# CMS, "2027 Medicare Parts A & B Premiums and Deductibles" (17 Nov 2026):
+# each surcharge a month times twelve, rounded to the dollar.
+[[irmaa]]
+part-b = 1004
+part-d = 185
+
+[irmaa.magi-over]
+single = 112000
+married-joint = 224000
+
+[[irmaa]]
+part-b = 2513
+part-d = 476
+
+[irmaa.magi-over]
+single = 141000
+married-joint = 282000
+
+[[irmaa]]
+part-b = 4020
+part-d = 768
+
+[irmaa.magi-over]
+single = 177000
+married-joint = 354000
+
+[[irmaa]]
+part-b = 5527
+part-d = 1060
+
+[irmaa.magi-over]
+single = 212000
+married-joint = 424000
+
+[[irmaa]]
+part-b = 6029
+part-d = 1157
+
+[irmaa.magi-over]
+single = 500000
+married-joint = 750000
+
+# Iowa: as 2026 states it, but for the deduction, which is the federal
+# standard one; the other states carry their 2026 tables.
+[states.ia.deduction]
+single = 16600
+married-joint = 33200
+
+[states.ia.brackets]
+single = [{ over = 0, rate = 0.038 }]
+married-joint = [{ over = 0, rate = 0.038 }]
+
+[[states.ia.exclusions]]
+sources = ["pension", "distribution", "early-distribution", "conversion"]
+from-age = 55
+
+[states.ia.exemption-credit]
+per-person = 40
+at-65 = 20
+unindexed = true

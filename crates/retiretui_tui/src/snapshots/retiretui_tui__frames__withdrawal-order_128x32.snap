@@ -1,5 +1,6 @@
 ---
 source: crates/retiretui_tui/src/frames.rs
+assertion_line: 45
 expression: composed_frame(app)
 ---
 ╭──────────╮╭────────╮╭─────────╮╭───────╮╭──────╮                                                                              
@@ -7,27 +8,27 @@ expression: composed_frame(app)
 ┴──────────┴┴────────┴┴─────────┴╯       ╰┴──────┴──────────────────────────────────────────────────────────────────────────────
 ╭ Tools ─────────────╮╭ Orders ────────────────────────────────────────────────────────────────────────────────────────────────╮
 │  Roth Conversions  ││  Order                        Vs. the plan Unfunded Ends with Taxes Medicare                           │
-│  SSA Benefits      ││  Current                                         $0    $1.79M $802k       $0                           │
-│▏ Withdrawal Order  ││▌ Taxable, HSA, deferred, Roth        +$44k       $0    $1.83M $827k       $0                           │
-│  Monte Carlo       ││  Taxable, deferred, Roth, HSA           $0       $0    $1.79M $802k       $0                           │
-│  Historical        ││  Taxable, deferred, HSA, Roth      -$4,395       $0    $1.78M $806k       $0                           │
-│  Spending Ceiling  ││  Taxable, HSA, Roth, deferred       -$109k       $0    $1.68M $854k       $0                           │
-│  Spending Estimate ││  Taxable, Roth, deferred, HSA       -$113k       $0    $1.67M $814k       $0                           │
-│  Tax Tables        ││  Roth, taxable, deferred, HSA       -$324k       $0    $1.46M $815k       $0                           │
-│                    ││  Roth, HSA, taxable, deferred       -$374k       $0    $1.41M $840k       $0                           │
-│                    ││  HSA, Roth, taxable, deferred       -$380k       $0    $1.41M $844k       $0                           │
-│                    ││  Deferred, taxable, Roth, HSA       -$428k       $0    $1.36M $703k       $0                           │
-│                    ││  Deferred, taxable, HSA, Roth       -$487k       $0    $1.30M $768k       $0                           │
-│                    ││  HSA, deferred, taxable, Roth       -$504k       $0    $1.28M $758k       $0                           │
-│                    ││  Deferred, HSA, taxable, Roth       -$514k       $0    $1.27M $756k       $0                           │
-│                    ││  Roth, HSA, deferred, taxable       -$595k       $0    $1.19M $779k       $0                           │
-│                    ││  HSA, Roth, deferred, taxable       -$604k       $0    $1.18M $783k       $0                           │
-│                    ││  Roth, deferred, taxable, HSA       -$631k       $0    $1.16M $734k       $0                           │
-│                    ││  HSA, deferred, Roth, taxable       -$668k       $0    $1.12M $686k       $0                           │
-│                    ││  Deferred, Roth, taxable, HSA       -$671k       $0    $1.12M $661k       $0                           │
-│                    ││  Deferred, HSA, Roth, taxable       -$680k       $0    $1.11M $684k       $0                           │
-│                    ││  Roth, deferred, HSA, taxable       -$691k       $0    $1.10M $779k       $0                           │
-│                    ││  Deferred, Roth, HSA, taxable       -$738k       $0    $1.05M $710k       $0                           │
+│  SSA Benefits      ││  Current                                         $0    $1.79M $801k       $0                           │
+│▏ Withdrawal Order  ││▌ Taxable, HSA, deferred, Roth        +$43k       $0    $1.83M $825k       $0                           │
+│  Monte Carlo       ││  Taxable, deferred, Roth, HSA           $0       $0    $1.79M $801k       $0                           │
+│  Historical        ││  Taxable, deferred, HSA, Roth      -$3,424       $0    $1.79M $804k       $0                           │
+│  Spending Ceiling  ││  Taxable, HSA, Roth, deferred       -$110k       $0    $1.68M $853k       $0                           │
+│  Spending Estimate ││  Taxable, Roth, deferred, HSA       -$115k       $0    $1.68M $813k       $0                           │
+│  Tax Tables        ││  Roth, taxable, deferred, HSA       -$326k       $0    $1.46M $814k       $0                           │
+│                    ││  Roth, HSA, taxable, deferred       -$376k       $0    $1.41M $839k       $0                           │
+│                    ││  HSA, Roth, taxable, deferred       -$382k       $0    $1.41M $843k       $0                           │
+│                    ││  Deferred, taxable, Roth, HSA       -$428k       $0    $1.36M $701k       $0                           │
+│                    ││  Deferred, taxable, HSA, Roth       -$486k       $0    $1.30M $766k       $0                           │
+│                    ││  HSA, deferred, taxable, Roth       -$503k       $0    $1.29M $756k       $0                           │
+│                    ││  Deferred, HSA, taxable, Roth       -$514k       $0    $1.28M $755k       $0                           │
+│                    ││  Roth, HSA, deferred, taxable       -$595k       $0    $1.20M $778k       $0                           │
+│                    ││  HSA, Roth, deferred, taxable       -$604k       $0    $1.19M $781k       $0                           │
+│                    ││  Roth, deferred, taxable, HSA       -$633k       $0    $1.16M $733k       $0                           │
+│                    ││  HSA, deferred, Roth, taxable       -$666k       $0    $1.12M $684k       $0                           │
+│                    ││  Deferred, Roth, taxable, HSA       -$670k       $0    $1.12M $659k       $0                           │
+│                    ││  Deferred, HSA, Roth, taxable       -$679k       $0    $1.11M $683k       $0                           │
+│                    ││  Roth, deferred, HSA, taxable       -$692k       $0    $1.10M $778k       $0                           │
+│                    ││  Deferred, Roth, HSA, taxable       -$735k       $0    $1.06M $707k       $0                           │
 │                    ││                                                                                                        │
 │                    ││                                                                                                        │
 │                    ││                                                                                                        │

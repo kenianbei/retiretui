@@ -1,5 +1,6 @@
 ---
 source: crates/retiretui_tui/src/frames.rs
+assertion_line: 45
 expression: composed_frame(app)
 ---
 ╭──────────╮╭────────╮╭─────────╮╭───────╮╭──────╮                                                                              
@@ -8,11 +9,11 @@ expression: composed_frame(app)
 ╭ Tools ─────────────╮╭ Assumptions ───────────────────────────────────╮╭ Markets · Money lasts in 98.9% of 1,000 markets ─────╮
 │  Roth Conversions  ││                                                ││  Markets         Ends with  Short in                 │
 │  SSA Benefits      ││▌ Money lasts          98.9% of 1,000 markets   ││  As planned         $1.79M     never                 │
-│  Withdrawal Order  ││  Counts as a success  Never running short      ││▏ 90th percentile    $3.20M     never                 │
+│  Withdrawal Order  ││  Counts as a success  Never running short      ││▏ 90th percentile    $3.21M     never                 │
 │▏ Monte Carlo       ││  Markets drawn from   Your return assumptions  ││  75th percentile    $2.54M     never                 │
-│  Historical        ││  Trials               1,000 · seed 42          ││  50th percentile    $1.80M     never                 │
-│  Spending Ceiling  ││  Stocks               6% ± 16%                 ││  25th percentile    $1.17M     never                 │
-│  Spending Estimate ││  Bonds                4% ± 6%                  ││  10th percentile     $658k     never                 │
+│  Historical        ││  Trials               1,000 · seed 42          ││  50th percentile    $1.81M     never                 │
+│  Spending Ceiling  ││  Stocks               6% ± 16%                 ││  25th percentile    $1.18M     never                 │
+│  Spending Estimate ││  Bonds                4% ± 6%                  ││  10th percentile     $659k     never                 │
 │  Tax Tables        ││  Cash                 2.5% ± 1%                ││  Worst                  $0 2059 (84)                 │
 │                    ││  Inflation            2.5% ± 1.5%              │╰──────────────────────────────────────────────────────╯
 │                    ││  Fixed return         cash, brokerage, fid-401 │╭ By Year · today's dollars ───────────────────────────╮
@@ -23,7 +24,7 @@ expression: composed_frame(app)
 │                    ││                                                ││  2029   $1.21M $1.24M  $1.27M  $1.30M $1.33M    100%█│
 │                    ││                                                ││  2030   $1.27M $1.30M  $1.35M  $1.39M $1.43M    100%█│
 │                    ││                                                ││  2031   $1.33M $1.37M  $1.43M  $1.49M $1.53M    100%║│
-│                    ││                                                ││  2032   $1.49M $1.54M  $1.61M  $1.67M $1.73M    100%║│
+│                    ││                                                ││  2032   $1.49M $1.54M  $1.61M  $1.68M $1.73M    100%║│
 │                    ││                                                ││  2033   $1.55M $1.61M  $1.69M  $1.77M $1.83M    100%║│
 │                    ││                                                ││  2034   $1.62M $1.69M  $1.78M  $1.86M $1.94M    100%║│
 │                    ││                                                ││  2035   $1.69M $1.77M  $1.86M  $1.96M $2.06M    100%║│

@@ -1,5 +1,6 @@
 ---
 source: crates/retiretui_tui/src/frames.rs
+assertion_line: 45
 expression: composed_frame(app)
 ---
 ╭──────────╮╭────────╮╭─────────╮╭───────╮╭──────╮                                                                              
@@ -10,10 +11,10 @@ expression: composed_frame(app)
 │  SSA Benefits      ││▌ Money lasts          100% of 20 markets       ││  As planned         $1.79M    never                  │
 │  Withdrawal Order  ││  Counts as a success  Never running short      ││▏ 90th percentile    $3.15M    never                  │
 │▏ Monte Carlo       ││  Markets drawn from   Your return assumptions  ││  75th percentile    $2.54M    never                  │
-│  Historical        ││  Trials               20 · seed 42             ││  50th percentile    $1.69M    never                  │
+│  Historical        ││  Trials               20 · seed 42             ││  50th percentile    $1.70M    never                  │
 │  Spending Ceiling  ││  Stocks               6% ± 16%                 ││  25th percentile    $1.29M    never                  │
-│  Spending Estimate ││  Bonds                4% ± 6%                  ││  10th percentile     $830k    never                  │
-│  Tax Tables        ││  Cash                 2.5% ± 1%                ││  Worst               $205k    never                  │
+│  Spending Estimate ││  Bonds                4% ± 6%                  ││  10th percentile     $832k    never                  │
+│  Tax Tables        ││  Cash                 2.5% ± 1%                ││  Worst               $208k    never                  │
 │                    ││  Inflation            2.5% ± 1.5%              │╰──────────────────────────────────────────────────────╯
 │                    ││  Fixed return         cash, brokerage, fid-401 │╭ Net Worth · 90th percentile ─────────────────────────╮
 │                    ││                                                ││$3.49M│                                       ⢀⣀⣀⡠⢄⣀⡀ │

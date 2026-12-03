@@ -1,5 +1,6 @@
 ---
 source: crates/retiretui_tui/src/frames.rs
+assertion_line: 45
 expression: composed_frame(app)
 ---
 ╭──────────╮╭────────╮╭─────────╮╭───────╮╭──────╮                                                                                                                                                      
@@ -8,11 +9,11 @@ expression: composed_frame(app)
 ╭ Tools ─────────────╮╭ Assumptions ───────────────────────────────────╮╭ Markets · Money lasts in 98.9% of 1,000 markets ─────────────────────────────────────────────────────────────────────────────╮
 │  Roth Conversions  ││                                                ││  Markets         Ends with  Short in                                                                                         │
 │  SSA Benefits      ││▌ Money lasts          98.9% of 1,000 markets   ││  As planned         $1.79M     never                                                                                         │
-│  Withdrawal Order  ││  Counts as a success  Never running short      ││▏ 90th percentile    $3.20M     never                                                                                         │
+│  Withdrawal Order  ││  Counts as a success  Never running short      ││▏ 90th percentile    $3.21M     never                                                                                         │
 │▏ Monte Carlo       ││  Markets drawn from   Your return assumptions  ││  75th percentile    $2.54M     never                                                                                         │
-│  Historical        ││  Trials               1,000 · seed 42          ││  50th percentile    $1.80M     never                                                                                         │
-│  Spending Ceiling  ││  Stocks               6% ± 16%                 ││  25th percentile    $1.17M     never                                                                                         │
-│  Spending Estimate ││  Bonds                4% ± 6%                  ││  10th percentile     $658k     never                                                                                         │
+│  Historical        ││  Trials               1,000 · seed 42          ││  50th percentile    $1.81M     never                                                                                         │
+│  Spending Ceiling  ││  Stocks               6% ± 16%                 ││  25th percentile    $1.18M     never                                                                                         │
+│  Spending Estimate ││  Bonds                4% ± 6%                  ││  10th percentile     $659k     never                                                                                         │
 │  Tax Tables        ││  Cash                 2.5% ± 1%                ││  Worst                  $0 2059 (84)                                                                                         │
 │                    ││  Inflation            2.5% ± 1.5%              │╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 │                    ││  Fixed return         cash, brokerage, fid-401 │╭ Still Funded · share of runs ────────────────────────────────────────────────────────────────────────────────────────────────╮

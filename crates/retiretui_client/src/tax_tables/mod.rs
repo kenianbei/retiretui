@@ -412,7 +412,7 @@ mod tests {
     #[test]
     fn a_year_past_the_table_is_grown_at_the_plan_s_inflation() {
         let tables = year_tables(&moving(), &TaxTables::embedded(), &asked(2030));
-        let grown = (32_200.0 * 1.025_f64.powi(4)).round() as Dollars;
+        let grown = (33_200.0 * 1.025_f64.powi(3)).round() as Dollars;
         let deduction = row(&tables, "Deductions and penalties", "Standard deduction");
         let said = deduction.trim_start_matches('$').replace(',', "");
         let difference = said.parse::<Dollars>().unwrap() - grown;

@@ -15,11 +15,14 @@ fn params_2026() -> retiretui_engine::params::TaxParams {
 #[test]
 fn embedded_tables_load() {
     let tables = TaxTables::embedded();
-    assert_eq!(tables.latest_known_year(), Some(2026));
+    assert_eq!(tables.latest_known_year(), Some(2027));
     let params = tables.params_for(2026, &Inflation::constant(INFLATION));
     assert_eq!(params.year, 2026);
     assert_eq!(params.deductions.standard.single, 16100);
     assert_eq!(params.deductions.standard.married_joint, 32200);
+    let params = tables.params_for(2027, &Inflation::constant(INFLATION));
+    assert_eq!(params.deductions.standard.single, 16600);
+    assert_eq!(params.deductions.standard.married_joint, 33200);
 }
 
 #[test]
@@ -124,8 +127,8 @@ fn future_years_inflate_indexed_values_only() {
     let tables = TaxTables::embedded();
     let params = tables.params_for(2036, &Inflation::constant(INFLATION));
     assert_eq!(params.year, 2036);
-    let factor = 1.02f64.powi(10);
-    let expected = (16_100.0 * factor).round() as i64;
+    let factor = 1.02f64.powi(9);
+    let expected = (16_600.0 * factor).round() as i64;
     assert_eq!(params.deductions.standard.single, expected);
     // Statutory Social Security thresholds never move.
     assert_eq!(params.social_security.provisional_base.single, 25_000);

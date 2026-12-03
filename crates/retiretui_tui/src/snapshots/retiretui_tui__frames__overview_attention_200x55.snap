@@ -1,15 +1,16 @@
 ---
 source: crates/retiretui_tui/src/frames.rs
+assertion_line: 45
 expression: composed_frame(app)
 ---
 ╭──────────╮╭────────╮╭─────────╮╭───────╮╭──────╮                                                                                                                                                      
 │1 Overview││2 Ledger││3 Compare││4 Tools││5 Plan│                                                                                                                                          plan.toml ● 
 ╯          ╰┴────────┴┴─────────┴┴───────┴┴──────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 ╭ Money lasts ───────────────────────────────────╮╭ Success ───────────────────────────────────────╮╭ Lowest after retiring ─────────────────────────╮╭ Ends with ─────────────────────────────────────╮
-│ Through 2040                                   ││ 0% of 20 markets                               ││ $33k in 2044                                   ││ $33k                                           │
+│ Through 2040                                   ││ 0% of 20 markets                               ││ $33k in 2045                                   ││ $33k                                           │
 ╰────────────────────────────────────────────────╯╰────────────────────────────────────────────────╯╰────────────────────────────────────────────────╯╰────────────────────────────────────────────────╯
 ╭ Milestones ─────────────────────────────────────────────────────╮╭ Needs attention ───────────────────────────────────────────────╮╭ Could do better ────────────────────────────────────────────────╮
-│▏ 2045 Medicare · me                                             ││▏ Runs short from 2041: $818k of spending the money cannot      ││▏ Withdrawal order as planned is best                            │
+│▏ 2045 Medicare · me                                             ││▏ Runs short from 2041: $819k of spending the money cannot      ││▏ Withdrawal order as planned is best                            │
 │                                                                 ││    cover                                                       ││  Spend $25k less a year to last in 90% of markets               │
 │                                                                 ││  Fails from a 1973 start · 155 of 155 fail                     ││                                                                 │
 │                                                                 ││  2026 k: held to its limit                                     ││                                                                 │
@@ -22,7 +23,7 @@ expression: composed_frame(app)
 ╭ Balances by tax treatment · today's dollars ──────────────────────────────────────────────────────────────────────────╮╭ Over the plan · today's dollars ────────────────────────────────────────────╮
 │$326k│                                                                      ┊                                          ││▏ Income       $1.50M                                                        │
 │     │⢄⡀                                                                    ┊                                          ││    salary 100%                                                              │
-│     │░⠈⠑⠢⢄⡀                                                                ┊                                          ││  Withdrawals  $1.17M                                                        │
+│     │░⠈⠑⠢⢄⡀                                                                ┊                                          ││  Withdrawals  $1.19M                                                        │
 │     │░░░░░⠈⠑⠒⠤⣀                                                            ┊                                          ││    taxable 1% · pre-tax 99%                                                 │
 │     │░░░░░░░░░░⠉⠒⠤⣀                                                        ┊                                          ││  Spending     $2.25M                                                        │
 │     │░░░░░░░░░░░░░░⠑⠢⢄                                                     ┊                                          ││    flexible 100%                                                            │

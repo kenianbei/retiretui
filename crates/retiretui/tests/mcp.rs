@@ -164,14 +164,19 @@ fn tax_parameters_resolve_and_extension_needs_inflation() {
     let mut client = McpClient::spawn(&root);
     let known = client.call("tax_parameters", json!({"year": 2026}));
     assert_eq!(known["deductions"]["standard"]["single"], 16100, "{known}");
-    let refusal = client.call_expecting_error("tax_parameters", json!({"year": 2060}));
+    let latest = client.call("tax_parameters", json!({"year": 2027}));
+    assert_eq!(
+        latest["deductions"]["standard"]["single"], 16600,
+        "{latest}"
+    );
+    let refusal = client.call_expecting_error("tax_parameters", json!({"year": 2028}));
     assert!(refusal.contains("inflation"), "{refusal}");
     let extended = client.call("tax_parameters", json!({"year": 2060, "inflation": 0.02}));
     assert!(
         extended["deductions"]["standard"]["single"]
             .as_i64()
             .unwrap()
-            > 16100,
+            > 16600,
         "{extended}"
     );
 }

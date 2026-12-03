@@ -10,18 +10,18 @@ expression: composed_frame(app)
 │ Never short                  ││ 100% of 20 markets           ││ $1.66M in 2055               ││ $1.79M                       │
 ╰──────────────────────────────╯╰──────────────────────────────╯╰──────────────────────────────╯╰──────────────────────────────╯
 ╭ Milestones ─────────────────────────────╮╭ Needs attention ───────────────────────╮╭ Could do better ────────────────────────╮
-│▏ 2032 inheritance arrives              ▲││▏ Fails from a 1968 start · 28 of 155   ││▏ jordan: convert to 10%, ends +$15k    ▲│
+│▏ 2032 inheritance arrives              ▲││▏ Fails from a 1969 start · 28 of 155   ││▏ jordan: convert to 10%, ends +$16k    ▲│
 │  2037 retire                           █││    fail                                ││  Withdraw in the order taxable, HSA,   █│
-│  2037 db-pension starts                ║││                                        ││    deferred, Roth: ends +$44k          █│
-│  2037 401k-deferral ends               ▼││                                        ││  Could spend $7,331 more a year in 90% ▼│
+│  2037 db-pension starts                ║││                                        ││    deferred, Roth: ends +$43k          █│
+│  2037 401k-deferral ends               ▼││                                        ││  Could spend $7,382 more a year in 90% ▼│
 ╰───────────────────────────────╭ Open ────────────────────────────────────────────────────────╮───────────────────────────────╯
 ╭ Balances by tax treatment · to│>                                                             │today's dollars ───────────────╮
 │$2.04M│              ⢀⣀⡀       │  ../                                                         │.62M                           │
 │      │           ⢀⠤⠊⠁█⠈⠉⠒⠒⠒⠤⢄⣀│▌ broken.toml                                         invalid │.34M                           │
 │      │         ⣀⠔⠁████┊███████│  plan.toml                                              plan │.68M                           │
-│      │       ⢀⠎███▒▒░▒┊▒▒▒▒▒██│  variant.toml                                       scenario │02k                            │
+│      │       ⢀⠎███▒▒░▒┊▒▒▒▒▒██│  variant.toml                                       scenario │01k                            │
 │      │     ⢀⠤⠊█▒▒░░░░░┊░░▒▒▒▒▒│                                                              │30k                            │
-│      │   ⡠⠔⠁█▒░░░░░░░░┊░░░░░▒▒│                                                              │47k                            │
+│      │   ⡠⠔⠁█▒░░░░░░░░┊░░░░░▒▒│                                                              │53k                            │
 │      │⡠⠔⠉█▒▒░░░░░░░░░░┊░░░░░░░│                                                              │                               │
 │      │▒▒▒░░░░░░░░░░░░░┊░░░░░░░│                                                              │cial Security 36% · pension 16%│
 │      │░░░░░░░░░░░░░░░░┊░░░░░░░│                                                              │                               │

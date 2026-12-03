@@ -247,14 +247,18 @@ fn a_bracket_takes_the_rate_the_law_has_set_by_the_year() {
 
 #[test]
 fn a_federal_bracket_steps_as_a_state_s_does() {
-    let embedded = include_str!("../tax/2026.toml");
     let first = "  { over = 0, rate = 0.10 },";
     let stepping = "  { over = 0, rate = 0.04, later = [{ from = 2027, rate = 0.0375 }, { from = 2029, rate = 0.0325 }, { from = 2030, rate = 0.03 }] },";
-    assert!(embedded.contains(first));
     let mut tables = TaxTables::embedded();
-    tables
-        .add_source(&embedded.replacen(first, stepping, 1), "test")
-        .unwrap();
+    for embedded in [
+        include_str!("../tax/2026.toml"),
+        include_str!("../tax/2027.toml"),
+    ] {
+        assert!(embedded.contains(first));
+        tables
+            .add_source(&embedded.replacen(first, stepping, 1), "test")
+            .unwrap();
+    }
     assert_rates(&tables, |params| params.brackets.single[0].rate);
 }
 

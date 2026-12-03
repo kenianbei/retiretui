@@ -175,8 +175,8 @@ with an MCP client:
 ## Status
 
 Pre-1.0: the plan schema and the commands still change between minor versions,
-and [CHANGELOG.md][Changelog] records what did. Tax law is embedded for 2026;
-later years are extended by inflation, and `--tax-dir` adds parameter files for
+and [CHANGELOG.md][Changelog] records what did. Tax law is embedded for 2026
+and 2027; later years are extended by inflation, and `--tax-dir` adds parameter files for
 others. [ARCHITECTURE.md][Architecture] describes how the system fits together.
 
 ## Contributing
