@@ -13,6 +13,7 @@ use retiretui_engine::project::{Action, Projection, Summary, YearRow};
 use schemars::JsonSchema;
 use serde::Serialize;
 
+use crate::searches::retirement;
 use crate::searches::spending::{self, Listed};
 use crate::table::percentile_label;
 
@@ -189,6 +190,76 @@ impl SpendingReply {
             success: found.plan_success(),
             planned: entry(&planned),
             at_target: entry(&at_target),
+        }
+    }
+}
+
+/// A retirement search, as `optimize retirement` and
+/// `optimize_retirement` reply.
+#[derive(Serialize, JsonSchema)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub struct RetirementReply {
+    /// The event moved: the one the person's salaries end on.
+    pub event: String,
+    /// The person whose age it is set to.
+    pub owner: String,
+    /// Everyone else whose salary ends on the event, retiring with them.
+    pub others: Vec<String>,
+    /// The age the plan retires them at, where it is one tried.
+    pub current: Option<u8>,
+    /// The share of Monte Carlo markets an age is held to.
+    pub target: f64,
+    /// Headline figures of the plan as stated.
+    pub baseline: Summary,
+    /// Whether the plan as stated lasts in its own market.
+    pub lasts: bool,
+    /// The share of its Monte Carlo markets the plan lasts in as stated.
+    pub success: f64,
+    /// The youngest age lasting in the plan's own market.
+    pub earliest_lasting: Option<u8>,
+    /// The youngest age lasting in the target share of its markets.
+    pub earliest_at_target: Option<u8>,
+    /// Every age tried, youngest first.
+    pub ages: Vec<RetirementEntry>,
+}
+
+/// Retiring at one age.
+#[derive(Serialize, JsonSchema)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub struct RetirementEntry {
+    /// The whole age retired at.
+    pub age: u8,
+    /// Whether the plan lasts in its own market.
+    pub lasts: bool,
+    /// The share of its Monte Carlo markets it lasts in.
+    pub success: f64,
+    /// Headline figures in the plan's own market.
+    pub summary: Summary,
+}
+
+impl RetirementReply {
+    /// The reply for what was found.
+    #[must_use]
+    pub fn new(found: &retirement::Found, deflated: bool) -> Self {
+        let search = &found.search;
+        let entry = |tried: &retiretui_engine::optimize::RetirementAge| RetirementEntry {
+            age: tried.age,
+            lasts: tried.is_lasting,
+            success: tried.success_rate,
+            summary: tried.projection.summary(deflated),
+        };
+        Self {
+            event: search.event.clone(),
+            owner: search.owner.clone(),
+            others: search.others.clone(),
+            current: search.current,
+            target: found.target,
+            baseline: found.baseline.summary(deflated),
+            lasts: found.is_lasting,
+            success: found.success,
+            earliest_lasting: found.earliest_lasting().map(|it| it.age),
+            earliest_at_target: found.earliest_at_target().map(|it| it.age),
+            ages: search.ages.iter().map(entry).collect(),
         }
     }
 }
