@@ -15,6 +15,12 @@ allow = [
   "Unicode-3.0",
   "Zlib",
 ]
+# The window's clipboard on Windows, through arboard: the Boost licence,
+# permissive, held to the two crates that state it.
+exceptions = [
+  { allow = ["BSL-1.0"], crate = "clipboard-win" },
+  { allow = ["BSL-1.0"], crate = "error-code" },
+]
 
 [bans]
 multiple-versions = "warn"

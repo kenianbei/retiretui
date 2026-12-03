@@ -6,6 +6,12 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- In the window, Ctrl+V (⌘V on macOS) pastes what another application copied
+  into a form's fields, the file picker and every picker's query, and a field's
+  copy and cut reach the system clipboard.
+
 ### Changed
 
 - **Breaking:** in `retiretui_engine`, `apply_spending` takes the ceiling's

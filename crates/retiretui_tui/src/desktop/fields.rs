@@ -1,15 +1,21 @@
 //! Text fields in the window: upstream's text input, which bevy edits and
 //! draws itself, its caret and selection in the accent; a form's dressed
 //! as a box ringed in the accent while it holds the keyboard, the brackets
-//! the terminal draws around it giving it their cells.
+//! the terminal draws around it giving it their cells. Ctrl+V elsewhere -
+//! a picker's query - pastes the system clipboard as a terminal does.
 
-use bevy_app::{App, Update};
+use bevy_app::{App, PreUpdate, Update};
+use bevy_clipboard::{Clipboard, ClipboardRead};
 use bevy_ecs::change_detection::{DetectChanges, Ref};
-use bevy_ecs::prelude::{Add, Commands, Entity, IntoScheduleConfigs, On, Query, Res};
-use bevy_input_focus::InputFocus;
+use bevy_ecs::message::{MessageReader, MessageWriter};
+use bevy_ecs::prelude::{Add, Commands, Entity, IntoScheduleConfigs, On, Query, Res, ResMut, With};
+use bevy_input::InputSystems;
+use bevy_input::keyboard::{Key, KeyCode, KeyboardInput};
+use bevy_input_focus::{InputFocus, InputFocusSystems};
 use bevy_ui::{BorderColor, Node, Overflow, Val};
 use plurimus::bui::bevy_text::TextCursorStyle;
 use plurimus::bui::bevy_ui_widgets::TextInput as FieldInput;
+use plurimus::term::{HeldModifiers, KeyModifiers, PasteMessage};
 
 use bevy_text::LineHeight;
 
@@ -22,6 +28,57 @@ pub fn plugin(app: &mut App) {
     app.add_observer(box_the_form_s_field);
     app.add_observer(blank_the_bracket);
     app.add_systems(Update, (paint_carets, ring_fields).in_set(Repainted));
+    app.add_systems(
+        PreUpdate,
+        paste_beside_fields
+            .after(InputSystems)
+            .before(InputFocusSystems::Dispatch),
+    );
+}
+
+/// What a paste is asked for with: the command key and V, as upstream's
+/// field reads them.
+const PASTE_HELD: KeyModifiers = if cfg!(target_os = "macos") {
+    KeyModifiers::none().with_super_key(true)
+} else {
+    KeyModifiers::none().with_ctrl(true)
+};
+
+/// Whether `input` asks for a paste: V by its character, or by its key on
+/// a layout whose V types none.
+fn is_paste(input: &KeyboardInput, held: KeyModifiers) -> bool {
+    let is_v = match &input.logical_key {
+        Key::Character(typed) if typed.is_ascii() => typed.eq_ignore_ascii_case("v"),
+        Key::Character(_) => input.key_code == KeyCode::KeyV,
+        _ => false,
+    };
+    is_v && held == PASTE_HELD && input.state.is_pressed()
+}
+
+/// The clipboard sent as a terminal's bracketed paste where no upstream
+/// field holds the keyboard, dispatched this frame; a field pastes for
+/// itself, and a message too would paste it twice.
+fn paste_beside_fields(
+    mut keys: MessageReader<KeyboardInput>,
+    held: HeldModifiers,
+    (focus, fields): (Res<InputFocus>, Query<(), With<FieldInput>>),
+    mut clipboard: ResMut<Clipboard>,
+    mut pastes: MessageWriter<PasteMessage>,
+) {
+    let held = held.get();
+    let is_asked = keys
+        .read()
+        .fold(false, |is_asked, input| is_asked | is_paste(input, held));
+    if !is_asked || !is_beside_fields(&focus, &fields) {
+        return;
+    }
+    if let ClipboardRead::Ready(Ok(text)) = clipboard.fetch_text() {
+        pastes.write(PasteMessage(text));
+    }
+}
+
+fn is_beside_fields(focus: &InputFocus, fields: &Query<(), With<FieldInput>>) -> bool {
+    focus.get().is_some_and(|held| !fields.contains(held))
 }
 
 /// A bracket keeps no cells in the window: its input, which shares the
@@ -101,11 +158,62 @@ mod tests {
     use crate::desktop::chrome::HAIRLINE;
     use bevy_ecs::prelude::With;
 
+    use bevy_ecs::system::RunSystemOnce;
+    use bevy_ecs::world::World;
+    use bevy_input::ButtonState;
+
     use crate::support::{SIZE, headless_app, press_ctrl, typed};
+
+    fn pressed(logical_key: Key, key_code: KeyCode) -> KeyboardInput {
+        KeyboardInput {
+            key_code,
+            logical_key,
+            state: ButtonState::Pressed,
+            text: None,
+            repeat: false,
+            window: Entity::PLACEHOLDER,
+        }
+    }
+
+    #[test]
+    fn the_command_key_and_v_ask_for_a_paste_on_any_layout() {
+        let v = pressed(typed('v'), KeyCode::KeyV);
+        assert!(is_paste(&v, PASTE_HELD));
+        assert!(is_paste(&pressed(typed('м'), KeyCode::KeyV), PASTE_HELD));
+        assert!(!is_paste(&v, KeyModifiers::none()), "a v typed");
+        assert!(!is_paste(&v, PASTE_HELD.with_shift(true)));
+        assert!(!is_paste(&pressed(typed('c'), KeyCode::KeyC), PASTE_HELD));
+        let released = KeyboardInput {
+            state: ButtonState::Released,
+            ..v
+        };
+        assert!(!is_paste(&released, PASTE_HELD));
+    }
+
+    #[test]
+    fn a_paste_is_sent_only_where_no_field_holds_the_keyboard() {
+        let mut world = World::new();
+        let field = world.spawn(FieldInput).id();
+        let pane = world.spawn_empty().id();
+        let mut beside = |held: Option<Entity>| {
+            world.insert_resource(held.map(InputFocus::from_entity).unwrap_or_default());
+            world
+                .run_system_once(
+                    |focus: Res<InputFocus>, fields: Query<(), With<FieldInput>>| {
+                        is_beside_fields(&focus, &fields)
+                    },
+                )
+                .unwrap()
+        };
+        assert!(!beside(Some(field)), "the field pastes for itself");
+        assert!(beside(Some(pane)));
+        assert!(!beside(None));
+    }
 
     #[test]
     fn the_new_plan_form_s_text_fields_are_dressed_for_the_window() {
         let mut app = headless_app(SIZE);
+        app.init_resource::<Clipboard>();
         app.add_plugins(plugin);
         press_ctrl(&mut app, typed('n'));
         app.update();
