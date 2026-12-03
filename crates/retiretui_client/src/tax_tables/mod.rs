@@ -411,8 +411,13 @@ mod tests {
 
     #[test]
     fn a_year_past_the_table_is_grown_at_the_plan_s_inflation() {
-        let tables = year_tables(&moving(), &TaxTables::embedded(), &asked(2030));
-        let grown = (33_200.0 * 1.025_f64.powi(3)).round() as Dollars;
+        let embedded = TaxTables::embedded();
+        let latest = embedded.latest_known_year().unwrap();
+        let base = embedded.params_for(latest, &Inflation::constant(0.025));
+        let tables = year_tables(&moving(), &embedded, &asked(2030));
+        let grown = (base.deductions.standard.married_joint as f64
+            * 1.025_f64.powi(i32::from(2030 - latest)))
+        .round() as Dollars;
         let deduction = row(&tables, "Deductions and penalties", "Standard deduction");
         let said = deduction.trim_start_matches('$').replace(',', "");
         let difference = said.parse::<Dollars>().unwrap() - grown;

@@ -290,11 +290,11 @@ pub struct TaxParams {
 /// All known tax years, ready to answer any projection year.
 #[derive(Debug, Clone, PartialEq)]
 pub struct TaxTables {
-    /// Each year's table, its states taken out into `states`.
+    /// Each year's table, its states taken out into `states` and its
+    /// benefit formula the one [`TaxTables::filled_benefit`] makes.
     years: BTreeMap<i16, TaxParams>,
     states: BTreeMap<i16, BTreeMap<String, StateParams>>,
-    /// Each year's benefit formula as [`TaxTables::filled_benefit`] makes
-    /// it, made again whenever a table is added rather than every year read.
+    /// Each year's benefit formula as its own table states it.
     benefits: BTreeMap<i16, Option<BenefitParams>>,
 }
 
@@ -340,12 +340,15 @@ impl TaxTables {
         }
         let states = std::mem::take(&mut params.states);
         self.states.insert(params.year, states);
+        let benefit = params.social_security.benefit.take();
+        self.benefits.insert(params.year, benefit);
         self.years.insert(params.year, params);
-        self.benefits = self
-            .years
-            .keys()
-            .map(|&year| (year, self.filled_benefit(year)))
-            .collect();
+        for year in self.benefits.keys().copied().collect::<Vec<_>>() {
+            let filled = self.filled_benefit(year);
+            if let Some(table) = self.years.get_mut(&year) {
+                table.social_security.benefit = filled;
+            }
+        }
         Ok(())
     }
 
@@ -445,10 +448,6 @@ impl TaxTables {
                 params.states.insert(code.to_owned(), state);
             }
         }
-        params
-            .social_security
-            .benefit
-            .clone_from(&self.benefits[&base_year]);
         step_rates(&mut params, year);
         params
     }
@@ -456,13 +455,13 @@ impl TaxTables {
     /// The benefit formula as `base_year`'s table states it, what it leaves
     /// out taken from the other tables, latest first; never their wage growth.
     fn filled_benefit(&self, base_year: i16) -> Option<BenefitParams> {
-        let mut filled = self.years[&base_year].social_security.benefit.clone();
+        let mut filled = self.benefits.get(&base_year).cloned().flatten();
         let others = self
-            .years
+            .benefits
             .iter()
             .rev()
             .filter(|&(&year, _)| year != base_year);
-        for other in others.filter_map(|(_, table)| table.social_security.benefit.as_ref()) {
+        for other in others.filter_map(|(_, benefit)| benefit.as_ref()) {
             let benefit = filled.get_or_insert_with(|| other.clone());
             fill_years(&mut benefit.wage_index, &other.wage_index);
             fill_years(&mut benefit.cola, &other.cola);

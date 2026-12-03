@@ -169,7 +169,7 @@ fn tax_parameters_resolve_and_extension_needs_inflation() {
         latest["deductions"]["standard"]["single"], 16600,
         "{latest}"
     );
-    let refusal = client.call_expecting_error("tax_parameters", json!({"year": 2028}));
+    let refusal = client.call_expecting_error("tax_parameters", json!({"year": 2060}));
     assert!(refusal.contains("inflation"), "{refusal}");
     let extended = client.call("tax_parameters", json!({"year": 2060, "inflation": 0.02}));
     assert!(

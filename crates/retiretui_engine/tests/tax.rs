@@ -125,10 +125,12 @@ fn penalty_exemption_covers_457b() {
 #[test]
 fn future_years_inflate_indexed_values_only() {
     let tables = TaxTables::embedded();
+    let latest = tables.latest_known_year().unwrap();
+    let base = tables.params_for(latest, &Inflation::constant(INFLATION));
     let params = tables.params_for(2036, &Inflation::constant(INFLATION));
     assert_eq!(params.year, 2036);
-    let factor = 1.02f64.powi(9);
-    let expected = (16_600.0 * factor).round() as i64;
+    let factor = 1.02f64.powi(i32::from(2036 - latest));
+    let expected = (base.deductions.standard.single as f64 * factor).round() as i64;
     assert_eq!(params.deductions.standard.single, expected);
     // Statutory Social Security thresholds never move.
     assert_eq!(params.social_security.provisional_base.single, 25_000);
@@ -148,6 +150,10 @@ fn override_directory_replaces_and_extends_years() {
     // 2026 still answers from the embedded table.
     let params = tables.params_for(2026, &Inflation::constant(INFLATION));
     assert_eq!(params.deductions.standard.single, 16_100);
+    let later =
+        include_str!("fixtures/tax-override/2027.toml").replacen("year = 2027", "year = 2099", 1);
+    tables.add_source(&later, "later").unwrap();
+    assert_eq!(tables.latest_known_year(), Some(2099));
     // A missing directory adds nothing and is not an error.
     tables
         .add_dir(Path::new("tests/fixtures/no-such-dir"))
