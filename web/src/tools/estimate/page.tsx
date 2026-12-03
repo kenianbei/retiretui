@@ -88,14 +88,26 @@ export function EstimatePage({ title }: { title: string }) {
     if (reading.document) setView(ESTIMATOR.estimate(reading.document));
   }, [reading]);
   useEffect(refresh, [refresh]);
+  /** Runs `act` on the exports, says its refusal, and estimates again. */
+  const estimating = useCallback(
+    async <T,>(act: () => T | Promise<T>): Promise<T | undefined> => {
+      try {
+        const answer = await act();
+        setProblem(null);
+        return answer;
+      } catch (thrown) {
+        setProblem(messageOf(thrown));
+        return undefined;
+      } finally {
+        refresh();
+      }
+    },
+    [refresh],
+  );
   const picker = useFilePicker(WORDS.accept, "Bank export", async (file) => {
-    try {
-      ESTIMATOR.addExport(file.name, await file.text());
-      setProblem(null);
-    } catch (thrown) {
-      setProblem(messageOf(thrown));
-    }
-    refresh();
+    await estimating(async () =>
+      ESTIMATOR.addExport(file.name, await file.text()),
+    );
   });
   const remove = (name: string) => {
     ESTIMATOR.removeExport(name);
@@ -113,29 +125,25 @@ export function EstimatePage({ title }: { title: string }) {
       open: (document) => ESTIMATOR.openRow(document, at),
       apply: (document, editor) => {
         ESTIMATOR.applyRow(document, editor, at);
-        refresh();
       },
     }),
-    [highlighted, at, refresh],
+    [highlighted, at],
   );
   const [said, setSaid] = useState<string | null>(null);
   const [asking, setAsking] = useState<Asking | null>(null);
   const acts: RecordActs = useMemo(
     () => ({
       destinations: view?.destinations ?? [],
-      act: (record, action) => {
-        try {
-          setSaid(ESTIMATOR.act(at, record, action));
-          setProblem(null);
-        } catch (thrown) {
-          setProblem(messageOf(thrown));
-        }
-        refresh();
+      act: async (record, action) => {
+        const answer = await estimating(() =>
+          ESTIMATOR.act(at, record, action),
+        );
+        if (answer !== undefined) setSaid(answer);
       },
       ask: setAsking,
       reach: (words) => ESTIMATOR.reach(words),
     }),
-    [at, refresh, view?.destinations],
+    [at, estimating, view?.destinations],
   );
   const behind = useMemo(
     () => (view && highlighted ? ESTIMATOR.behindRow(at) : null),
