@@ -6,7 +6,7 @@ type Cell = (context: { row: { original: string[] } }) => unknown;
 
 describe("gridColumns", () => {
   it("heads a column per header, a figure where asked, each cell its row's text", () => {
-    const columns = gridColumns<string[]>(["Year", "Amount"], (at) => at > 0);
+    const columns = gridColumns(["Year", "Amount"], (at) => at > 0);
     expect(
       columns.map((each) => [each.id, each.header, each.meta?.isNumeric]),
     ).toEqual([

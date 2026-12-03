@@ -30,7 +30,7 @@ export function aligned(isNumeric: boolean | undefined): string {
 }
 
 /** A column per header over rows of cell text, each a figure where `isNumeric` says. */
-export function gridColumns<Row extends readonly string[]>(
+export function gridColumns<Row extends readonly string[] = string[]>(
   headers: readonly string[],
   isNumeric: (at: number) => boolean,
 ): TableColumns<Row> {

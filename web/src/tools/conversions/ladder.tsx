@@ -37,7 +37,7 @@ export function Conversions({
     [option, basis],
   );
   const columns = useMemo(
-    () => gridColumns<string[]>(headers, (at) => at >= 2),
+    () => gridColumns(headers, (at) => at >= 2),
     [headers],
   );
   if (option.steps.length === 0) {

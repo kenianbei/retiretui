@@ -90,25 +90,21 @@ export function EstimatePage({ title }: { title: string }) {
   useEffect(refresh, [refresh]);
   /** Runs `act` on the exports, says its refusal, and estimates again. */
   const estimating = useCallback(
-    async <T,>(act: () => T | Promise<T>): Promise<T | undefined> => {
+    async (act: () => unknown) => {
       try {
-        const answer = await act();
+        await act();
         setProblem(null);
-        return answer;
       } catch (thrown) {
         setProblem(messageOf(thrown));
-        return undefined;
       } finally {
         refresh();
       }
     },
     [refresh],
   );
-  const picker = useFilePicker(WORDS.accept, "Bank export", async (file) => {
-    await estimating(async () =>
-      ESTIMATOR.addExport(file.name, await file.text()),
-    );
-  });
+  const picker = useFilePicker(WORDS.accept, "Bank export", (file) =>
+    estimating(async () => ESTIMATOR.addExport(file.name, await file.text())),
+  );
   const remove = (name: string) => {
     ESTIMATOR.removeExport(name);
     refresh();
@@ -134,11 +130,10 @@ export function EstimatePage({ title }: { title: string }) {
   const acts: RecordActs = useMemo(
     () => ({
       destinations: view?.destinations ?? [],
-      act: async (record, action) => {
-        const answer = await estimating(() =>
-          ESTIMATOR.act(at, record, action),
-        );
-        if (answer !== undefined) setSaid(answer);
+      act: (record, action) => {
+        void estimating(() => {
+          setSaid(ESTIMATOR.act(at, record, action));
+        });
       },
       ask: setAsking,
       reach: (words) => ESTIMATOR.reach(words),

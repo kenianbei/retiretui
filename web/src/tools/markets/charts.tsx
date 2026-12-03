@@ -63,7 +63,7 @@ function Bands({ found, run }: { found: MarketRuns; run: RunRow }) {
 /** Net worth at each percentile, and the share still funded, year by year. */
 const ByYear = memo(function ByYear({ table }: { table: Table }) {
   const columns = useMemo(
-    () => gridColumns<string[]>(table.columns, (at) => at > 0),
+    () => gridColumns(table.columns, (at) => at > 0),
     [table],
   );
   return (

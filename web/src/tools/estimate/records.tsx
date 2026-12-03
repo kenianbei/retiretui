@@ -54,7 +54,7 @@ export function BehindTable({
   acts: RecordActs;
 }) {
   const columns = useMemo(() => {
-    const cells = gridColumns<string[]>(
+    const cells = gridColumns(
       behind.columns,
       (at) => at === behind.columns.length - 1,
     );
