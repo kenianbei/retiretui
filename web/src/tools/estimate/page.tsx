@@ -90,9 +90,9 @@ export function EstimatePage({ title }: { title: string }) {
   useEffect(refresh, [refresh]);
   /** Runs `act` on the exports, says its refusal, and estimates again. */
   const estimating = useCallback(
-    async (act: () => unknown) => {
+    (act: () => void) => {
       try {
-        await act();
+        act();
         setProblem(null);
       } catch (thrown) {
         setProblem(messageOf(thrown));
@@ -102,9 +102,13 @@ export function EstimatePage({ title }: { title: string }) {
     },
     [refresh],
   );
-  const picker = useFilePicker(WORDS.accept, "Bank export", (file) =>
-    estimating(async () => ESTIMATOR.addExport(file.name, await file.text())),
-  );
+  const picker = useFilePicker(WORDS.accept, "Bank export", async (file) => {
+    const [read] = await Promise.allSettled([file.text()]);
+    estimating(() => {
+      if (read.status === "rejected") throw read.reason;
+      ESTIMATOR.addExport(file.name, read.value);
+    });
+  });
   const remove = (name: string) => {
     ESTIMATOR.removeExport(name);
     refresh();
@@ -131,7 +135,7 @@ export function EstimatePage({ title }: { title: string }) {
     () => ({
       destinations: view?.destinations ?? [],
       act: (record, action) => {
-        void estimating(() => {
+        estimating(() => {
           setSaid(ESTIMATOR.act(at, record, action));
         });
       },
