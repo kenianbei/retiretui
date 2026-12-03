@@ -15,11 +15,14 @@ fn params_2026() -> retiretui_engine::params::TaxParams {
 #[test]
 fn embedded_tables_load() {
     let tables = TaxTables::embedded();
-    assert_eq!(tables.latest_known_year(), Some(2026));
+    assert_eq!(tables.latest_known_year(), Some(2027));
     let params = tables.params_for(2026, &Inflation::constant(INFLATION));
     assert_eq!(params.year, 2026);
     assert_eq!(params.deductions.standard.single, 16100);
     assert_eq!(params.deductions.standard.married_joint, 32200);
+    let params = tables.params_for(2027, &Inflation::constant(INFLATION));
+    assert_eq!(params.deductions.standard.single, 16600);
+    assert_eq!(params.deductions.standard.married_joint, 33200);
 }
 
 #[test]
@@ -120,12 +123,26 @@ fn penalty_exemption_covers_457b() {
 }
 
 #[test]
+fn iowa_deducts_the_federal_standard_deduction_in_every_table() {
+    let tables = TaxTables::embedded();
+    for year in 2026..=tables.latest_known_year().unwrap() {
+        let params = tables.params_for(year, &Inflation::constant(INFLATION));
+        assert_eq!(
+            params.states["ia"].deduction, params.deductions.standard,
+            "{year}"
+        );
+    }
+}
+
+#[test]
 fn future_years_inflate_indexed_values_only() {
     let tables = TaxTables::embedded();
+    let latest = tables.latest_known_year().unwrap();
+    let base = tables.params_for(latest, &Inflation::constant(INFLATION));
     let params = tables.params_for(2036, &Inflation::constant(INFLATION));
     assert_eq!(params.year, 2036);
-    let factor = 1.02f64.powi(10);
-    let expected = (16_100.0 * factor).round() as i64;
+    let factor = 1.02f64.powi(i32::from(2036 - latest));
+    let expected = (base.deductions.standard.single as f64 * factor).round() as i64;
     assert_eq!(params.deductions.standard.single, expected);
     // Statutory Social Security thresholds never move.
     assert_eq!(params.social_security.provisional_base.single, 25_000);
@@ -145,6 +162,10 @@ fn override_directory_replaces_and_extends_years() {
     // 2026 still answers from the embedded table.
     let params = tables.params_for(2026, &Inflation::constant(INFLATION));
     assert_eq!(params.deductions.standard.single, 16_100);
+    let later =
+        include_str!("fixtures/tax-override/2027.toml").replacen("year = 2027", "year = 2099", 1);
+    tables.add_source(&later, "later").unwrap();
+    assert_eq!(tables.latest_known_year(), Some(2099));
     // A missing directory adds nothing and is not an error.
     tables
         .add_dir(Path::new("tests/fixtures/no-such-dir"))
@@ -158,22 +179,22 @@ fn irmaa_tiers_are_cliffs() {
     assert_eq!(tax::irmaa_surcharge(&params, single, 109_000, true), 0);
     assert_eq!(
         tax::irmaa_surcharge(&params, single, 109_001, true),
-        888 + 168,
+        974 + 174,
         "one dollar over buys the whole first tier"
     );
     assert_eq!(
         tax::irmaa_surcharge(&params, single, 109_001, false),
-        888,
+        974,
         "part D can be excluded"
     );
     assert_eq!(
         tax::irmaa_surcharge(&params, single, 600_000, true),
-        5_328 + 1_056,
+        5_844 + 1_092,
         "the top tier is open-ended"
     );
     assert_eq!(
         tax::irmaa_surcharge(&params, FilingStatus::MarriedJoint, 218_001, true),
-        888 + 168,
+        974 + 174,
         "married thresholds differ"
     );
 }

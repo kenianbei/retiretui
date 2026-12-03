@@ -378,41 +378,43 @@ divisors = [
   { age = 120, divisor = 2.0 },
 ]
 
+# CMS, "2026 Medicare Parts A & B Premiums and Deductibles" (14 Nov 2025):
+# each surcharge a month times twelve, rounded to the dollar.
 [[irmaa]]
-part-b = 888
-part-d = 168
+part-b = 974
+part-d = 174
 
 [irmaa.magi-over]
 single = 109000
 married-joint = 218000
 
 [[irmaa]]
-part-b = 2220
-part-d = 434
+part-b = 2435
+part-d = 450
 
 [irmaa.magi-over]
 single = 137000
 married-joint = 274000
 
 [[irmaa]]
-part-b = 3552
-part-d = 700
+part-b = 3895
+part-d = 725
 
 [irmaa.magi-over]
 single = 171000
 married-joint = 342000
 
 [[irmaa]]
-part-b = 4884
-part-d = 967
+part-b = 5356
+part-d = 1000
 
 [irmaa.magi-over]
 single = 205000
 married-joint = 410000
 
 [[irmaa]]
-part-b = 5328
-part-d = 1056
+part-b = 5844
+part-d = 1092
 
 [irmaa.magi-over]
 single = 500000

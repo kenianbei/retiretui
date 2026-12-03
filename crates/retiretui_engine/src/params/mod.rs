@@ -26,7 +26,10 @@ pub use states::{
 /// The tax parameter file schema version this build reads.
 const PARAMS_SCHEMA_VERSION: u32 = 1;
 
-const EMBEDDED: &[&str] = &[include_str!("../../tax/2026.toml")];
+const EMBEDDED: &[&str] = &[
+    include_str!("../../tax/2026.toml"),
+    include_str!("../../tax/2027.toml"),
+];
 
 /// Errors from loading tax parameter files.
 #[derive(Debug, thiserror::Error)]
@@ -287,9 +290,12 @@ pub struct TaxParams {
 /// All known tax years, ready to answer any projection year.
 #[derive(Debug, Clone, PartialEq)]
 pub struct TaxTables {
-    /// Each year's table, its states taken out into `states`.
+    /// Each year's table, its states taken out into `states` and its
+    /// benefit formula the one [`TaxTables::filled_benefit`] makes.
     years: BTreeMap<i16, TaxParams>,
     states: BTreeMap<i16, BTreeMap<String, StateParams>>,
+    /// Each year's benefit formula as its own table states it.
+    benefits: BTreeMap<i16, Option<BenefitParams>>,
 }
 
 impl TaxTables {
@@ -304,6 +310,7 @@ impl TaxTables {
         let mut tables = Self {
             years: BTreeMap::new(),
             states: BTreeMap::new(),
+            benefits: BTreeMap::new(),
         };
         for text in EMBEDDED {
             tables
@@ -333,7 +340,15 @@ impl TaxTables {
         }
         let states = std::mem::take(&mut params.states);
         self.states.insert(params.year, states);
+        let benefit = params.social_security.benefit.take();
+        self.benefits.insert(params.year, benefit);
         self.years.insert(params.year, params);
+        for year in self.benefits.keys().copied().collect::<Vec<_>>() {
+            let filled = self.filled_benefit(year);
+            if let Some(table) = self.years.get_mut(&year) {
+                table.social_security.benefit = filled;
+            }
+        }
         Ok(())
     }
 
@@ -433,28 +448,26 @@ impl TaxTables {
                 params.states.insert(code.to_owned(), state);
             }
         }
-        self.fill_benefit(&mut params, base_year);
         step_rates(&mut params, year);
         params
     }
 
     /// The benefit formula as `base_year`'s table states it, what it leaves
     /// out taken from the other tables, latest first; never their wage growth.
-    fn fill_benefit(&self, params: &mut TaxParams, base_year: i16) {
+    fn filled_benefit(&self, base_year: i16) -> Option<BenefitParams> {
+        let mut filled = self.benefits.get(&base_year).cloned().flatten();
         let others = self
-            .years
+            .benefits
             .iter()
             .rev()
             .filter(|&(&year, _)| year != base_year);
-        for other in others.filter_map(|(_, table)| table.social_security.benefit.as_ref()) {
-            let benefit = params
-                .social_security
-                .benefit
-                .get_or_insert_with(|| other.clone());
+        for other in others.filter_map(|(_, benefit)| benefit.as_ref()) {
+            let benefit = filled.get_or_insert_with(|| other.clone());
             fill_years(&mut benefit.wage_index, &other.wage_index);
             fill_years(&mut benefit.cola, &other.cola);
             fill_years(&mut benefit.wage_bases, &other.wage_bases);
         }
+        filled
     }
 
     /// `code`'s table as `year` reads it: from the latest table up to

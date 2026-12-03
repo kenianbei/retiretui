@@ -1,5 +1,6 @@
 ---
 source: crates/retiretui_tui/src/frames.rs
+assertion_line: 45
 expression: composed_frame(app)
 ---
 ╭──────────╮╭────────╮╭─────────╮╭───────╮╭──────╮                                                                                                                                                      
@@ -7,14 +8,14 @@ expression: composed_frame(app)
 ┴──────────┴┴────────┴┴─────────┴╯       ╰┴──────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 ╭ Tools ─────────────╮╭ Ceilings ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │  Roth Conversions  ││  Held to           Flexible Change Success Unfunded Ends with Taxes Medicare                                                                                                   │
-│  SSA Benefits      ││  Current              $105k           100%       $0    $1.79M $802k       $0                                                                                                   │
-│  Withdrawal Order  ││  In its own market    $121k   +16%     40%       $0    $5,323 $786k       $0                                                                                                   │
-│  Monte Carlo       ││▌ In 90% of markets    $112k    +7%     90%       $0    $1.05M $740k       $0                                                                                                   │
+│  SSA Benefits      ││  Current              $105k           100%       $0    $1.79M $801k       $0                                                                                                   │
+│  Withdrawal Order  ││  In its own market    $121k   +16%     40%       $0    $5,054 $784k       $0                                                                                                   │
+│  Monte Carlo       ││▌ In 90% of markets    $112k    +7%     90%       $0    $1.05M $738k       $0                                                                                                   │
 │  Historical        │╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 │▏ Spending Ceiling  │╭ Expenses ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮╭ Target ──────────────────────────────╮
 │  Spending Estimate ││  Expense       Now At the ceiling                                                                                                      ││                                      │
-│  Tax Tables        ││▏ living    $90,000        $96,284                                                                                                      ││▏ Target success  90%, the default    │
-│                    ││  travel    $15,000        $16,047                                                                                                      ││                                      │
+│  Tax Tables        ││▏ living    $90,000        $96,328                                                                                                      ││▏ Target success  90%, the default    │
+│                    ││  travel    $15,000        $16,054                                                                                                      ││                                      │
 │                    ││                                                                                                                                        ││                                      │
 │                    ││                                                                                                                                        ││                                      │
 │                    ││                                                                                                                                        ││                                      │

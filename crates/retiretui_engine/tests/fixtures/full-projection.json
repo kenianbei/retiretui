@@ -115,7 +115,7 @@
       "rmds": 0,
       "conversions": 0,
       "withdrawals": {
-        "cash": 1189
+        "cash": 1162
       },
       "growth": {
         "brokerage": 15750,
@@ -142,26 +142,26 @@
         {
           "kind": "withdrawal",
           "account": "cash",
-          "amount": 1189
+          "amount": 1162
         }
       ],
       "taxes": {
-        "ordinary": 10045,
+        "ordinary": 10018,
         "ltcg": 0,
         "penalty": 0,
         "state": 8082,
         "payroll": 11762,
         "taxable_social_security": 0,
-        "ordinary_taxable": 87945,
+        "ordinary_taxable": 87750,
         "gains": 0,
         "magi": 120950,
-        "total": 29889
+        "total": 29862
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 330750,
-        "cash": 37650,
+        "cash": 37677,
         "fid-401k": 572340,
         "hsa": 44163,
         "pension-dc": 66150,
@@ -169,12 +169,12 @@
         "roth-ira": 101124
       },
       "class_totals": {
-        "taxable": 368400,
+        "taxable": 368427,
         "deferred": 638490,
         "roth": 101124,
         "hsa": 44163
       },
-      "net_worth": 1152177
+      "net_worth": 1152204
     },
     {
       "year": 2028,
@@ -203,7 +203,7 @@
       "rmds": 0,
       "conversions": 0,
       "withdrawals": {
-        "cash": 1220
+        "cash": 1192
       },
       "growth": {
         "brokerage": 16538,
@@ -230,26 +230,26 @@
         {
           "kind": "withdrawal",
           "account": "cash",
-          "amount": 1220
+          "amount": 1192
         }
       ],
       "taxes": {
-        "ordinary": 10296,
+        "ordinary": 10268,
         "ltcg": 0,
         "penalty": 0,
         "state": 8286,
         "payroll": 12056,
         "taxable_social_security": 0,
-        "ordinary_taxable": 90144,
+        "ordinary_taxable": 89944,
         "gains": 0,
         "magi": 123974,
-        "total": 30638
+        "total": 30610
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 347288,
-        "cash": 36430,
+        "cash": 36485,
         "fid-401k": 640300,
         "hsa": 54776,
         "pension-dc": 69458,
@@ -257,12 +257,12 @@
         "roth-ira": 107191
       },
       "class_totals": {
-        "taxable": 383718,
+        "taxable": 383773,
         "deferred": 709758,
         "roth": 107191,
         "hsa": 54776
       },
-      "net_worth": 1255443
+      "net_worth": 1255498
     },
     {
       "year": 2029,
@@ -291,7 +291,7 @@
       "rmds": 0,
       "conversions": 0,
       "withdrawals": {
-        "cash": 1250
+        "cash": 1221
       },
       "growth": {
         "brokerage": 17364,
@@ -318,26 +318,26 @@
         {
           "kind": "withdrawal",
           "account": "cash",
-          "amount": 1250
+          "amount": 1221
         }
       ],
       "taxes": {
-        "ordinary": 10554,
+        "ordinary": 10525,
         "ltcg": 0,
         "penalty": 0,
         "state": 8493,
         "payroll": 12357,
         "taxable_social_security": 0,
-        "ordinary_taxable": 92398,
+        "ordinary_taxable": 92193,
         "gains": 0,
         "magi": 127074,
-        "total": 31404
+        "total": 31375
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 364652,
-        "cash": 35180,
+        "cash": 35264,
         "fid-401k": 713178,
         "hsa": 66130,
         "pension-dc": 72931,
@@ -345,12 +345,12 @@
         "roth-ira": 113622
       },
       "class_totals": {
-        "taxable": 399832,
+        "taxable": 399916,
         "deferred": 786109,
         "roth": 113622,
         "hsa": 66130
       },
-      "net_worth": 1365693
+      "net_worth": 1365777
     },
     {
       "year": 2030,
@@ -379,7 +379,7 @@
       "rmds": 0,
       "conversions": 0,
       "withdrawals": {
-        "cash": 1282
+        "cash": 1253
       },
       "growth": {
         "brokerage": 18233,
@@ -406,26 +406,26 @@
         {
           "kind": "withdrawal",
           "account": "cash",
-          "amount": 1282
+          "amount": 1253
         }
       ],
       "taxes": {
-        "ordinary": 10817,
+        "ordinary": 10788,
         "ltcg": 0,
         "penalty": 0,
         "state": 8705,
         "payroll": 12666,
         "taxable_social_security": 0,
-        "ordinary_taxable": 94706,
+        "ordinary_taxable": 94496,
         "gains": 0,
         "magi": 130249,
-        "total": 32188
+        "total": 32159
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 382885,
-        "cash": 33898,
+        "cash": 34011,
         "fid-401k": 791292,
         "hsa": 78268,
         "pension-dc": 76578,
@@ -433,12 +433,12 @@
         "roth-ira": 120439
       },
       "class_totals": {
-        "taxable": 416783,
+        "taxable": 416896,
         "deferred": 867870,
         "roth": 120439,
         "hsa": 78268
       },
-      "net_worth": 1483360
+      "net_worth": 1483473
     },
     {
       "year": 2031,
@@ -467,7 +467,7 @@
       "rmds": 0,
       "conversions": 0,
       "withdrawals": {
-        "cash": 1313
+        "cash": 1283
       },
       "growth": {
         "brokerage": 19144,
@@ -494,26 +494,26 @@
         {
           "kind": "withdrawal",
           "account": "cash",
-          "amount": 1313
+          "amount": 1283
         }
       ],
       "taxes": {
-        "ordinary": 11088,
+        "ordinary": 11058,
         "ltcg": 0,
         "penalty": 0,
         "state": 8921,
         "payroll": 12983,
         "taxable_social_security": 0,
-        "ordinary_taxable": 97075,
+        "ordinary_taxable": 96859,
         "gains": 0,
         "magi": 133506,
-        "total": 32992
+        "total": 32962
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 402029,
-        "cash": 32585,
+        "cash": 32728,
         "fid-401k": 874975,
         "hsa": 91232,
         "pension-dc": 80407,
@@ -521,12 +521,12 @@
         "roth-ira": 127665
       },
       "class_totals": {
-        "taxable": 434614,
+        "taxable": 434757,
         "deferred": 955382,
         "roth": 127665,
         "hsa": 91232
       },
-      "net_worth": 1608893
+      "net_worth": 1609036
     },
     {
       "year": 2032,
@@ -581,26 +581,26 @@
         {
           "kind": "surplus",
           "account": "cash",
-          "amount": 114623
+          "amount": 114654
         }
       ],
       "taxes": {
-        "ordinary": 11365,
+        "ordinary": 11334,
         "ltcg": 0,
         "penalty": 0,
         "state": 9145,
         "payroll": 13307,
         "taxable_social_security": 0,
-        "ordinary_taxable": 99501,
+        "ordinary_taxable": 99280,
         "gains": 0,
         "magi": 136843,
-        "total": 33817
+        "total": 33786
       },
-      "surplus": 114623,
+      "surplus": 114654,
       "unfunded": 0,
       "balances": {
         "brokerage": 422130,
-        "cash": 147208,
+        "cash": 147382,
         "fid-401k": 964585,
         "hsa": 105072,
         "pension-dc": 84427,
@@ -608,12 +608,12 @@
         "roth-ira": 135325
       },
       "class_totals": {
-        "taxable": 569338,
+        "taxable": 569512,
         "deferred": 1049012,
         "roth": 135325,
         "hsa": 105072
       },
-      "net_worth": 1858747
+      "net_worth": 1858921
     },
     {
       "year": 2033,
@@ -642,7 +642,7 @@
       "rmds": 0,
       "conversions": 0,
       "withdrawals": {
-        "cash": 1378
+        "cash": 1347
       },
       "growth": {
         "brokerage": 21107,
@@ -669,26 +669,26 @@
         {
           "kind": "withdrawal",
           "account": "cash",
-          "amount": 1378
+          "amount": 1347
         }
       ],
       "taxes": {
-        "ordinary": 11649,
+        "ordinary": 11618,
         "ltcg": 0,
         "penalty": 0,
         "state": 9373,
         "payroll": 13640,
         "taxable_social_security": 0,
-        "ordinary_taxable": 101990,
+        "ordinary_taxable": 101764,
         "gains": 0,
         "magi": 140266,
-        "total": 34662
+        "total": 34631
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 443237,
-        "cash": 145830,
+        "cash": 146035,
         "fid-401k": 1060497,
         "hsa": 119835,
         "pension-dc": 88648,
@@ -696,12 +696,12 @@
         "roth-ira": 143445
       },
       "class_totals": {
-        "taxable": 589067,
+        "taxable": 589272,
         "deferred": 1149145,
         "roth": 143445,
         "hsa": 119835
       },
-      "net_worth": 2001492
+      "net_worth": 2001697
     },
     {
       "year": 2034,
@@ -730,7 +730,7 @@
       "rmds": 0,
       "conversions": 0,
       "withdrawals": {
-        "cash": 1415
+        "cash": 1383
       },
       "growth": {
         "brokerage": 22162,
@@ -757,26 +757,26 @@
         {
           "kind": "withdrawal",
           "account": "cash",
-          "amount": 1415
+          "amount": 1383
         }
       ],
       "taxes": {
-        "ordinary": 11940,
+        "ordinary": 11908,
         "ltcg": 0,
         "penalty": 0,
         "state": 9609,
         "payroll": 13981,
         "taxable_social_security": 0,
-        "ordinary_taxable": 104538,
+        "ordinary_taxable": 104307,
         "gains": 0,
         "magi": 143771,
-        "total": 35530
+        "total": 35498
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 465399,
-        "cash": 144415,
+        "cash": 144652,
         "fid-401k": 1163116,
         "hsa": 135574,
         "pension-dc": 93080,
@@ -784,12 +784,12 @@
         "roth-ira": 152052
       },
       "class_totals": {
-        "taxable": 609814,
+        "taxable": 610051,
         "deferred": 1256196,
         "roth": 152052,
         "hsa": 135574
       },
-      "net_worth": 2153636
+      "net_worth": 2153873
     },
     {
       "year": 2035,
@@ -818,7 +818,7 @@
       "rmds": 0,
       "conversions": 0,
       "withdrawals": {
-        "cash": 1453
+        "cash": 1420
       },
       "growth": {
         "brokerage": 23270,
@@ -845,26 +845,26 @@
         {
           "kind": "withdrawal",
           "account": "cash",
-          "amount": 1453
+          "amount": 1420
         }
       ],
       "taxes": {
-        "ordinary": 12239,
+        "ordinary": 12206,
         "ltcg": 0,
         "penalty": 0,
         "state": 9850,
         "payroll": 14331,
         "taxable_social_security": 0,
-        "ordinary_taxable": 107152,
+        "ordinary_taxable": 106914,
         "gains": 0,
         "magi": 147365,
-        "total": 36420
+        "total": 36387
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 488669,
-        "cash": 142962,
+        "cash": 143232,
         "fid-401k": 1272867,
         "hsa": 152344,
         "pension-dc": 97734,
@@ -872,12 +872,12 @@
         "roth-ira": 161175
       },
       "class_totals": {
-        "taxable": 631631,
+        "taxable": 631901,
         "deferred": 1370601,
         "roth": 161175,
         "hsa": 152344
       },
-      "net_worth": 2315751
+      "net_worth": 2316021
     },
     {
       "year": 2036,
@@ -906,7 +906,7 @@
       "rmds": 0,
       "conversions": 0,
       "withdrawals": {
-        "cash": 1486
+        "cash": 1452
       },
       "growth": {
         "brokerage": 24433,
@@ -933,26 +933,26 @@
         {
           "kind": "withdrawal",
           "account": "cash",
-          "amount": 1486
+          "amount": 1452
         }
       ],
       "taxes": {
-        "ordinary": 12545,
+        "ordinary": 12511,
         "ltcg": 0,
         "penalty": 0,
         "state": 10094,
         "payroll": 14689,
         "taxable_social_security": 0,
-        "ordinary_taxable": 109831,
+        "ordinary_taxable": 109588,
         "gains": 0,
         "magi": 151050,
-        "total": 37328
+        "total": 37294
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 513102,
-        "cash": 141476,
+        "cash": 141780,
         "fid-401k": 1390202,
         "hsa": 170202,
         "pension-dc": 102621,
@@ -960,12 +960,12 @@
         "roth-ira": 170846
       },
       "class_totals": {
-        "taxable": 654578,
+        "taxable": 654882,
         "deferred": 1492823,
         "roth": 170846,
         "hsa": 170202
       },
-      "net_worth": 2488449
+      "net_worth": 2488753
     },
     {
       "year": 2037,
@@ -1050,7 +1050,7 @@
       "unfunded": 0,
       "balances": {
         "brokerage": 538757,
-        "cash": 10997,
+        "cash": 11301,
         "fid-401k": 1476238,
         "hsa": 189209,
         "pension-dc": 0,
@@ -1058,12 +1058,12 @@
         "roth-ira": 220460
       },
       "class_totals": {
-        "taxable": 549754,
+        "taxable": 550058,
         "deferred": 1583990,
         "roth": 220460,
         "hsa": 189209
       },
-      "net_worth": 2543413
+      "net_worth": 2543717
     },
     {
       "year": 2038,
@@ -1091,8 +1091,8 @@
       "rmds": 0,
       "conversions": 40347,
       "withdrawals": {
-        "brokerage": 112609,
-        "cash": 10997
+        "brokerage": 112264,
+        "cash": 11301
       },
       "growth": {
         "brokerage": 26938,
@@ -1111,30 +1111,30 @@
         {
           "kind": "withdrawal",
           "account": "cash",
-          "amount": 10997
+          "amount": 11301
         },
         {
           "kind": "withdrawal",
           "account": "brokerage",
-          "amount": 112609
+          "amount": 112264
         }
       ],
       "taxes": {
-        "ordinary": 2704,
+        "ordinary": 2679,
         "ltcg": 0,
         "penalty": 0,
-        "state": 9689,
+        "state": 9673,
         "payroll": 0,
         "taxable_social_security": 0,
-        "ordinary_taxable": 27042,
-        "gains": 68816,
-        "magi": 139163,
-        "total": 12393
+        "ordinary_taxable": 26786,
+        "gains": 68605,
+        "magi": 138952,
+        "total": 12352
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
-        "brokerage": 453086,
+        "brokerage": 453431,
         "cash": 0,
         "fid-401k": 1524465,
         "hsa": 198669,
@@ -1143,12 +1143,12 @@
         "roth-ira": 274035
       },
       "class_totals": {
-        "taxable": 453086,
+        "taxable": 453431,
         "deferred": 1637605,
         "roth": 274035,
         "hsa": 198669
       },
-      "net_worth": 2563395
+      "net_worth": 2563740
     },
     {
       "year": 2039,
@@ -1176,10 +1176,10 @@
       "rmds": 0,
       "conversions": 41355,
       "withdrawals": {
-        "brokerage": 128204
+        "brokerage": 128179
       },
       "growth": {
-        "brokerage": 22654,
+        "brokerage": 22672,
         "fid-401k": 91468,
         "hsa": 9933,
         "rollover-ira": 5657,
@@ -1195,25 +1195,25 @@
         {
           "kind": "withdrawal",
           "account": "brokerage",
-          "amount": 128204
+          "amount": 128179
         }
       ],
       "taxes": {
-        "ordinary": 2697,
+        "ordinary": 2671,
         "ltcg": 0,
         "penalty": 0,
-        "state": 10763,
+        "state": 10764,
         "payroll": 0,
         "taxable_social_security": 0,
-        "ordinary_taxable": 26967,
-        "gains": 80720,
-        "magi": 152075,
-        "total": 13460
+        "ordinary_taxable": 26705,
+        "gains": 80703,
+        "magi": 152058,
+        "total": 13435
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
-        "brokerage": 347536,
+        "brokerage": 347924,
         "cash": 0,
         "fid-401k": 1574578,
         "hsa": 208602,
@@ -1222,12 +1222,12 @@
         "roth-ira": 331832
       },
       "class_totals": {
-        "taxable": 347536,
+        "taxable": 347924,
         "deferred": 1693375,
         "roth": 331832,
         "hsa": 208602
       },
-      "net_worth": 2581345
+      "net_worth": 2581733
     },
     {
       "year": 2040,
@@ -1255,10 +1255,10 @@
       "rmds": 0,
       "conversions": 42389,
       "withdrawals": {
-        "brokerage": 132184
+        "brokerage": 132158
       },
       "growth": {
-        "brokerage": 17377,
+        "brokerage": 17396,
         "fid-401k": 94475,
         "hsa": 10430,
         "rollover-ira": 5940,
@@ -1274,25 +1274,25 @@
         {
           "kind": "withdrawal",
           "account": "brokerage",
-          "amount": 132184
+          "amount": 132158
         }
       ],
       "taxes": {
-        "ordinary": 2689,
+        "ordinary": 2662,
         "ltcg": 0,
         "penalty": 0,
-        "state": 11132,
+        "state": 11133,
         "payroll": 0,
         "taxable_social_security": 0,
-        "ordinary_taxable": 26891,
-        "gains": 85557,
-        "magi": 157946,
-        "total": 13821
+        "ordinary_taxable": 26622,
+        "gains": 85541,
+        "magi": 157930,
+        "total": 13795
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
-        "brokerage": 232729,
+        "brokerage": 233162,
         "cash": 0,
         "fid-401k": 1626664,
         "hsa": 219032,
@@ -1301,12 +1301,12 @@
         "roth-ira": 394131
       },
       "class_totals": {
-        "taxable": 232729,
+        "taxable": 233162,
         "deferred": 1751401,
         "roth": 394131,
         "hsa": 219032
       },
-      "net_worth": 2597293
+      "net_worth": 2597726
     },
     {
       "year": 2041,
@@ -1334,10 +1334,10 @@
       "rmds": 0,
       "conversions": 43449,
       "withdrawals": {
-        "brokerage": 136356
+        "brokerage": 136330
       },
       "growth": {
-        "brokerage": 11636,
+        "brokerage": 11658,
         "fid-401k": 97600,
         "hsa": 10952,
         "rollover-ira": 6237,
@@ -1353,25 +1353,25 @@
         {
           "kind": "withdrawal",
           "account": "brokerage",
-          "amount": 136356
+          "amount": 136330
         }
       ],
       "taxes": {
-        "ordinary": 2681,
+        "ordinary": 2654,
         "ltcg": 0,
         "penalty": 0,
-        "state": 11604,
+        "state": 11605,
         "payroll": 0,
         "taxable_social_security": 0,
-        "ordinary_taxable": 26814,
-        "gains": 90547,
-        "magi": 163996,
-        "total": 14285
+        "ordinary_taxable": 26538,
+        "gains": 90530,
+        "magi": 163979,
+        "total": 14259
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
-        "brokerage": 108009,
+        "brokerage": 108490,
         "cash": 0,
         "fid-401k": 1680815,
         "hsa": 229984,
@@ -1380,12 +1380,12 @@
         "roth-ira": 461228
       },
       "class_totals": {
-        "taxable": 108009,
+        "taxable": 108490,
         "deferred": 1811789,
         "roth": 461228,
         "hsa": 229984
       },
-      "net_worth": 2611010
+      "net_worth": 2611491
     },
     {
       "year": 2042,
@@ -1414,10 +1414,10 @@
       "rmds": 0,
       "conversions": 44535,
       "withdrawals": {
-        "brokerage": 107036
+        "brokerage": 106998
       },
       "growth": {
-        "brokerage": 5400,
+        "brokerage": 5425,
         "fid-401k": 100849,
         "hsa": 11499,
         "rollover-ira": 6549,
@@ -1433,25 +1433,25 @@
         {
           "kind": "withdrawal",
           "account": "brokerage",
-          "amount": 107036
+          "amount": 106998
         }
       ],
       "taxes": {
-        "ordinary": 6005,
+        "ordinary": 5966,
         "ltcg": 0,
         "penalty": 0,
-        "state": 9795,
+        "state": 9796,
         "payroll": 0,
         "taxable_social_security": 29442,
-        "ordinary_taxable": 56176,
-        "gains": 72787,
-        "magi": 176764,
-        "total": 15800
+        "ordinary_taxable": 55894,
+        "gains": 72763,
+        "magi": 176740,
+        "total": 15762
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
-        "brokerage": 6373,
+        "brokerage": 6917,
         "cash": 0,
         "fid-401k": 1737129,
         "hsa": 241483,
@@ -1460,12 +1460,12 @@
         "roth-ira": 533437
       },
       "class_totals": {
-        "taxable": 6373,
+        "taxable": 6917,
         "deferred": 1874652,
         "roth": 533437,
         "hsa": 241483
       },
-      "net_worth": 2655945
+      "net_worth": 2656489
     },
     {
       "year": 2043,
@@ -1494,11 +1494,11 @@
       "rmds": 0,
       "conversions": 45649,
       "withdrawals": {
-        "brokerage": 6692,
-        "fid-401k": 98328
+        "brokerage": 7263,
+        "fid-401k": 97383
       },
       "growth": {
-        "brokerage": 319,
+        "brokerage": 346,
         "fid-401k": 104228,
         "hsa": 12074,
         "rollover-ira": 6876,
@@ -1514,32 +1514,32 @@
         {
           "kind": "withdrawal",
           "account": "brokerage",
-          "amount": 6692
+          "amount": 7263
         },
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 98328
+          "amount": 97383
         }
       ],
       "taxes": {
-        "ordinary": 22785,
-        "ltcg": 698,
+        "ordinary": 22399,
+        "ltcg": 758,
         "penalty": 0,
-        "state": 12632,
+        "state": 12584,
         "payroll": 0,
         "taxable_social_security": 51735,
-        "ordinary_taxable": 176716,
-        "gains": 4654,
-        "magi": 230366,
-        "total": 36115
+        "ordinary_taxable": 175481,
+        "gains": 5050,
+        "magi": 229817,
+        "total": 35741
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 1697380,
+        "fid-401k": 1698325,
         "hsa": 253557,
         "pension-dc": 0,
         "rollover-ira": 144399,
@@ -1547,11 +1547,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 1841779,
+        "deferred": 1842724,
         "roth": 611092,
         "hsa": 253557
       },
-      "net_worth": 2706428
+      "net_worth": 2707373
     },
     {
       "year": 2044,
@@ -1580,10 +1580,10 @@
       "rmds": 0,
       "conversions": 46790,
       "withdrawals": {
-        "fid-401k": 109682
+        "fid-401k": 109420
       },
       "growth": {
-        "fid-401k": 101843,
+        "fid-401k": 101900,
         "hsa": 12678,
         "rollover-ira": 7220,
         "roth-ira": 36666
@@ -1598,27 +1598,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 109682
+          "amount": 109420
         }
       ],
       "taxes": {
-        "ordinary": 25146,
+        "ordinary": 24907,
         "ltcg": 0,
         "penalty": 0,
-        "state": 13158,
+        "state": 13135,
         "payroll": 0,
         "taxable_social_security": 53028,
-        "ordinary_taxable": 189279,
+        "ordinary_taxable": 188720,
         "gains": 0,
-        "magi": 239500,
-        "total": 38304
+        "magi": 239238,
+        "total": 38042
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 1642751,
+        "fid-401k": 1644015,
         "hsa": 266235,
         "pension-dc": 0,
         "rollover-ira": 151619,
@@ -1626,11 +1626,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 1794370,
+        "deferred": 1795634,
         "roth": 694548,
         "hsa": 266235
       },
-      "net_worth": 2755153
+      "net_worth": 2756417
     },
     {
       "year": 2045,
@@ -1659,10 +1659,10 @@
       "rmds": 0,
       "conversions": 47960,
       "withdrawals": {
-        "fid-401k": 113182
+        "fid-401k": 112912
       },
       "growth": {
-        "fid-401k": 98565,
+        "fid-401k": 98641,
         "hsa": 13312,
         "rollover-ira": 7581,
         "roth-ira": 41673
@@ -1677,27 +1677,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 113182
+          "amount": 112912
         }
       ],
       "taxes": {
-        "ordinary": 25777,
+        "ordinary": 25531,
         "ltcg": 0,
         "penalty": 0,
-        "state": 13492,
+        "state": 13468,
         "payroll": 0,
         "taxable_social_security": 54354,
-        "ordinary_taxable": 194019,
+        "ordinary_taxable": 193445,
         "gains": 0,
-        "magi": 245496,
-        "total": 39269
+        "magi": 245226,
+        "total": 38999
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 1580174,
+        "fid-401k": 1581784,
         "hsa": 279547,
         "pension-dc": 0,
         "rollover-ira": 159200,
@@ -1705,11 +1705,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 1739374,
+        "deferred": 1740984,
         "roth": 784181,
         "hsa": 279547
       },
-      "net_worth": 2803102
+      "net_worth": 2804712
     },
     {
       "year": 2046,
@@ -1738,10 +1738,10 @@
       "rmds": 0,
       "conversions": 49158,
       "withdrawals": {
-        "fid-401k": 117126
+        "fid-401k": 116851
       },
       "growth": {
-        "fid-401k": 94810,
+        "fid-401k": 94907,
         "hsa": 13977,
         "rollover-ira": 7960,
         "roth-ira": 47051
@@ -1756,27 +1756,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 117126
+          "amount": 116851
         }
       ],
       "taxes": {
-        "ordinary": 26501,
+        "ordinary": 26250,
         "ltcg": 0,
         "penalty": 0,
-        "state": 14116,
+        "state": 14092,
         "payroll": 0,
         "taxable_social_security": 55713,
-        "ordinary_taxable": 199234,
+        "ordinary_taxable": 198647,
         "gains": 0,
-        "magi": 251997,
-        "total": 40617
+        "magi": 251722,
+        "total": 40342
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 1508700,
+        "fid-401k": 1510682,
         "hsa": 293524,
         "pension-dc": 0,
         "rollover-ira": 167160,
@@ -1784,11 +1784,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 1675860,
+        "deferred": 1677842,
         "roth": 880390,
         "hsa": 293524
       },
-      "net_worth": 2849774
+      "net_worth": 2851756
     },
     {
       "year": 2047,
@@ -1817,10 +1817,10 @@
       "rmds": 0,
       "conversions": 50387,
       "withdrawals": {
-        "fid-401k": 120813
+        "fid-401k": 120531
       },
       "growth": {
-        "fid-401k": 90522,
+        "fid-401k": 90641,
         "hsa": 14676,
         "rollover-ira": 8358,
         "roth-ira": 52823
@@ -1835,27 +1835,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 120813
+          "amount": 120531
         }
       ],
       "taxes": {
-        "ordinary": 27166,
+        "ordinary": 26908,
         "ltcg": 0,
         "penalty": 0,
-        "state": 14474,
+        "state": 14450,
         "payroll": 0,
         "taxable_social_security": 57106,
-        "ordinary_taxable": 204223,
+        "ordinary_taxable": 203622,
         "gains": 0,
-        "magi": 258306,
-        "total": 41640
+        "magi": 258024,
+        "total": 41358
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 1428022,
+        "fid-401k": 1430405,
         "hsa": 308200,
         "pension-dc": 0,
         "rollover-ira": 175518,
@@ -1863,11 +1863,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 1603540,
+        "deferred": 1605923,
         "roth": 983600,
         "hsa": 308200
       },
-      "net_worth": 2895340
+      "net_worth": 2897723
     },
     {
       "year": 2048,
@@ -1896,10 +1896,10 @@
       "rmds": 0,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 105074
+        "fid-401k": 105017
       },
       "growth": {
-        "fid-401k": 85681,
+        "fid-401k": 85824,
         "hsa": 15410,
         "rollover-ira": 8776,
         "roth-ira": 59016
@@ -1908,27 +1908,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 105074
+          "amount": 105017
         }
       ],
       "taxes": {
-        "ordinary": 15727,
+        "ordinary": 15675,
         "ltcg": 0,
         "penalty": 0,
-        "state": 7445,
+        "state": 7440,
         "payroll": 0,
         "taxable_social_security": 58534,
-        "ordinary_taxable": 138173,
+        "ordinary_taxable": 137789,
         "gains": 0,
-        "magi": 193608,
-        "total": 23172
+        "magi": 193551,
+        "total": 23115
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 1408629,
+        "fid-401k": 1411212,
         "hsa": 323610,
         "pension-dc": 0,
         "rollover-ira": 184294,
@@ -1936,11 +1936,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 1592923,
+        "deferred": 1595506,
         "roth": 1042616,
         "hsa": 323610
       },
-      "net_worth": 2959149
+      "net_worth": 2961732
     },
     {
       "year": 2049,
@@ -1969,10 +1969,10 @@
       "rmds": 0,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 108458
+        "fid-401k": 108398
       },
       "growth": {
-        "fid-401k": 84518,
+        "fid-401k": 84673,
         "hsa": 16181,
         "rollover-ira": 9215,
         "roth-ira": 62557
@@ -1981,27 +1981,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 108458
+          "amount": 108398
         }
       ],
       "taxes": {
-        "ordinary": 16121,
+        "ordinary": 16067,
         "ltcg": 0,
         "penalty": 0,
-        "state": 7637,
+        "state": 7631,
         "payroll": 0,
         "taxable_social_security": 59996,
-        "ordinary_taxable": 141634,
+        "ordinary_taxable": 141238,
         "gains": 0,
-        "magi": 198454,
-        "total": 23758
+        "magi": 198394,
+        "total": 23698
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 1384689,
+        "fid-401k": 1387487,
         "hsa": 339791,
         "pension-dc": 0,
         "rollover-ira": 193509,
@@ -2009,11 +2009,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 1578198,
+        "deferred": 1580996,
         "roth": 1105173,
         "hsa": 339791
       },
-      "net_worth": 3023162
+      "net_worth": 3025960
     },
     {
       "year": 2050,
@@ -2039,14 +2039,14 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 64154,
+      "rmds": 64268,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 105257,
+        "fid-401k": 105198,
         "rollover-ira": 7866
       },
       "growth": {
-        "fid-401k": 83081,
+        "fid-401k": 83249,
         "hsa": 16990,
         "rollover-ira": 9675,
         "roth-ira": 66310
@@ -2055,7 +2055,7 @@
         {
           "kind": "rmd",
           "account": "fid-401k",
-          "amount": 56288
+          "amount": 56402
         },
         {
           "kind": "rmd",
@@ -2065,27 +2065,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 48969
+          "amount": 48796
         }
       ],
       "taxes": {
-        "ordinary": 16668,
+        "ordinary": 16614,
         "ltcg": 0,
         "penalty": 0,
-        "state": 8888,
+        "state": 8883,
         "payroll": 0,
         "taxable_social_security": 61497,
-        "ordinary_taxable": 146379,
+        "ordinary_taxable": 145976,
         "gains": 0,
-        "magi": 204620,
-        "total": 25556
+        "magi": 204561,
+        "total": 25497
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 1362513,
+        "fid-401k": 1365538,
         "hsa": 356781,
         "pension-dc": 0,
         "rollover-ira": 195318,
@@ -2093,11 +2093,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 1557831,
+        "deferred": 1560856,
         "roth": 1171483,
         "hsa": 356781
       },
-      "net_worth": 3086095
+      "net_worth": 3089120
     },
     {
       "year": 2051,
@@ -2123,14 +2123,14 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 65731,
+      "rmds": 65859,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 108466,
+        "fid-401k": 108404,
         "rollover-ira": 8241
       },
       "growth": {
-        "fid-401k": 81751,
+        "fid-401k": 81932,
         "hsa": 17839,
         "rollover-ira": 9766,
         "roth-ira": 70289
@@ -2139,7 +2139,7 @@
         {
           "kind": "rmd",
           "account": "fid-401k",
-          "amount": 57490
+          "amount": 57618
         },
         {
           "kind": "rmd",
@@ -2149,27 +2149,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 50976
+          "amount": 50786
         }
       ],
       "taxes": {
-        "ordinary": 17086,
+        "ordinary": 17029,
         "ltcg": 0,
         "penalty": 0,
-        "state": 9115,
+        "state": 9110,
         "payroll": 0,
         "taxable_social_security": 63034,
-        "ordinary_taxable": 150044,
+        "ordinary_taxable": 149629,
         "gains": 0,
-        "magi": 209741,
-        "total": 26201
+        "magi": 209679,
+        "total": 26139
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 1335798,
+        "fid-401k": 1339066,
         "hsa": 374620,
         "pension-dc": 0,
         "rollover-ira": 196843,
@@ -2177,11 +2177,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 1532641,
+        "deferred": 1535909,
         "roth": 1241772,
         "hsa": 374620
       },
-      "net_worth": 3149033
+      "net_worth": 3152301
     },
     {
       "year": 2052,
@@ -2207,14 +2207,14 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 66928,
+      "rmds": 67070,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 111783,
+        "fid-401k": 111721,
         "rollover-ira": 8596
       },
       "growth": {
-        "fid-401k": 80148,
+        "fid-401k": 80344,
         "hsa": 18731,
         "rollover-ira": 9842,
         "roth-ira": 74506
@@ -2223,7 +2223,7 @@
         {
           "kind": "rmd",
           "account": "fid-401k",
-          "amount": 58332
+          "amount": 58474
         },
         {
           "kind": "rmd",
@@ -2233,27 +2233,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 53451
+          "amount": 53247
         }
       ],
       "taxes": {
-        "ordinary": 17513,
+        "ordinary": 17456,
         "ltcg": 0,
         "penalty": 0,
-        "state": 9348,
+        "state": 9343,
         "payroll": 0,
         "taxable_social_security": 64610,
-        "ordinary_taxable": 153800,
+        "ordinary_taxable": 153376,
         "gains": 0,
-        "magi": 214989,
-        "total": 26861
+        "magi": 214927,
+        "total": 26799
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 1304163,
+        "fid-401k": 1307689,
         "hsa": 393351,
         "pension-dc": 0,
         "rollover-ira": 198089,
@@ -2261,11 +2261,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 1502252,
+        "deferred": 1505778,
         "roth": 1316278,
         "hsa": 393351
       },
-      "net_worth": 3211881
+      "net_worth": 3215407
     },
     {
       "year": 2053,
@@ -2291,14 +2291,14 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 68284,
+      "rmds": 68444,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 115142,
+        "fid-401k": 115077,
         "rollover-ira": 9004
       },
       "growth": {
-        "fid-401k": 78250,
+        "fid-401k": 78461,
         "hsa": 19668,
         "rollover-ira": 9904,
         "roth-ira": 78977
@@ -2307,7 +2307,7 @@
         {
           "kind": "rmd",
           "account": "fid-401k",
-          "amount": 59280
+          "amount": 59440
         },
         {
           "kind": "rmd",
@@ -2317,27 +2317,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 55862
+          "amount": 55637
         }
       ],
       "taxes": {
-        "ordinary": 17952,
+        "ordinary": 17893,
         "ltcg": 0,
         "penalty": 0,
-        "state": 9587,
+        "state": 9581,
         "payroll": 0,
         "taxable_social_security": 66225,
-        "ordinary_taxable": 157652,
+        "ordinary_taxable": 157216,
         "gains": 0,
-        "magi": 220371,
-        "total": 27539
+        "magi": 220306,
+        "total": 27474
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 1267271,
+        "fid-401k": 1271073,
         "hsa": 413019,
         "pension-dc": 0,
         "rollover-ira": 198989,
@@ -2345,11 +2345,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 1466260,
+        "deferred": 1470062,
         "roth": 1395255,
         "hsa": 413019
       },
-      "net_worth": 3274534
+      "net_worth": 3278336
     },
     {
       "year": 2054,
@@ -2375,14 +2375,14 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 69491,
+      "rmds": 69671,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 118574,
+        "fid-401k": 118508,
         "rollover-ira": 9431
       },
       "growth": {
-        "fid-401k": 76036,
+        "fid-401k": 76264,
         "hsa": 20651,
         "rollover-ira": 9949,
         "roth-ira": 83715
@@ -2391,7 +2391,7 @@
         {
           "kind": "rmd",
           "account": "fid-401k",
-          "amount": 60060
+          "amount": 60240
         },
         {
           "kind": "rmd",
@@ -2401,27 +2401,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 58514
+          "amount": 58268
         }
       ],
       "taxes": {
-        "ordinary": 18402,
+        "ordinary": 18341,
         "ltcg": 0,
         "penalty": 0,
-        "state": 9831,
+        "state": 9826,
         "payroll": 0,
         "taxable_social_security": 67881,
-        "ordinary_taxable": 161599,
+        "ordinary_taxable": 161153,
         "gains": 0,
-        "magi": 225886,
-        "total": 28233
+        "magi": 225820,
+        "total": 28167
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 1224733,
+        "fid-401k": 1228829,
         "hsa": 433670,
         "pension-dc": 0,
         "rollover-ira": 199507,
@@ -2429,11 +2429,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 1424240,
+        "deferred": 1428336,
         "roth": 1478970,
         "hsa": 433670
       },
-      "net_worth": 3336880
+      "net_worth": 3340976
     },
     {
       "year": 2055,
@@ -2459,14 +2459,14 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 70507,
+      "rmds": 70710,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 122084,
+        "fid-401k": 122016,
         "rollover-ira": 9877
       },
       "growth": {
-        "fid-401k": 73484,
+        "fid-401k": 73730,
         "hsa": 21684,
         "rollover-ira": 9975,
         "roth-ira": 88738
@@ -2475,7 +2475,7 @@
         {
           "kind": "rmd",
           "account": "fid-401k",
-          "amount": 60630
+          "amount": 60833
         },
         {
           "kind": "rmd",
@@ -2485,27 +2485,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 61454
+          "amount": 61183
         }
       ],
       "taxes": {
-        "ordinary": 18862,
+        "ordinary": 18800,
         "ltcg": 0,
         "penalty": 0,
-        "state": 10082,
+        "state": 10076,
         "payroll": 0,
         "taxable_social_security": 69578,
-        "ordinary_taxable": 165645,
+        "ordinary_taxable": 165187,
         "gains": 0,
-        "magi": 231539,
-        "total": 28944
+        "magi": 231471,
+        "total": 28876
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 1176133,
+        "fid-401k": 1180543,
         "hsa": 455354,
         "pension-dc": 0,
         "rollover-ira": 199605,
@@ -2513,11 +2513,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 1375738,
+        "deferred": 1380148,
         "roth": 1567708,
         "hsa": 455354
       },
-      "net_worth": 3398800
+      "net_worth": 3403210
     },
     {
       "year": 2056,
@@ -2542,14 +2542,14 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 70914,
+      "rmds": 71142,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 85062,
+        "fid-401k": 84999,
         "rollover-ira": 10289
       },
       "growth": {
-        "fid-401k": 70568,
+        "fid-401k": 70833,
         "hsa": 22768,
         "rollover-ira": 9980,
         "roth-ira": 94062
@@ -2558,7 +2558,7 @@
         {
           "kind": "rmd",
           "account": "fid-401k",
-          "amount": 60625
+          "amount": 60853
         },
         {
           "kind": "rmd",
@@ -2568,27 +2568,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 24437
+          "amount": 24146
         }
       ],
       "taxes": {
-        "ordinary": 14455,
+        "ordinary": 14392,
         "ltcg": 0,
         "penalty": 0,
         "state": 6018,
         "payroll": 0,
         "taxable_social_security": 71318,
-        "ordinary_taxable": 129127,
+        "ordinary_taxable": 128665,
         "gains": 0,
-        "magi": 196669,
-        "total": 20473
+        "magi": 196606,
+        "total": 20410
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 1161639,
+        "fid-401k": 1166377,
         "hsa": 478122,
         "pension-dc": 0,
         "rollover-ira": 199296,
@@ -2596,11 +2596,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 1360935,
+        "deferred": 1365673,
         "roth": 1661770,
         "hsa": 478122
       },
-      "net_worth": 3500827
+      "net_worth": 3505565
     },
     {
       "year": 2057,
@@ -2625,14 +2625,14 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 73564,
+      "rmds": 73820,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 89127,
+        "fid-401k": 89063,
         "rollover-ira": 10773
       },
       "growth": {
-        "fid-401k": 69698,
+        "fid-401k": 69983,
         "hsa": 23906,
         "rollover-ira": 9965,
         "roth-ira": 99706
@@ -2641,7 +2641,7 @@
         {
           "kind": "rmd",
           "account": "fid-401k",
-          "amount": 62791
+          "amount": 63047
         },
         {
           "kind": "rmd",
@@ -2651,27 +2651,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 26336
+          "amount": 26016
         }
       ],
       "taxes": {
-        "ordinary": 14986,
+        "ordinary": 14922,
         "ltcg": 0,
         "penalty": 0,
         "state": 7413,
         "payroll": 0,
         "taxable_social_security": 73100,
-        "ordinary_taxable": 133770,
+        "ordinary_taxable": 133297,
         "gains": 0,
-        "magi": 203000,
-        "total": 22399
+        "magi": 202936,
+        "total": 22335
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 1142210,
+        "fid-401k": 1147297,
         "hsa": 502028,
         "pension-dc": 0,
         "rollover-ira": 198488,
@@ -2679,11 +2679,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 1340698,
+        "deferred": 1345785,
         "roth": 1761476,
         "hsa": 502028
       },
-      "net_worth": 3604202
+      "net_worth": 3609289
     },
     {
       "year": 2058,
@@ -2708,14 +2708,14 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 75746,
+      "rmds": 76033,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 91938,
+        "fid-401k": 91872,
         "rollover-ira": 11214
       },
       "growth": {
-        "fid-401k": 68533,
+        "fid-401k": 68838,
         "hsa": 25101,
         "rollover-ira": 9924,
         "roth-ira": 105689
@@ -2724,7 +2724,7 @@
         {
           "kind": "rmd",
           "account": "fid-401k",
-          "amount": 64532
+          "amount": 64819
         },
         {
           "kind": "rmd",
@@ -2734,27 +2734,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 27406
+          "amount": 27053
         }
       ],
       "taxes": {
-        "ordinary": 15361,
+        "ordinary": 15295,
         "ltcg": 0,
         "penalty": 0,
         "state": 7603,
         "payroll": 0,
         "taxable_social_security": 74928,
-        "ordinary_taxable": 137119,
+        "ordinary_taxable": 136634,
         "gains": 0,
-        "magi": 208080,
-        "total": 22964
+        "magi": 208014,
+        "total": 22898
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 1118805,
+        "fid-401k": 1124263,
         "hsa": 527129,
         "pension-dc": 0,
         "rollover-ira": 197198,
@@ -2762,11 +2762,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 1316003,
+        "deferred": 1321461,
         "roth": 1867165,
         "hsa": 527129
       },
-      "net_worth": 3710297
+      "net_worth": 3715755
     },
     {
       "year": 2059,
@@ -2791,14 +2791,14 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 78334,
+      "rmds": 78658,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 94749,
+        "fid-401k": 94681,
         "rollover-ira": 11738
       },
       "growth": {
-        "fid-401k": 67128,
+        "fid-401k": 67456,
         "hsa": 26356,
         "rollover-ira": 9860,
         "roth-ira": 112030
@@ -2807,7 +2807,7 @@
         {
           "kind": "rmd",
           "account": "fid-401k",
-          "amount": 66596
+          "amount": 66920
         },
         {
           "kind": "rmd",
@@ -2817,27 +2817,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 28153
+          "amount": 27761
         }
       ],
       "taxes": {
-        "ordinary": 15746,
+        "ordinary": 15678,
         "ltcg": 0,
         "penalty": 0,
         "state": 7798,
         "payroll": 0,
         "taxable_social_security": 76801,
-        "ordinary_taxable": 140553,
+        "ordinary_taxable": 140055,
         "gains": 0,
-        "magi": 213288,
-        "total": 23544
+        "magi": 213220,
+        "total": 23476
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 1091184,
+        "fid-401k": 1097038,
         "hsa": 553485,
         "pension-dc": 0,
         "rollover-ira": 195320,
@@ -2845,11 +2845,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 1286504,
+        "deferred": 1292358,
         "roth": 1979195,
         "hsa": 553485
       },
-      "net_worth": 3819184
+      "net_worth": 3825038
     },
     {
       "year": 2060,
@@ -2874,14 +2874,14 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 80407,
+      "rmds": 80773,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 97696,
+        "fid-401k": 97627,
         "rollover-ira": 12208
       },
       "growth": {
-        "fid-401k": 65471,
+        "fid-401k": 65822,
         "hsa": 27674,
         "rollover-ira": 9766,
         "roth-ira": 118752
@@ -2890,7 +2890,7 @@
         {
           "kind": "rmd",
           "account": "fid-401k",
-          "amount": 68199
+          "amount": 68565
         },
         {
           "kind": "rmd",
@@ -2900,27 +2900,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 29497
+          "amount": 29062
         }
       ],
       "taxes": {
-        "ordinary": 16140,
+        "ordinary": 16071,
         "ltcg": 0,
         "penalty": 0,
         "state": 7998,
         "payroll": 0,
         "taxable_social_security": 78721,
-        "ordinary_taxable": 144072,
+        "ordinary_taxable": 143562,
         "gains": 0,
-        "magi": 218625,
-        "total": 24138
+        "magi": 218556,
+        "total": 24069
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 1058959,
+        "fid-401k": 1065233,
         "hsa": 581159,
         "pension-dc": 0,
         "rollover-ira": 192878,
@@ -2928,11 +2928,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 1251837,
+        "deferred": 1258111,
         "roth": 2097947,
         "hsa": 581159
       },
-      "net_worth": 3930943
+      "net_worth": 3937217
     },
     {
       "year": 2061,
@@ -2957,14 +2957,14 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 82357,
+      "rmds": 82770,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 100718,
+        "fid-401k": 100647,
         "rollover-ira": 12689
       },
       "growth": {
-        "fid-401k": 63538,
+        "fid-401k": 63914,
         "hsa": 29058,
         "rollover-ira": 9644,
         "roth-ira": 125877
@@ -2973,7 +2973,7 @@
         {
           "kind": "rmd",
           "account": "fid-401k",
-          "amount": 69668
+          "amount": 70081
         },
         {
           "kind": "rmd",
@@ -2983,27 +2983,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 31050
+          "amount": 30566
         }
       ],
       "taxes": {
-        "ordinary": 16544,
+        "ordinary": 16473,
         "ltcg": 0,
         "penalty": 0,
         "state": 8203,
         "payroll": 0,
         "taxable_social_security": 80689,
-        "ordinary_taxable": 147679,
+        "ordinary_taxable": 147156,
         "gains": 0,
-        "magi": 224096,
-        "total": 24747
+        "magi": 224025,
+        "total": 24676
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 1021779,
+        "fid-401k": 1028500,
         "hsa": 610217,
         "pension-dc": 0,
         "rollover-ira": 189833,
@@ -3011,11 +3011,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 1211612,
+        "deferred": 1218333,
         "roth": 2223824,
         "hsa": 610217
       },
-      "net_worth": 4045653
+      "net_worth": 4052374
     },
     {
       "year": 2062,
@@ -3040,14 +3040,14 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 84140,
+      "rmds": 84607,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 103816,
+        "fid-401k": 103743,
         "rollover-ira": 13183
       },
       "growth": {
-        "fid-401k": 61307,
+        "fid-401k": 61710,
         "hsa": 30511,
         "rollover-ira": 9492,
         "roth-ira": 133429
@@ -3056,7 +3056,7 @@
         {
           "kind": "rmd",
           "account": "fid-401k",
-          "amount": 70957
+          "amount": 71424
         },
         {
           "kind": "rmd",
@@ -3066,27 +3066,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 32859
+          "amount": 32319
         }
       ],
       "taxes": {
-        "ordinary": 16959,
+        "ordinary": 16886,
         "ltcg": 0,
         "penalty": 0,
         "state": 8413,
         "payroll": 0,
         "taxable_social_security": 82706,
-        "ordinary_taxable": 151377,
+        "ordinary_taxable": 150842,
         "gains": 0,
-        "magi": 229705,
-        "total": 25372
+        "magi": 229632,
+        "total": 25299
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 979270,
+        "fid-401k": 986467,
         "hsa": 640728,
         "pension-dc": 0,
         "rollover-ira": 186142,
@@ -3094,11 +3094,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 1165412,
+        "deferred": 1172609,
         "roth": 2357253,
         "hsa": 640728
       },
-      "net_worth": 4163393
+      "net_worth": 4170590
     },
     {
       "year": 2063,
@@ -3123,14 +3123,14 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 85067,
+      "rmds": 85592,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 107091,
+        "fid-401k": 107017,
         "rollover-ira": 13587
       },
       "growth": {
-        "fid-401k": 58756,
+        "fid-401k": 59188,
         "hsa": 32036,
         "rollover-ira": 9307,
         "roth-ira": 141435
@@ -3139,7 +3139,7 @@
         {
           "kind": "rmd",
           "account": "fid-401k",
-          "amount": 71480
+          "amount": 72005
         },
         {
           "kind": "rmd",
@@ -3149,27 +3149,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 35611
+          "amount": 35012
         }
       ],
       "taxes": {
-        "ordinary": 17383,
+        "ordinary": 17309,
         "ltcg": 0,
         "penalty": 0,
         "state": 8628,
         "payroll": 0,
         "taxable_social_security": 84774,
-        "ordinary_taxable": 155166,
+        "ordinary_taxable": 154618,
         "gains": 0,
-        "magi": 235452,
-        "total": 26011
+        "magi": 235378,
+        "total": 25937
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 930935,
+        "fid-401k": 938638,
         "hsa": 672764,
         "pension-dc": 0,
         "rollover-ira": 181862,
@@ -3177,11 +3177,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 1112797,
+        "deferred": 1120500,
         "roth": 2498688,
         "hsa": 672764
       },
-      "net_worth": 4284249
+      "net_worth": 4291952
     },
     {
       "year": 2064,
@@ -3206,14 +3206,14 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 86264,
+      "rmds": 86861,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 110352,
+        "fid-401k": 110276,
         "rollover-ira": 14098
       },
       "growth": {
-        "fid-401k": 55856,
+        "fid-401k": 56318,
         "hsa": 33638,
         "rollover-ira": 9093,
         "roth-ira": 149921
@@ -3222,7 +3222,7 @@
         {
           "kind": "rmd",
           "account": "fid-401k",
-          "amount": 72166
+          "amount": 72763
         },
         {
           "kind": "rmd",
@@ -3232,27 +3232,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 38186
+          "amount": 37513
         }
       ],
       "taxes": {
-        "ordinary": 17818,
+        "ordinary": 17742,
         "ltcg": 0,
         "penalty": 0,
         "state": 8848,
         "payroll": 0,
         "taxable_social_security": 86893,
-        "ordinary_taxable": 159050,
+        "ordinary_taxable": 158488,
         "gains": 0,
-        "magi": 241343,
-        "total": 26666
+        "magi": 241267,
+        "total": 26590
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 876439,
+        "fid-401k": 884680,
         "hsa": 706402,
         "pension-dc": 0,
         "rollover-ira": 176857,
@@ -3260,11 +3260,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 1053296,
+        "deferred": 1061537,
         "roth": 2648609,
         "hsa": 706402
       },
-      "net_worth": 4408307
+      "net_worth": 4416548
     },
     {
       "year": 2065,
@@ -3289,14 +3289,14 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 86335,
+      "rmds": 87011,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 113822,
+        "fid-401k": 113743,
         "rollover-ira": 14496
       },
       "growth": {
-        "fid-401k": 52586,
+        "fid-401k": 53081,
         "hsa": 35320,
         "rollover-ira": 8843,
         "roth-ira": 158917
@@ -3305,7 +3305,7 @@
         {
           "kind": "rmd",
           "account": "fid-401k",
-          "amount": 71839
+          "amount": 72515
         },
         {
           "kind": "rmd",
@@ -3315,27 +3315,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 41983
+          "amount": 41228
         }
       ],
       "taxes": {
-        "ordinary": 18265,
+        "ordinary": 18186,
         "ltcg": 0,
         "penalty": 0,
         "state": 9074,
         "payroll": 0,
         "taxable_social_security": 89066,
-        "ordinary_taxable": 163034,
+        "ordinary_taxable": 162456,
         "gains": 0,
-        "magi": 247384,
-        "total": 27339
+        "magi": 247305,
+        "total": 27260
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 815203,
+        "fid-401k": 824018,
         "hsa": 741722,
         "pension-dc": 0,
         "rollover-ira": 171204,
@@ -3343,11 +3343,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 986407,
+        "deferred": 995222,
         "roth": 2807526,
         "hsa": 741722
       },
-      "net_worth": 4535655
+      "net_worth": 4544470
     },
     {
       "year": 2066,
@@ -3372,14 +3372,14 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 85774,
+      "rmds": 86541,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 117394,
+        "fid-401k": 117314,
         "rollover-ira": 14887
       },
       "growth": {
-        "fid-401k": 48912,
+        "fid-401k": 49441,
         "hsa": 37086,
         "rollover-ira": 8560,
         "roth-ira": 168452
@@ -3388,7 +3388,7 @@
         {
           "kind": "rmd",
           "account": "fid-401k",
-          "amount": 70887
+          "amount": 71654
         },
         {
           "kind": "rmd",
@@ -3398,27 +3398,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 46507
+          "amount": 45660
         }
       ],
       "taxes": {
-        "ordinary": 18722,
+        "ordinary": 18642,
         "ltcg": 0,
         "penalty": 0,
         "state": 9306,
         "payroll": 0,
         "taxable_social_security": 91293,
-        "ordinary_taxable": 167115,
+        "ordinary_taxable": 166524,
         "gains": 0,
-        "magi": 253574,
-        "total": 28028
+        "magi": 253494,
+        "total": 27948
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 746721,
+        "fid-401k": 756145,
         "hsa": 778808,
         "pension-dc": 0,
         "rollover-ira": 164877,
@@ -3426,11 +3426,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 911598,
+        "deferred": 921022,
         "roth": 2975978,
         "hsa": 778808
       },
-      "net_worth": 4666384
+      "net_worth": 4675808
     },
     {
       "year": 2067,
@@ -3455,14 +3455,14 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 84407,
+      "rmds": 85279,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 121076,
+        "fid-401k": 120994,
         "rollover-ira": 15266
       },
       "growth": {
-        "fid-401k": 44803,
+        "fid-401k": 45369,
         "hsa": 38940,
         "rollover-ira": 8244,
         "roth-ira": 178559
@@ -3471,7 +3471,7 @@
         {
           "kind": "rmd",
           "account": "fid-401k",
-          "amount": 69141
+          "amount": 70013
         },
         {
           "kind": "rmd",
@@ -3481,27 +3481,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 51935
+          "amount": 50981
         }
       ],
       "taxes": {
-        "ordinary": 19190,
+        "ordinary": 19108,
         "ltcg": 0,
         "penalty": 0,
         "state": 9543,
         "payroll": 0,
         "taxable_social_security": 93575,
-        "ordinary_taxable": 171296,
+        "ordinary_taxable": 170691,
         "gains": 0,
-        "magi": 259917,
-        "total": 28733
+        "magi": 259835,
+        "total": 28651
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 670448,
+        "fid-401k": 680520,
         "hsa": 817748,
         "pension-dc": 0,
         "rollover-ira": 157855,
@@ -3509,11 +3509,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 828303,
+        "deferred": 838375,
         "roth": 3154537,
         "hsa": 817748
       },
-      "net_worth": 4800588
+      "net_worth": 4810660
     },
     {
       "year": 2068,
@@ -3538,14 +3538,14 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 82010,
+      "rmds": 83007,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 125415,
+        "fid-401k": 125322,
         "rollover-ira": 15629
       },
       "growth": {
-        "fid-401k": 40227,
+        "fid-401k": 40831,
         "hsa": 40887,
         "rollover-ira": 7893,
         "roth-ira": 189272
@@ -3554,7 +3554,7 @@
         {
           "kind": "rmd",
           "account": "fid-401k",
-          "amount": 66381
+          "amount": 67378
         },
         {
           "kind": "rmd",
@@ -3564,27 +3564,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 59034
+          "amount": 57944
         }
       ],
       "taxes": {
-        "ordinary": 19735,
+        "ordinary": 19650,
         "ltcg": 0,
         "penalty": 0,
-        "state": 10259,
+        "state": 10251,
         "payroll": 0,
         "taxable_social_security": 95914,
-        "ordinary_taxable": 176122,
+        "ordinary_taxable": 175492,
         "gains": 0,
-        "magi": 266958,
-        "total": 29994
+        "magi": 266865,
+        "total": 29901
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 585260,
+        "fid-401k": 596029,
         "hsa": 858635,
         "pension-dc": 0,
         "rollover-ira": 150119,
@@ -3592,11 +3592,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 735379,
+        "deferred": 746148,
         "roth": 3343809,
         "hsa": 858635
       },
-      "net_worth": 4937823
+      "net_worth": 4948592
     },
     {
       "year": 2069,
@@ -3621,14 +3621,14 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 77408,
+      "rmds": 78542,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 130082,
+        "fid-401k": 129987,
         "rollover-ira": 15802
       },
       "growth": {
-        "fid-401k": 35116,
+        "fid-401k": 35762,
         "hsa": 42932,
         "rollover-ira": 7506,
         "roth-ira": 200629
@@ -3637,7 +3637,7 @@
         {
           "kind": "rmd",
           "account": "fid-401k",
-          "amount": 61606
+          "amount": 62740
         },
         {
           "kind": "rmd",
@@ -3647,27 +3647,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 68476
+          "amount": 67247
         }
       ],
       "taxes": {
-        "ordinary": 20296,
+        "ordinary": 20209,
         "ltcg": 0,
         "penalty": 0,
-        "state": 11012,
+        "state": 11004,
         "payroll": 0,
         "taxable_social_security": 98312,
-        "ordinary_taxable": 181089,
+        "ordinary_taxable": 180444,
         "gains": 0,
-        "magi": 274196,
-        "total": 31308
+        "magi": 274101,
+        "total": 31213
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 490294,
+        "fid-401k": 501804,
         "hsa": 901567,
         "pension-dc": 0,
         "rollover-ira": 141823,
@@ -3675,11 +3675,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 632117,
+        "deferred": 643627,
         "roth": 3544438,
         "hsa": 901567
       },
-      "net_worth": 5078122
+      "net_worth": 5089632
     },
     {
       "year": 2070,
@@ -3704,14 +3704,14 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 71024,
+      "rmds": 72317,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 134925,
+        "fid-401k": 134828,
         "rollover-ira": 15935
       },
       "growth": {
-        "fid-401k": 29418,
+        "fid-401k": 30108,
         "hsa": 45078,
         "rollover-ira": 7091,
         "roth-ira": 212666
@@ -3720,7 +3720,7 @@
         {
           "kind": "rmd",
           "account": "fid-401k",
-          "amount": 55089
+          "amount": 56382
         },
         {
           "kind": "rmd",
@@ -3730,27 +3730,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 79836
+          "amount": 78446
         }
       ],
       "taxes": {
-        "ordinary": 20873,
+        "ordinary": 20784,
         "ltcg": 0,
         "penalty": 0,
-        "state": 11796,
+        "state": 11788,
         "payroll": 0,
         "taxable_social_security": 100769,
-        "ordinary_taxable": 186194,
+        "ordinary_taxable": 185534,
         "gains": 0,
-        "magi": 281629,
-        "total": 32669
+        "magi": 281532,
+        "total": 32572
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 384787,
+        "fid-401k": 397084,
         "hsa": 946645,
         "pension-dc": 0,
         "rollover-ira": 132979,
@@ -3758,11 +3758,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 517766,
+        "deferred": 530063,
         "roth": 3757104,
         "hsa": 946645
       },
-      "net_worth": 5221515
+      "net_worth": 5233812
     },
     {
       "year": 2071,
@@ -3787,14 +3787,14 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 61639,
+      "rmds": 63103,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 139556,
+        "fid-401k": 139455,
         "rollover-ira": 15831
       },
       "growth": {
-        "fid-401k": 23087,
+        "fid-401k": 23825,
         "hsa": 47332,
         "rollover-ira": 6649,
         "roth-ira": 225426
@@ -3803,7 +3803,7 @@
         {
           "kind": "rmd",
           "account": "fid-401k",
-          "amount": 45808
+          "amount": 47272
         },
         {
           "kind": "rmd",
@@ -3813,27 +3813,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 93748
+          "amount": 92183
         }
       ],
       "taxes": {
-        "ordinary": 21396,
+        "ordinary": 21304,
         "ltcg": 0,
         "penalty": 0,
-        "state": 12096,
+        "state": 12087,
         "payroll": 0,
         "taxable_social_security": 103289,
-        "ordinary_taxable": 190856,
+        "ordinary_taxable": 190177,
         "gains": 0,
-        "magi": 288676,
-        "total": 33492
+        "magi": 288575,
+        "total": 33391
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 268318,
+        "fid-401k": 281454,
         "hsa": 993977,
         "pension-dc": 0,
         "rollover-ira": 123797,
@@ -3841,11 +3841,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 392115,
+        "deferred": 405251,
         "roth": 3982530,
         "hsa": 993977
       },
-      "net_worth": 5368622
+      "net_worth": 5381758
     },
     {
       "year": 2072,
@@ -3870,14 +3870,14 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 50271,
+      "rmds": 51955,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 144759,
+        "fid-401k": 144655,
         "rollover-ira": 15871
       },
       "growth": {
-        "fid-401k": 16099,
+        "fid-401k": 16887,
         "hsa": 49699,
         "rollover-ira": 6190,
         "roth-ira": 238952
@@ -3886,7 +3886,7 @@
         {
           "kind": "rmd",
           "account": "fid-401k",
-          "amount": 34400
+          "amount": 36084
         },
         {
           "kind": "rmd",
@@ -3896,27 +3896,27 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 110359
+          "amount": 108571
         }
       ],
       "taxes": {
-        "ordinary": 22004,
+        "ordinary": 21909,
         "ltcg": 0,
         "penalty": 0,
-        "state": 12933,
+        "state": 12924,
         "payroll": 0,
         "taxable_social_security": 105871,
-        "ordinary_taxable": 196235,
+        "ordinary_taxable": 195539,
         "gains": 0,
-        "magi": 296501,
-        "total": 34937
+        "magi": 296397,
+        "total": 34833
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 139658,
+        "fid-401k": 153686,
         "hsa": 1043676,
         "pension-dc": 0,
         "rollover-ira": 114116,
@@ -3924,11 +3924,11 @@
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 253774,
+        "deferred": 267802,
         "roth": 4221482,
         "hsa": 1043676
       },
-      "net_worth": 5518932
+      "net_worth": 5532960
     },
     {
       "year": 2073,
@@ -3953,14 +3953,14 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 34763,
+      "rmds": 36685,
       "conversions": 0,
       "withdrawals": {
-        "fid-401k": 148037,
-        "rollover-ira": 17363
+        "fid-401k": 149661,
+        "rollover-ira": 15632
       },
       "growth": {
-        "fid-401k": 8379,
+        "fid-401k": 9221,
         "hsa": 52184,
         "rollover-ira": 5706,
         "roth-ira": 253289
@@ -3969,7 +3969,7 @@
         {
           "kind": "rmd",
           "account": "fid-401k",
-          "amount": 19131
+          "amount": 21053
         },
         {
           "kind": "rmd",
@@ -3979,44 +3979,39 @@
         {
           "kind": "withdrawal",
           "account": "fid-401k",
-          "amount": 128906
-        },
-        {
-          "kind": "withdrawal",
-          "account": "rollover-ira",
-          "amount": 1731
+          "amount": 128608
         }
       ],
       "taxes": {
-        "ordinary": 22554,
+        "ordinary": 22457,
         "ltcg": 0,
         "penalty": 0,
-        "state": 13261,
+        "state": 13251,
         "payroll": 0,
         "taxable_social_security": 108518,
-        "ordinary_taxable": 201145,
+        "ordinary_taxable": 200431,
         "gains": 0,
-        "magi": 303918,
-        "total": 35815
+        "magi": 303811,
+        "total": 35708
       },
       "surplus": 0,
       "unfunded": 0,
       "balances": {
         "brokerage": 0,
         "cash": 0,
-        "fid-401k": 0,
+        "fid-401k": 13246,
         "hsa": 1095860,
         "pension-dc": 0,
-        "rollover-ira": 102459,
+        "rollover-ira": 104190,
         "roth-ira": 4474771
       },
       "class_totals": {
         "taxable": 0,
-        "deferred": 102459,
+        "deferred": 117436,
         "roth": 4474771,
         "hsa": 1095860
       },
-      "net_worth": 5673090
+      "net_worth": 5688067
     },
     {
       "year": 2074,
@@ -4041,45 +4036,57 @@
       "medicare": 0,
       "contributions_employee": 0,
       "contributions_employer": 0,
-      "rmds": 15068,
+      "rmds": 17270,
       "conversions": 0,
       "withdrawals": {
-        "rollover-ira": 107582,
-        "roth-ira": 48332
+        "fid-401k": 14041,
+        "rollover-ira": 109400,
+        "roth-ira": 35539
       },
       "growth": {
+        "fid-401k": 795,
         "hsa": 54793,
-        "rollover-ira": 5123,
+        "rollover-ira": 5210,
         "roth-ira": 268486
       },
       "actions": [
         {
           "kind": "rmd",
+          "account": "fid-401k",
+          "amount": 1948
+        },
+        {
+          "kind": "rmd",
           "account": "rollover-ira",
-          "amount": 15068
+          "amount": 15322
+        },
+        {
+          "kind": "withdrawal",
+          "account": "fid-401k",
+          "amount": 12093
         },
         {
           "kind": "withdrawal",
           "account": "rollover-ira",
-          "amount": 92514
+          "amount": 94078
         },
         {
           "kind": "withdrawal",
           "account": "roth-ira",
-          "amount": 48332
+          "amount": 35539
         }
       ],
       "taxes": {
-        "ordinary": 15594,
+        "ordinary": 17411,
         "ltcg": 0,
         "penalty": 0,
-        "state": 6746,
+        "state": 7995,
         "payroll": 0,
         "taxable_social_security": 111231,
-        "ordinary_taxable": 143471,
+        "ordinary_taxable": 158708,
         "gains": 0,
-        "magi": 248813,
-        "total": 22340
+        "magi": 264672,
+        "total": 25406
       },
       "surplus": 0,
       "unfunded": 0,
@@ -4090,15 +4097,15 @@
         "hsa": 1150653,
         "pension-dc": 0,
         "rollover-ira": 0,
-        "roth-ira": 4694925
+        "roth-ira": 4707718
       },
       "class_totals": {
         "taxable": 0,
         "deferred": 0,
-        "roth": 4694925,
+        "roth": 4707718,
         "hsa": 1150653
       },
-      "net_worth": 5845578
+      "net_worth": 5858371
     }
   ]
 }

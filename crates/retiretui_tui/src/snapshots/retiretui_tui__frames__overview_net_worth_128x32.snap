@@ -1,5 +1,6 @@
 ---
 source: crates/retiretui_tui/src/frames.rs
+assertion_line: 45
 expression: composed_frame(app)
 ---
 ╭──────────╮╭────────╮╭─────────╮╭───────╮╭──────╮                                                                              
@@ -9,18 +10,18 @@ expression: composed_frame(app)
 │ Never short                  ││ 100% of 20 markets           ││ $1.66M in 2055               ││ $1.79M                       │
 ╰──────────────────────────────╯╰──────────────────────────────╯╰──────────────────────────────╯╰──────────────────────────────╯
 ╭ Milestones ─────────────────────────────╮╭ Needs attention ───────────────────────╮╭ Could do better ────────────────────────╮
-│▏ 2032 inheritance arrives              ▲││▏ Fails from a 1968 start · 28 of 155   ││▏ jordan: convert to 10%, ends +$15k    ▲│
+│▏ 2032 inheritance arrives              ▲││▏ Fails from a 1969 start · 28 of 155   ││▏ jordan: convert to 10%, ends +$16k    ▲│
 │  2037 retire                           █││    fail                                ││  Withdraw in the order taxable, HSA,   █│
-│  2037 db-pension starts                ║││                                        ││    deferred, Roth: ends +$44k          █│
-│  2037 401k-deferral ends               ▼││                                        ││  Could spend $7,331 more a year in 90% ▼│
+│  2037 db-pension starts                ║││                                        ││    deferred, Roth: ends +$43k          █│
+│  2037 401k-deferral ends               ▼││                                        ││  Could spend $7,382 more a year in 90% ▼│
 ╰─────────────────────────────────────────╯╰────────────────────────────────────────╯╰─────────────────────────────────────────╯
 ╭ Net worth · today's dollars ───────────────────────────────────────────────╮╭ Over the plan · today's dollars ───────────────╮
 │$2.04M│              ⢀⣀⡀                                                    ││▏ Income       $3.62M                           │
-│      │           ⢀⠤⠊⠁ ⠈⠉⠒⠒⠒⠤⢄⣀⣀⣀⡀                                     ⣀⣀⣀⣀⣀││  Withdrawals  $2.34M                           │
-│      │         ⣀⠔⠁    ┊         ⠈⠉⠉⠑⠒⠒⠒⠒⠒⠒⠒⠒⠤⠤⠤⠤⠤⠤⠤⠤⠔⠒⠒⠒⠒⠒⠒⠒⠒⠉⠉⠉⠉⠉⠉⠉⠉⠉     ││  Spending     $4.68M                           │
-│      │       ⢀⠎       ┊                                                    ││  Taxes        $802k                            │
+│      │           ⢀⠤⠊⠁ ⠈⠉⠒⠒⠒⠤⢄⣀⣀⣀⡀                                   ⢀⣀⣀⣀⣀⣀⣀││  Withdrawals  $2.34M                           │
+│      │         ⣀⠔⠁    ┊         ⠈⠉⠉⠑⠒⠒⠒⠒⠒⠒⠒⠒⠤⠤⠤⠤⠤⠤⠤⠤⠔⠒⠒⠒⠒⠒⠒⠒⠉⠉⠉⠉⠉⠉⠉⠉⠁      ││  Spending     $4.68M                           │
+│      │       ⢀⠎       ┊                                                    ││  Taxes        $801k                            │
 │      │     ⢀⠤⠊        ┊                                                    ││  Converted    $330k                            │
-│      │   ⡠⠔⠁          ┊                                                    ││  Required     $747k                            │
+│      │   ⡠⠔⠁          ┊                                                    ││  Required     $753k                            │
 │      │⡠⠔⠉             ┊                                                    ││  Medicare     $0                               │
 │      │                ┊                                                    ││  salary 46% · Social Security 36% · pension 16%│
 │      │                ┊                                                    ││  · other 3%                                    │

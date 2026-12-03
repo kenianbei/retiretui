@@ -1,22 +1,23 @@
 ---
 source: crates/retiretui_tui/src/frames.rs
+assertion_line: 45
 expression: composed_frame(app)
 ---
 ╭──────────╮╭────────╮╭─────────╮╭───────╮╭──────╮                                                                              
 │1 Overview││2 Ledger││3 Compare││4 Tools││5 Plan│                                                                  plan.toml ● 
 ╯          ╰┴────────┴┴─────────┴┴───────┴┴──────┴──────────────────────────────────────────────────────────────────────────────
 ╭ Money lasts ─────────────────╮╭ Success ─────────────────────╮╭ Lowest after retiring ───────╮╭ Ends with ───────────────────╮
-│ Through 2040                 ││ 0% of 20 markets             ││ $33k in 2044                 ││ $33k                         │
+│ Through 2040                 ││ 0% of 20 markets             ││ $33k in 2045                 ││ $33k                         │
 ╰──────────────────────────────╯╰──────────────────────────────╯╰──────────────────────────────╯╰──────────────────────────────╯
 ╭ Milestones ─────────────────────────────╮╭ Needs attention ───────────────────────╮╭ Could do better ────────────────────────╮
-│▏ 2045 Medicare · me                     ││▏ Runs short from 2041: $818k of       ▲││▏ Withdrawal order as planned is best    │
+│▏ 2045 Medicare · me                     ││▏ Runs short from 2041: $819k of       ▲││▏ Withdrawal order as planned is best    │
 │                                         ││    spending the money cannot cover    █││  Spend $25k less a year to last in 90%  │
 │                                         ││  Fails from a 1973 start · 155 of 155 █││    of markets                           │
 │                                         ││    fail                               ▼││                                         │
 ╰─────────────────────────────────────────╯╰────────────────────────────────────────╯╰─────────────────────────────────────────╯
 ╭ Balances by tax treatment · today's dollars ───────────────────────────────╮╭ Over the plan · today's dollars ───────────────╮
 │$326k│⣀                                          ┊                          ││▏ Income       $1.50M                           │
-│     │░⠉⠑⠒⠤⢄⣀                                    ┊                          ││  Withdrawals  $1.17M                           │
+│     │░⠉⠑⠒⠤⢄⣀                                    ┊                          ││  Withdrawals  $1.19M                           │
 │     │░░░░░░░⠉⠒⠢⠤⣀⡀                              ┊                          ││  Spending     $2.25M                           │
 │     │░░░░░░░░░░░░⠈⠑⠢⢄⣀                          ┊                          ││  Taxes        $446k                            │
 │     │░░░░░░░░░░░░░░░░░⠉⠑⠢⢄⡀                     ┊                          ││  Converted    $0                               │
@@ -27,7 +28,7 @@ expression: composed_frame(app)
 │     │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░⠙⡄ ┊                          │╰────────────────────────────────────────────────╯
 │     │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░⠘⡄┊                          │╭ Rests on ──────────────────────────────────────╮
 │     │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░⠘⡄                          ││▏ Runs through   2050 · to age 70               │
-│     │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░⠘⠒⠒⠒⠒⠒⠒⠒⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤⠤││  Inflation      2.5%                           │
+│     │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░⠘⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒⠒││  Inflation      2.5%                           │
 │0    │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░┊░░░░░░░░░░░░░░░░░░░░░░░░░░││  Returns        stocks 6%, bonds 4%, cash 2.5% │
 │     └──────────────────────────────────────────────────────────────────────││  Filing status  Single                         │
 │  2026                                 2038 retire 2041                 2050││  Success is     Never running short            │
