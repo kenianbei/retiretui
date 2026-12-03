@@ -5,11 +5,9 @@ import {
 } from "@wasm/retiretui_wasm.js";
 import { useMemo } from "react";
 
-import { columnsFor } from "@/components/columns";
+import { gridColumns } from "@/components/columns";
 import { DataTable } from "@/components/data-table";
 import type { Basis } from "@/overview/words";
-
-const column = columnsFor<string[]>();
 
 function cellsOf(year: LadderYear, basis: Basis): string[] {
   const isToday = basis === "today";
@@ -39,15 +37,7 @@ export function Conversions({
     [option, basis],
   );
   const columns = useMemo(
-    () =>
-      headers.map((header, at) =>
-        column.display({
-          id: String(at),
-          header,
-          meta: { isNumeric: at >= 2 },
-          cell: ({ row }) => row.original[at],
-        }),
-      ),
+    () => gridColumns<string[]>(headers, (at) => at >= 2),
     [headers],
   );
   if (option.steps.length === 0) {

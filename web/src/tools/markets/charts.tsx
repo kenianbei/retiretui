@@ -10,7 +10,7 @@ import {
   YAxis,
 } from "recharts";
 import { ChartSection } from "@/components/chart-section";
-import { columnsFor } from "@/components/columns";
+import { gridColumns } from "@/components/columns";
 import { DataTable } from "@/components/data-table";
 import {
   type ChartConfig,
@@ -60,20 +60,10 @@ function Bands({ found, run }: { found: MarketRuns; run: RunRow }) {
   );
 }
 
-const byYearColumn = columnsFor<string[]>();
-
 /** Net worth at each percentile, and the share still funded, year by year. */
 const ByYear = memo(function ByYear({ table }: { table: Table }) {
   const columns = useMemo(
-    () =>
-      table.columns.map((header, at) =>
-        byYearColumn.display({
-          id: String(at),
-          header,
-          meta: { isNumeric: at > 0 },
-          cell: ({ row }) => row.original[at],
-        }),
-      ),
+    () => gridColumns<string[]>(table.columns, (at) => at > 0),
     [table],
   );
   return (

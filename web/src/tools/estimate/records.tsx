@@ -8,7 +8,7 @@ import {
 import { Ellipsis } from "lucide-react";
 import { useMemo, useState } from "react";
 
-import { columnsFor } from "@/components/columns";
+import { columnsFor, gridColumns } from "@/components/columns";
 import { DataTable } from "@/components/data-table";
 import { LabelledSelect } from "@/components/labelled-select";
 import { Button } from "@/components/ui/button";
@@ -54,18 +54,13 @@ export function BehindTable({
   acts: RecordActs;
 }) {
   const columns = useMemo(() => {
-    const column = columnsFor<string[]>();
-    const cells = behind.columns.map((header, at) =>
-      column.display({
-        id: String(at),
-        header,
-        meta: { isNumeric: at === behind.columns.length - 1 },
-        cell: ({ row }) => row.original[at],
-      }),
+    const cells = gridColumns<string[]>(
+      behind.columns,
+      (at) => at === behind.columns.length - 1,
     );
     const isIgnored = behind.ignored;
     if (isIgnored === null) return cells;
-    const menu = column.display({
+    const menu = columnsFor<string[]>().display({
       id: "menu",
       header: () => <span className="sr-only">Actions</span>,
       cell: ({ row }) => (

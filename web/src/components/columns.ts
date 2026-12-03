@@ -28,3 +28,19 @@ export type TableColumns<Row extends RowData> = ColumnDef<
 export function aligned(isNumeric: boolean | undefined): string {
   return isNumeric ? "text-right tabular-nums" : "text-left";
 }
+
+/** A column per header over rows of cell text, each a figure where `isNumeric` says. */
+export function gridColumns<Row extends readonly string[]>(
+  headers: readonly string[],
+  isNumeric: (at: number) => boolean,
+): TableColumns<Row> {
+  const column = columnsFor<Row>();
+  return headers.map((header, at) =>
+    column.display({
+      id: String(at),
+      header,
+      meta: { isNumeric: isNumeric(at) },
+      cell: ({ row }) => row.original[at],
+    }),
+  );
+}
