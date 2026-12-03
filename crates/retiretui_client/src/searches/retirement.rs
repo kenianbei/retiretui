@@ -293,6 +293,14 @@ mod tests {
         Plan::from_toml_str(&fewer).unwrap()
     }
 
+    /// The couple spending so much that retiring Priya early runs short.
+    fn stretched() -> Plan {
+        let (_, _, text) = named("mid-career-couple.toml").expect("the example");
+        let living = "name = \"Living expenses\"\namount = ";
+        let body = text.replace(&format!("{living}50000"), &format!("{living}95000"));
+        Plan::from_toml_str(&format!("{body}\n[market.monte_carlo]\ntrials = 40\n")).unwrap()
+    }
+
     fn found(plan: &Plan, person: &str) -> Found {
         search(
             plan,
@@ -365,23 +373,18 @@ mod tests {
 
     #[test]
     fn the_headline_names_the_earliest_ages_and_the_highlight_starts_on_one() {
-        let plan = couple();
-        let found = found(&plan, "priya");
-        let headline = found.headline();
-        let lasting = found.earliest_lasting().map(|it| it.age);
-        let sure = found.earliest_at_target().map(|it| it.age);
-        match (lasting, sure) {
-            (Some(lasting), Some(sure)) => assert_eq!(
-                headline,
-                format!("Earliest: {lasting} in the plan's own market, {sure} in 90% of markets")
-            ),
-            _ => assert!(headline.contains("no age through"), "{headline}"),
-        }
-        let leading = &found.search.ages[found.leading()];
+        let found = found(&stretched(), "priya");
+        assert_eq!(found.earliest_lasting().map(|it| it.age), Some(60));
+        assert_eq!(found.earliest_at_target().map(|it| it.age), Some(62));
         assert_eq!(
-            Some(leading.age),
-            sure.or(lasting).or(Some(found.search.ages[0].age))
+            found.headline(),
+            "Earliest: 60 in the plan's own market, 62 in 90% of markets"
         );
+        assert_eq!(found.search.ages[found.leading()].age, 62);
+        let early = found.search.ages.iter().find(|it| it.age == 55).unwrap();
+        assert!(found.cells(early, true, MoneyForm::Full)[1].starts_with("Short from "));
+        let roomy = super::tests::found(&couple(), "priya");
+        assert_eq!(roomy.leading(), 0, "every age lasts, so the first leads");
     }
 
     #[test]
