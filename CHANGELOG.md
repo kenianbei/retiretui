@@ -27,6 +27,10 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   labels on the left and figures on the right.
 - **Breaking:** in `retiretui_client`, `Estimator::new` takes nothing, and
   `Estimator::over` reads the user's patterns file.
+- 2027's federal tax figures are embedded - brackets, standard deduction, gains
+  thresholds, plan, IRA and HSA limits, and Medicare's surcharges - in place of
+  2026's grown by inflation, so projections shift slightly from 2027. The states
+  keep their 2026 figures until theirs are published.
 
 ### Removed
 
@@ -38,6 +42,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Medicare's 2026 surcharges are CMS's 2026 figures; the table held lower ones,
+  about 9% under.
 - A spending ceiling taken or written scales the plan's expenses and phases as
   they are, so a phase added or moved since the search no longer gets another's
   amount.
