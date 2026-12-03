@@ -158,22 +158,22 @@ fn irmaa_tiers_are_cliffs() {
     assert_eq!(tax::irmaa_surcharge(&params, single, 109_000, true), 0);
     assert_eq!(
         tax::irmaa_surcharge(&params, single, 109_001, true),
-        888 + 168,
+        974 + 174,
         "one dollar over buys the whole first tier"
     );
     assert_eq!(
         tax::irmaa_surcharge(&params, single, 109_001, false),
-        888,
+        974,
         "part D can be excluded"
     );
     assert_eq!(
         tax::irmaa_surcharge(&params, single, 600_000, true),
-        5_328 + 1_056,
+        5_844 + 1_092,
         "the top tier is open-ended"
     );
     assert_eq!(
         tax::irmaa_surcharge(&params, FilingStatus::MarriedJoint, 218_001, true),
-        888 + 168,
+        974 + 174,
         "married thresholds differ"
     );
 }
