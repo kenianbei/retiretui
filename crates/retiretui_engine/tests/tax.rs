@@ -123,6 +123,18 @@ fn penalty_exemption_covers_457b() {
 }
 
 #[test]
+fn iowa_deducts_the_federal_standard_deduction_in_every_table() {
+    let tables = TaxTables::embedded();
+    for year in 2026..=tables.latest_known_year().unwrap() {
+        let params = tables.params_for(year, &Inflation::constant(INFLATION));
+        assert_eq!(
+            params.states["ia"].deduction, params.deductions.standard,
+            "{year}"
+        );
+    }
+}
+
+#[test]
 fn future_years_inflate_indexed_values_only() {
     let tables = TaxTables::embedded();
     let latest = tables.latest_known_year().unwrap();
