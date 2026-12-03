@@ -13,7 +13,7 @@ use retiretui_engine::project::{Projection, Summary, project};
 use serde::Deserialize;
 
 use super::markets::{GOOD_ZONE, share};
-use super::{AGAINST_PLAN, FIGURES, option_cells};
+use super::{AGAINST_PLAN, CURRENT_PLAN, FIGURES, option_cells};
 use crate::codec::from_table;
 use crate::forms::offers::RefSource;
 use crate::forms::{FieldSpec, ToolAnswers};
@@ -49,7 +49,7 @@ pub struct Answers {
 /// The Retirement Date form's fields.
 pub const FIELDS: &[FieldSpec] = &[
     FieldSpec::refers("person", "Who retires", RefSource::Person)
-        .blank("The first person with a salary")
+        .blank("First with a salary")
         .help("The person whose retirement age is searched."),
     FieldSpec::share("success", "Target success")
         .defaults_to("90%")
@@ -163,13 +163,13 @@ impl Found {
         earliest.and_then(at).unwrap_or_default()
     }
 
-    /// The earliest ages, in a line: `Earliest: 58 in the plan's own
-    /// market, 61 in 90% of markets`.
+    /// The earliest ages, in a line: `Earliest: 58 in its own market, 61 in
+    /// 90% of markets`.
     #[must_use]
     pub fn headline(&self) -> String {
         let last = self.search.ages.last().map_or(0, |it| it.age);
         let in_share = format!("in {} of markets", rate(self.target));
-        let own = "in the plan's own market";
+        let own = "in its own market";
         match (self.earliest_lasting(), self.earliest_at_target()) {
             (Some(lasting), Some(sure)) => {
                 format!("Earliest: {} {own}, {} {in_share}", lasting.age, sure.age)
@@ -205,15 +205,15 @@ impl Found {
         })
     }
 
-    /// The plan's own row past its name, in `form`: the age it retires
-    /// them at, whether it lasts, its success, and its figures.
+    /// The plan's own row, in `form`: `Current (62)` - the age it retires
+    /// them at - whether it lasts, its success, and its figures.
     #[must_use]
     pub fn plan_cells(&self, deflated: bool, form: MoneyForm) -> Vec<String> {
         let summary = self.baseline.summary(deflated);
-        let age = self
-            .search
-            .current
-            .map_or_else(String::new, |age| age.to_string());
+        let age = self.search.current.map_or_else(
+            || CURRENT_PLAN.to_owned(),
+            |age| format!("{CURRENT_PLAN} ({age})"),
+        );
         let leading = [age, lasts(self.is_lasting, &summary), share(self.success)];
         leading
             .into_iter()
@@ -366,7 +366,7 @@ mod tests {
             other.age.to_string()
         );
         let plan_row = found.plan_cells(true, MoneyForm::Full);
-        assert_eq!(plan_row[0], "62");
+        assert_eq!(plan_row[0], "Current (62)");
         assert_eq!(
             plan_row[3], "",
             "the plan's own row sets nothing against itself"
@@ -380,7 +380,7 @@ mod tests {
         assert_eq!(found.earliest_at_target().map(|it| it.age), Some(62));
         assert_eq!(
             found.headline(),
-            "Earliest: 60 in the plan's own market, 62 in 90% of markets"
+            "Earliest: 60 in its own market, 62 in 90% of markets"
         );
         assert_eq!(found.search.ages[found.leading()].age, 62);
         let early = found.search.ages.iter().find(|it| it.age == 55).unwrap();

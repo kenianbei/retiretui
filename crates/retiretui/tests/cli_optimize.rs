@@ -479,7 +479,7 @@ fn optimize_retirement_tables_every_age_and_writes_the_earliest_at_the_target() 
     let mut lines = stdout.lines();
     assert_eq!(
         lines.next(),
-        Some("Earliest: 67 in the plan's own market, 71 in 80% of markets"),
+        Some("Earliest: 67 in its own market, 71 in 80% of markets"),
         "{stdout}"
     );
     let header = lines.nth(1).unwrap();

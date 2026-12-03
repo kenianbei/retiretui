@@ -1,0 +1,60 @@
+---
+source: crates/retiretui_tui/src/frames.rs
+assertion_line: 45
+expression: composed_frame(app)
+---
+╭──────────╮╭────────╮╭─────────╮╭───────╮╭──────╮                                                                                                                                                      
+│1 Overview││2 Ledger││3 Compare││4 Tools││5 Plan│                                                                                                                                          full.toml ● 
+┴──────────┴┴────────┴┴─────────┴╯       ╰┴──────┴──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+╭ Tools ─────────────╮╭ Ages · Earliest: 58 in its own market, 60 in 90% of markets ───────────────────────────────────────────────────────────────────────────╮╭ Search ──────────────────────────────╮
+│  Roth Conversions  ││  Retire at              Lasts Success Vs. the plan Unfunded Ends with  Taxes Medicare                                                  ││                                      │
+│  SSA Benefits      ││  Current (62)             Yes    100%                    $0    $1.79M  $801k       $0                                                  ││▏ Who retires     First with a salary │
+│  Withdrawal Order  ││  51           Short from 2041      0%      -$1.79M   $1.47M        $0  $176k       $0                                                  ││  Target success  90%, the default    │
+│  Monte Carlo       ││  52           Short from 2044      0%      -$1.79M   $1.30M        $0  $227k       $0                                                  ││                                      │
+│  Historical        ││  53           Short from 2048      0%      -$1.79M   $1.11M        $0  $261k       $0                                                  ││                                      │
+│  Spending Ceiling  ││  54           Short from 2052      0%      -$1.79M    $901k        $0  $308k       $0                                                  ││                                      │
+│▏ Retirement Date   ││  55           Short from 2057      5%      -$1.79M    $674k        $0  $360k       $0                                                  ││                                      │
+│  Spending Estimate ││  56           Short from 2064     35%      -$1.79M    $411k        $0  $420k       $0                                                  ││                                      │
+│  Tax Tables        ││  57           Short from 2072     40%      -$1.79M     $94k        $0  $487k       $0                                                  ││                                      │
+│                    ││  58                       Yes     50%      -$1.46M       $0     $330k  $497k       $0                                                  ││                                      │
+│                    ││  59                       Yes     85%      -$1.08M       $0     $706k  $556k       $0                                                  ││                                      │
+│                    ││▌ 60                       Yes     90%       -$715k       $0    $1.08M  $621k       $0                                                  ││                                      │
+│                    ││  61                       Yes     95%       -$354k       $0    $1.44M  $699k       $0                                                  ││                                      │
+│                    ││  62 (plan)                Yes    100%           $0       $0    $1.79M  $801k       $0                                                  ││                                      │
+│                    ││  63                       Yes    100%       +$362k       $0    $2.15M  $834k       $0                                                  ││                                      │
+│                    ││  64                       Yes    100%       +$586k       $0    $2.38M  $899k       $0                                                  ││                                      │
+│                    ││  65                       Yes    100%       +$777k       $0    $2.57M  $966k       $0                                                  ││                                      │
+│                    ││  66                       Yes    100%       +$940k       $0    $2.73M $1.04M       $0                                                  ││                                      │
+│                    ││  67                       Yes    100%      +$1.15M       $0    $2.94M $1.09M       $0                                                  ││                                      │
+│                    ││  68                       Yes    100%      +$1.35M       $0    $3.14M $1.14M       $0                                                  ││                                      │
+│                    ││  69                       Yes    100%      +$1.53M       $0    $3.32M $1.19M       $0                                                  ││                                      │
+│                    ││  70                       Yes    100%      +$1.71M       $0    $3.50M $1.24M       $0                                                  ││                                      │
+│                    ││  71                       Yes    100%      +$1.88M       $0    $3.67M $1.29M       $0                                                  ││                                      │
+│                    ││  72                       Yes    100%      +$1.97M       $0    $3.76M $1.34M       $0                                                  ││                                      │
+│                    ││  73                       Yes    100%      +$2.02M       $0    $3.81M $1.41M       $0                                                  ││                                      │
+│                    ││  74                       Yes    100%      +$2.11M       $0    $3.90M $1.46M       $0                                                  ││                                      │
+│                    ││  75                       Yes    100%      +$2.20M       $0    $3.99M $1.50M       $0                                                  ││                                      │
+│                    ││                                                                                                                                        ││                                      │
+│                    ││                                                                                                                                        ││                                      │
+│                    ││                                                                                                                                        ││                                      │
+│                    ││                                                                                                                                        ││                                      │
+│                    ││                                                                                                                                        ││                                      │
+│                    ││                                                                                                                                        ││                                      │
+│                    ││                                                                                                                                        ││                                      │
+│                    ││                                                                                                                                        ││                                      │
+│                    ││                                                                                                                                        ││                                      │
+│                    ││                                                                                                                                        ││                                      │
+│                    ││                                                                                                                                        ││                                      │
+│                    ││                                                                                                                                        ││                                      │
+│                    ││                                                                                                                                        ││                                      │
+│                    ││                                                                                                                                        ││                                      │
+│                    ││                                                                                                                                        ││                                      │
+│                    ││                                                                                                                                        ││                                      │
+│                    ││                                                                                                                                        ││                                      │
+│                    ││                                                                                                                                        ││                                      │
+│                    ││                                                                                                                                        ││                                      │
+│                    ││                                                                                                                                        ││                                      │
+│                    ││                                                                                                                                        ││                                      │
+│                    │╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯╰──────────────────────────────────────╯
+╰────────────────────╯⏎ takes retiring at the highlighted age into the plan, after asking; w writes it as a scenario.                                                                                   
+ ↑↓ age  ⏎ take  ⇥ pane  w write  t take  ctrl-s save  r reload  q quit  ctrl-↓ tab  n dollars                                                                                       : commands  ? help

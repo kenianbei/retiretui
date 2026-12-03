@@ -13,9 +13,9 @@ expression: composed_frame(app)
 │  Monte Carlo       ││▌ In 90% of markets    $112k    +7%     90%       $0    $1.05M $738k       $0                           │
 │  Historical        │╰────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 │▏ Spending Ceiling  │╭ Expenses ──────────────────────────────────────────────────────╮╭ Target ──────────────────────────────╮
-│  Spending Estimate ││  Expense       Now At the ceiling                              ││                                      │
-│  Tax Tables        ││▏ living    $90,000        $96,328                              ││▏ Target success  90%, the default    │
-│                    ││  travel    $15,000        $16,054                              ││                                      │
+│  Retirement Date   ││  Expense       Now At the ceiling                              ││                                      │
+│  Spending Estimate ││▏ living    $90,000        $96,328                              ││▏ Target success  90%, the default    │
+│  Tax Tables        ││  travel    $15,000        $16,054                              ││                                      │
 │                    ││                                                                ││                                      │
 │                    ││                                                                ││                                      │
 │                    ││                                                                ││                                      │

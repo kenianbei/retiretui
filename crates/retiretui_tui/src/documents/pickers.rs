@@ -101,6 +101,7 @@ pub struct Pickers {
     pub claims: FilePick,
     pub order: FilePick,
     pub spending: FilePick,
+    pub retirement: FilePick,
     new_plan: FilePick,
     /// The Social Security statement to record on a person.
     pub earnings: FilePick,
@@ -136,6 +137,7 @@ pub fn register(world: &mut World) {
         claims: overlay(world, tools::claims::write_overlay),
         order: overlay(world, tools::orders::write_overlay),
         spending: overlay(world, tools::spending::write_overlay),
+        retirement: overlay(world, tools::retirement::write_overlay),
         new_plan: writing(world, "New plan as", setup::write_new, SAVE_OVER),
         earnings: FilePick {
             title: "Import earnings from",
