@@ -330,9 +330,9 @@ numbers:
 - `name` (string, optional) - what the event is shown as; defaults to the id.
 - `trigger` (trigger, required) - when the event fires.
 
-The event a person's salaries `end` on is their retirement: `optimize_retirement`
-moves it to each age they could retire at, and whatever else names it moves
-with it.
+The event a person's salaries `end` on is their retirement:
+`optimize_retirement` moves it to each age they could retire at, and whatever
+else names it moves with it.
 
 ## [[transfers]]
 
