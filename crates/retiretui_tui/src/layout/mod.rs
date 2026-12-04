@@ -3,19 +3,22 @@
 //! `Val::Em` a cell's width - one pixel each in the terminal, and a font's
 //! line height and advance width in a window - so a pixel is named nowhere.
 
-use bevy_app::{App, Startup, Update};
+use bevy_app::{App, PostUpdate, Startup, Update};
 use bevy_ecs::change_detection::{DetectChanges, DetectChangesMut};
 use bevy_ecs::hierarchy::ChildOf;
 use bevy_ecs::prelude::{
-    Bundle, Changed, Commands, Component, Entity, IntoScheduleConfigs, Mut, Query, Ref, Res,
-    Resource,
+    Bundle, Changed, Commands, Component, Entity, Has, IntoScheduleConfigs, Mut, Query, Ref, Res,
+    Resource, SystemSet,
 };
-use bevy_ui::{ComputedNode, Display, FlexDirection, JustifyContent, Node, Val};
+use bevy_ui::{
+    ComputedNode, ComputedUiTargetCamera, Display, FlexDirection, JustifyContent, Node, UiSystems,
+    Val,
+};
 use plurimus::bui::ComputedNodeRect;
 use plurimus::core::ratatui_core::layout::{Position, Rect};
 use plurimus::core::ratatui_core::style::{Modifier, Style};
 use plurimus::core::{
-    DefaultCamera, ResolvedViewport, TerminalCamera, UiArea, UiWidget, local_area,
+    CameraViewports, Hidden, TerminalCamera, UiArea, UiWidget, local_area, resolve_area,
 };
 use plurimus::ui::{
     ComputedWidgetArea, ScrollArea, ScrollOffset, UiStyle, apply_offset, max_offset,
@@ -76,7 +79,14 @@ pub struct Body;
 #[derive(Component, Debug)]
 pub struct HintRow;
 
+/// Where each skin places its widgets at their nodes, after layout; what
+/// reads a widget's computed area that frame runs after it.
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct Placed;
+
 pub fn plugin(app: &mut App) {
+    app.register_required_components::<UiWidget, ComputedWidgetArea>();
+    app.configure_sets(PostUpdate, Placed.after(UiSystems::PostLayout));
     app.init_resource::<ChromeRows>();
     app.add_plugins(cursor::plugin);
     app.add_systems(Startup, spawn_frame);
@@ -301,27 +311,52 @@ pub fn spawn_frame(mut commands: Commands) {
     commands.spawn((HintRow, fixed(f32::from(HINT_ROWS)), text(), ChildOf(root)));
 }
 
-/// Layout speaks in screen cells and `UiArea::Fixed` in camera-local ones.
-pub(crate) fn sync_areas(
-    default_camera: Res<DefaultCamera>,
-    cameras: Query<&ResolvedViewport>,
-    mut widgets: Query<(&ComputedNodeRect, &mut UiArea), Changed<ComputedNodeRect>>,
-) {
-    let Some(viewport) = default_viewport(*default_camera, &cameras) else {
-        return;
+/// A widget whose node lies at `rect` on screen, against its camera's
+/// `viewport`: its `UiArea`, camera-local, and the `ComputedWidgetArea` that
+/// area resolves to on screen - nothing while it is hidden, as plurimus's own
+/// resolution next frame would give.
+pub(crate) fn place(rect: Rect, viewport: Rect, is_hidden: bool) -> (UiArea, ComputedWidgetArea) {
+    let area = UiArea::Fixed(local_area(rect, viewport));
+    let computed = if is_hidden {
+        Rect::ZERO
+    } else {
+        resolve_area(area, viewport)
     };
-    for (node, mut area) in &mut widgets {
-        area.set_if_neq(UiArea::Fixed(local_area(node.visible, viewport)));
+    (area, ComputedWidgetArea(computed))
+}
+
+/// Writes what [`place`] gave in one pass, so whatever reads a widget's
+/// computed area after [`Placed`] reads this frame's; a node that draws no
+/// widget has no computed area to write.
+pub(crate) fn write_place(
+    (area, computed): (UiArea, ComputedWidgetArea),
+    mut held: Mut<UiArea>,
+    held_computed: Option<Mut<ComputedWidgetArea>>,
+) {
+    held.set_if_neq(area);
+    if let Some(mut held_computed) = held_computed {
+        held_computed.set_if_neq(computed);
     }
 }
 
-/// The cells the default camera draws into, once it has resolved them.
-pub(crate) fn default_viewport(
-    default_camera: DefaultCamera,
-    cameras: &Query<&ResolvedViewport>,
-) -> Option<Rect> {
-    let camera = default_camera.0?;
-    cameras.get(camera).ok().map(|resolved| resolved.0)
+/// Places each widget where its node was laid out this frame, against the
+/// camera the node is laid out through.
+pub(crate) fn sync_areas(
+    cameras: CameraViewports,
+    mut widgets: Query<
+        (
+            (&ComputedNodeRect, &ComputedUiTargetCamera, Has<Hidden>),
+            (&mut UiArea, Option<&mut ComputedWidgetArea>),
+        ),
+        Changed<ComputedNodeRect>,
+    >,
+) {
+    for ((node, camera, is_hidden), (area, computed)) in &mut widgets {
+        let Some(viewport) = cameras.of(camera.get()) else {
+            continue;
+        };
+        write_place(place(node.visible, viewport, is_hidden), area, computed);
+    }
 }
 
 #[cfg(test)]
@@ -330,6 +365,48 @@ mod tests {
     use plurimus::bui::bevy_text::{EmSize, RemSize};
 
     use super::*;
+
+    #[test]
+    fn a_hidden_widget_keeps_its_area_and_computes_nothing() {
+        let viewport = Rect::new(6, 0, 6, 2);
+        let (area, hidden) = place(Rect::new(8, 1, 3, 1), viewport, true);
+        assert_eq!(
+            area,
+            UiArea::Fixed(Rect::new(2, 1, 3, 1)),
+            "kept for when it shows"
+        );
+        assert_eq!(hidden, ComputedWidgetArea(Rect::ZERO));
+    }
+
+    #[test]
+    fn a_widget_is_placed_against_its_node_s_camera_the_frame_it_is_laid_out() {
+        let mut app = crate::support::headless_app(crate::support::SIZE);
+        let world = app.world_mut();
+        let right = Rect::new(6, 0, 6, 2);
+        let behind = plurimus::core::bevy_camera::Camera {
+            order: 1,
+            ..plurimus::core::bevy_camera::Camera::default()
+        };
+        let camera = world.spawn((TerminalCamera::Fixed(right), behind)).id();
+        let widget = world
+            .spawn((
+                sized(3.0, 1.0),
+                placed(),
+                UiWidget::default(),
+                bevy_ui::UiTargetCamera(camera),
+            ))
+            .id();
+        app.update();
+        let world = app.world();
+        let area = world.get::<UiArea>(widget).copied();
+        assert_eq!(area, Some(UiArea::Fixed(Rect::new(0, 0, 3, 1))));
+        let computed = world.get::<ComputedWidgetArea>(widget).copied();
+        assert_eq!(
+            computed,
+            Some(ComputedWidgetArea(Rect::new(6, 0, 3, 1))),
+            "on screen, after the one frame that laid it out"
+        );
+    }
 
     #[test]
     fn a_node_s_cells_are_its_logical_size_over_its_em_and_rem() {
