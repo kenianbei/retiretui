@@ -123,15 +123,18 @@ depends on UI.
   expense not marked essential scaled alike, its phases with it, up from what
   the plan states or down from it, until the plan no longer succeeds in its own
   market or in a target share of its random markets, as the market runs count
-  success, every candidate walked through the same markets; beside the claim
-  search, a person's benefit is estimated at the ages that frame the choice, by
-  projection; each search emits its answer as the scenario overlay that makes
-  the plan into the plan with it taken. Each projected row also records the
-  actions the engine executed - transfers, RMDs, contributions, conversion
-  steps, funding withdrawals, the surplus swept - with post-clamp nominal
-  amounts, what each account grew and what each expense spent, so every surface
-  can answer "what do I actually do this year" and where every account's money
-  went without re-deriving execution. `market` makes the markets a plan is
+  success, every candidate walked through the same markets - and each whole age
+  one person could retire at, from theirs in the first year through 75, the
+  event their salaries end on moved to it and whatever names it with it, each
+  age walked through the plan's own market and the same random markets; beside
+  the claim search, a person's benefit is estimated at the ages that frame the
+  choice, by projection; each search emits its answer as the scenario overlay
+  that makes the plan into the plan with it taken. Each projected row also
+  records the actions the engine executed - transfers, RMDs, contributions,
+  conversion steps, funding withdrawals, the surplus swept - with post-clamp
+  nominal amounts, what each account grew and what each expense spent, so every
+  surface can answer "what do I actually do this year" and where every account's
+  money went without re-deriving execution. `market` makes the markets a plan is
   walked through - correlated draws from the plan's `[market]` assumptions on a
   seeded generator of the engine's own, so a saved seed draws the same markets,
   historical years bootstrapped in blocks, or history replayed from a start year -
@@ -210,29 +213,31 @@ depends on UI.
   market a run went through as an address keeps it and as it is named, and the
   spending ceiling's: the target share it is held to, each ceiling against the
   plan with the expenses it scales, and what the one at the target comes to
-  beside what the plan spends - and what can be done for a person beside the
-  claim search, each edit said and refused in its own words; what the Overview
-  says of a plan as a whole - how long its money lasts and where it first runs
-  short, the lowest its net worth falls after the last salary, what it ends
-  with, what its years add up to - income, withdrawals, spending, taxes,
-  conversions, required distributions and Medicare's surcharges, each with what
-  it is made of and the page, tool or year it leads to - what it rests on, each
-  assumption at the field it is edited at, the charts it turns through and the
-  lines each draws - the treatments it holds stacked taxable first, then net
-  worth - and what the market runs' bands are called, each as every surface keys
-  it, and what it lists - the draft's issues, the years the plan pays Medicare's
-  surcharges, the contributions it could not make as stated, a benefit estimated
-  without its record, an amount too large to be likely, and the plan's
-  milestones - each row led by its year or the item behind it, the worst
-  historical start the plan does not survive with how many do not, and a year's
-  actions and warnings in either dollar basis; what plans compared side by side
-  are said in - each one's figures, or its differences from a baseline's, a
-  metric year by year, and what one changes of another; a year's tax tables as a
-  plan's projection applies them - for its filing status and the state it lives
-  in that year, or any other picked, the plan's own offered first - in the words
-  its other tables are said in; and the shapes a search or a year's actions are
-  replied in as data. Where there is a machine beneath it, what that machine
-  supplies: the user's own tax tables, market history and directories.
+  beside what the plan spends, and the retirement search's: who retires, each
+  age against the plan, the earliest ages in a line and who retires with them -
+  and what can be done for a person beside the claim search, each edit said and
+  refused in its own words; what the Overview says of a plan as a whole - how
+  long its money lasts and where it first runs short, the lowest its net worth
+  falls after the last salary, what it ends with, what its years add up to -
+  income, withdrawals, spending, taxes, conversions, required distributions and
+  Medicare's surcharges, each with what it is made of and the page, tool or year
+  it leads to - what it rests on, each assumption at the field it is edited at,
+  the charts it turns through and the lines each draws - the treatments it holds
+  stacked taxable first, then net worth - and what the market runs' bands are
+  called, each as every surface keys it, and what it lists - the draft's issues,
+  the years the plan pays Medicare's surcharges, the contributions it could not
+  make as stated, a benefit estimated without its record, an amount too large to
+  be likely, and the plan's milestones - each row led by its year or the item
+  behind it, the worst historical start the plan does not survive with how many
+  do not, and a year's actions and warnings in either dollar basis; what plans
+  compared side by side are said in - each one's figures, or its differences
+  from a baseline's, a metric year by year, and what one changes of another; a
+  year's tax tables as a plan's projection applies them - for its filing status
+  and the state it lives in that year, or any other picked, the plan's own
+  offered first - in the words its other tables are said in; and the shapes a
+  search or a year's actions are replied in as data. Where there is a machine
+  beneath it, what that machine supplies: the user's own tax tables, market
+  history and directories.
 - `retiretui_tui` - the interactive planner described under `tui` below, as a
   library over the client and above whatever backend draws it, mapping each
   editing domain to its page. It runs each search beside the frames: on a thread
@@ -275,136 +280,140 @@ depends on UI.
   conversion ladder as a scenario overlay, ranks every claim age for the
   household's computed Social Security benefits and writes the best, ranks the
   orders the plan can withdraw in and writes the best, or finds the most the
-  plan could spend and writes the ceiling at the target share; `monte-carlo` and
-  `historical` run the plan through random markets or every historical start
-  year and report the share it survives, their settings the plan's and
-  overridable by flag; `import-earnings` records a statement's earnings on a
-  person and writes the plan back canonically, the one CLI command that rewrites
-  a plan file; `estimate` proposes the plan's expenses from a bank's exports and
-  writes them applied as a scenario overlay, or lists the records behind a
-  category, some payee's words, the unnamed or the ignored with what sorted
-  each, its rules the user's own beside any file it is given; `tui` opens the
-  interactive planner in the terminal - a plurimus (Bevy-in-the-terminal) app
-  shaped like a desktop one, driven by keyboard or pointer: a row of bordered
-  tabs naming the five places to be, the page one of them shows, and a row
-  naming the keys in reach. A tab is selected by its own digit, by the pointer,
-  or by stepping the row; three open a page of their own and the last two each
-  hold a group of pages - the tools that act on the plan as a whole, and the
-  plan's editing domains - a sidebar naming the group's pages beside whichever
-  is on show: the sidebar's cursor and the page are one fact, whichever of them
-  moves, and a grouped tab comes back to the page last shown through it. It
-  opens on a plan, a scenario, or a directory - the working directory by default -
-  and holds one document at a time: a command opens another or saves the draft
-  under another name, each through one file picker - a path field over the
-  directory it names, opened on the workspace, the directory beside the document
-  or the one launched on while there is none, and listing that directory's files
-  of the kind wanted and every directory beneath or above it, so a plan anywhere
-  is reached by typing or completing its path - which takes a name no file has
-  as a new one wherever a file is to be written. Without a document there is
-  nothing to view, so the four tabs with a page behind them are drawn dead and
-  the form a new plan starts from stands over the empty shell: one of the
-  example plans, or a household's filing status, where it is in life, and each
-  person's name, birth year or date, retirement age, when they started working,
-  salary and Social Security - which anyone may leave for the engine to compute,
-  from a career at that salary, a retiree's the last they earned. Creating it
-  builds the plan the example or the answers describe, names it through the
-  picker that saves under another name, and opens it, so nothing reaches disk
-  until it is named and everything after the first answers is edited in the
-  plan's own domains. The same form stands over an open document when a new plan
-  is asked for, the document staying open beneath it and taking no key while it
-  does; alone, it lets the shell's own keys through. Each command's scope states
-  whether it runs where no page is shown - what finds a document, ends the
-  session, dresses the shell, or moves the keyboard between panes does, and the
-  rest refuse. A page is a view of the projection (an overview of the plan as a
-  whole, nothing on it chosen by a year - whether the money lasts and how
-  surely, the lowest it falls once the salaries end, when the big things happen,
-  what needs attention, what the optimizers and then the spending ceiling find
-  better, searched in the background while it is shown, the plan charted through
-  its years in one view `v` turns to the next - balances by tax treatment, net
-  worth, income against taxes, net worth through random markets - over a key
-  that reads each series out at the pointer's year, what its years add up to,
-  and what it rests on - each answer leading to the page its detail lives on,
-  and the chart, by ⏎ or a press on a year, to the Ledger; the Ledger - the
-  plan's own projection, or a market run opened from a market tool until `esc`
-  or an edit returns it - one year in the context of all of them: a table of
-  every year under one of its column sets, its headers held over the years as
-  they scroll and each year marked where a milestone or something to watch falls
-  in it, over the cursor year in full - what happens in it and what to do, each
-  account's flows, what it lived on against where that went, and its tax, those
-  last three in a column beside the rest on a terminal wider than it is tall and
-  in a row under them on one taller - which one key gives up for the table alone
-  and brings back, another turning the table through its column sets and ⏎ on a
-  row of the table alone showing that year, a terminal too short for the year
-  opening on the table alone, the year stepped from any pane by one or to the
-  nearest marked - the year cursor the Ledger's, today until moved and always
-  within the plan's years, which a click on any chart sets, a chart reading its
-  values out under the pointer), one of the plan's editing domains, or one of
-  what runs over it: the document compared with other workspace files, which
-  follow the disk as the document does - each plan's figures, its success
-  through random markets, and what it changes of the one chosen as the baseline,
-  beside the plans charted or tabled year by year, whole or as their difference
-  from the baseline, ⏎ on one taking it into the document's place with the
-  others kept - and the tools, each panes of its own over a line of help and,
-  but for the spending estimate and the tax tables, a search beside the frames
-  that runs by itself whenever what it would search changes, a newer search
-  stopping one under way, taking instead what the overview has already found
-  over the same plan where it searches the same, its options, best first where
-  they are ranked, each against the plan, in one shared table under a row for
-  the plan as it stands - the conversion search's beside what it runs under,
-  read out and edited as a domain's one item is, and over the highlighted ladder
-  year by year, the claim search's beside a table of each person's earnings
-  record, how their benefit is set and its estimates, ⏎ on a person offering
-  what can be done for them, and the claims held out of the search among what it
-  watches, the order search's alone on its page, the spending ceiling's two - in
-  the plan's own market, and at the target, where the cursor starts - over the
-  highlighted one's expenses now and at the ceiling, beside the target share,
-  read out and edited as a domain's one item is, and the market tools' runs -
-  the plan through random markets, or from every historical start year worst
-  first - beside what they run under and how the plan fared, over a chart of the
-  runs' spread that `v` turns to other views, ⏎ on a run opening it in the
-  ledger, and on the plan's own row the plan's own projection - the searches'
-  highlighted option written as a scenario over the document into the workspace
-  and compared at once, or taken into the draft, after asking, as one applied
-  item - a Roth conversion ladder as conversions of its own, in place of the
-  ladder taken before, a set of Social Security claims as each searched income's
-  start, adding the incomes the search made up, an order as the plan's
-  withdrawal order, a ceiling as the amount of each expense it scales - the
-  spending estimate's expenses, each with its categories nested beneath it, over
-  what lies behind the highlighted row, beside the exports read through the file
-  picker for the session, that row read out, and the plan's `[estimate]` table,
-  each row edited in its own form - a moved category written to the plan, a
-  payee named, merged or ignored, and from a record - ⏎ offering what can be
-  done with it, `i` ignoring it or counting it again, `c` moving its payee to a
-  category typed by its number, or to the bucket as 0 - its payee moved or
-  ignored or payees containing its words sorted, each to the user's patterns
-  file the launch names and said in a toast - the proposals taken into the draft
-  after asking or written as a scenario, and the year's tax tables, their
-  sections listed beside the highlighted one's table, in the Ledger's year, for
-  the plan's filing status and the state it lives in or any other picked, each
-  tried on as a picker's cursor reaches it. Viewing and editing are distinct: a
-  domain with many items is a table, shown in the plan's order or ordered by a
-  column for the view alone, with the row under the cursor read out beside it,
-  every field the item has a use for in the form's words - a list's rows as far
-  as they are filled - wherever the columns do not say everything - a person's
-  ending with their earnings record - and a domain there is exactly one of is
-  that read-out alone. Nothing on a page edits: one item at a time is the
-  editing session, a form standing over the page as tall as the fields on show
-  and scrolling what the body cannot hold, opened by ⏎ on a row or on the
-  read-out and left by esc or by applying, the keyboard going back to what
-  opened it; its fields work on a snapshot that reaches the working draft only
-  when the whole item is applied. Edits no one applied are never dropped
-  silently - the form keeps every key while it stands, and a press outside it
-  asks what is to become of them - and never applied to an item the plan has
-  changed underneath; an unsaved draft is asked about the same way before
-  another document takes its place. Every applied item is one step of a
-  whole-plan history the draft walks back and forward through, dropped with the
-  document and kept across a save; a statement picked on the People page or
-  beside the claim search, through the same file picker, lands its earnings on
-  the highlighted person as one such step. Each field is entered by its kind -
-  ticked, or picked from a closed set wherever the schema states one, from a
-  menu or, where the set is too long for one, through the fuzzy picker, read
-  from the engine rather than restated, and of the plan's own ids wherever it
-  names one, so an invalid value or a misspelt reference cannot be expressed,
+  plan could spend and writes the ceiling at the target share, or tries each age
+  one person could retire at and writes the earliest lasting in the target
+  share; `monte-carlo` and `historical` run the plan through random markets or
+  every historical start year and report the share it survives, their settings
+  the plan's and overridable by flag; `import-earnings` records a statement's
+  earnings on a person and writes the plan back canonically, the one CLI command
+  that rewrites a plan file; `estimate` proposes the plan's expenses from a
+  bank's exports and writes them applied as a scenario overlay, or lists the
+  records behind a category, some payee's words, the unnamed or the ignored with
+  what sorted each, its rules the user's own beside any file it is given; `tui`
+  opens the interactive planner in the terminal - a plurimus
+  (Bevy-in-the-terminal) app shaped like a desktop one, driven by keyboard or
+  pointer: a row of bordered tabs naming the five places to be, the page one of
+  them shows, and a row naming the keys in reach. A tab is selected by its own
+  digit, by the pointer, or by stepping the row; three open a page of their own
+  and the last two each hold a group of pages - the tools that act on the plan
+  as a whole, and the plan's editing domains - a sidebar naming the group's
+  pages beside whichever is on show: the sidebar's cursor and the page are one
+  fact, whichever of them moves, and a grouped tab comes back to the page last
+  shown through it. It opens on a plan, a scenario, or a directory - the working
+  directory by default - and holds one document at a time: a command opens
+  another or saves the draft under another name, each through one file picker -
+  a path field over the directory it names, opened on the workspace, the
+  directory beside the document or the one launched on while there is none, and
+  listing that directory's files of the kind wanted and every directory beneath
+  or above it, so a plan anywhere is reached by typing or completing its path -
+  which takes a name no file has as a new one wherever a file is to be written.
+  Without a document there is nothing to view, so the four tabs with a page
+  behind them are drawn dead and the form a new plan starts from stands over the
+  empty shell: one of the example plans, or a household's filing status, where
+  it is in life, and each person's name, birth year or date, retirement age,
+  when they started working, salary and Social Security - which anyone may leave
+  for the engine to compute, from a career at that salary, a retiree's the last
+  they earned. Creating it builds the plan the example or the answers describe,
+  names it through the picker that saves under another name, and opens it, so
+  nothing reaches disk until it is named and everything after the first answers
+  is edited in the plan's own domains. The same form stands over an open
+  document when a new plan is asked for, the document staying open beneath it
+  and taking no key while it does; alone, it lets the shell's own keys through.
+  Each command's scope states whether it runs where no page is shown - what
+  finds a document, ends the session, dresses the shell, or moves the keyboard
+  between panes does, and the rest refuse. A page is a view of the projection
+  (an overview of the plan as a whole, nothing on it chosen by a year - whether
+  the money lasts and how surely, the lowest it falls once the salaries end,
+  when the big things happen, what needs attention, what the optimizers and then
+  the spending ceiling find better, searched in the background while it is
+  shown, the plan charted through its years in one view `v` turns to the next -
+  balances by tax treatment, net worth, income against taxes, net worth through
+  random markets - over a key that reads each series out at the pointer's year,
+  what its years add up to, and what it rests on - each answer leading to the
+  page its detail lives on, and the chart, by ⏎ or a press on a year, to the
+  Ledger; the Ledger - the plan's own projection, or a market run opened from a
+  market tool until `esc` or an edit returns it - one year in the context of all
+  of them: a table of every year under one of its column sets, its headers held
+  over the years as they scroll and each year marked where a milestone or
+  something to watch falls in it, over the cursor year in full - what happens in
+  it and what to do, each account's flows, what it lived on against where that
+  went, and its tax, those last three in a column beside the rest on a terminal
+  wider than it is tall and in a row under them on one taller - which one key
+  gives up for the table alone and brings back, another turning the table
+  through its column sets and ⏎ on a row of the table alone showing that year, a
+  terminal too short for the year opening on the table alone, the year stepped
+  from any pane by one or to the nearest marked - the year cursor the Ledger's,
+  today until moved and always within the plan's years, which a click on any
+  chart sets, a chart reading its values out under the pointer), one of the
+  plan's editing domains, or one of what runs over it: the document compared
+  with other workspace files, which follow the disk as the document does - each
+  plan's figures, its success through random markets, and what it changes of the
+  one chosen as the baseline, beside the plans charted or tabled year by year,
+  whole or as their difference from the baseline, ⏎ on one taking it into the
+  document's place with the others kept - and the tools, each panes of its own
+  over a line of help and, but for the spending estimate and the tax tables, a
+  search beside the frames that runs by itself whenever what it would search
+  changes, a newer search stopping one under way, taking instead what the
+  overview has already found over the same plan where it searches the same, its
+  options, best first where they are ranked, each against the plan, in one
+  shared table under a row for the plan as it stands - the conversion search's
+  beside what it runs under, read out and edited as a domain's one item is, and
+  over the highlighted ladder year by year, the claim search's beside a table of
+  each person's earnings record, how their benefit is set and its estimates, ⏎
+  on a person offering what can be done for them, and the claims held out of the
+  search among what it watches, the order search's alone on its page, the
+  spending ceiling's two - in the plan's own market, and at the target, where
+  the cursor starts - over the highlighted one's expenses now and at the
+  ceiling, beside the target share, read out and edited as a domain's one item
+  is, the retirement search's ages, youngest first, the cursor on the earliest
+  lasting in the target share and the earliest ages in their title, beside who
+  retires and that share, read out and edited the same way, and the market
+  tools' runs - the plan through random markets, or from every historical start
+  year worst first - beside what they run under and how the plan fared, over a
+  chart of the runs' spread that `v` turns to other views, ⏎ on a run opening it
+  in the ledger, and on the plan's own row the plan's own projection - the
+  searches' highlighted option written as a scenario over the document into the
+  workspace and compared at once, or taken into the draft, after asking, as one
+  applied item - a Roth conversion ladder as conversions of its own, in place of
+  the ladder taken before, a set of Social Security claims as each searched
+  income's start, adding the incomes the search made up, an order as the plan's
+  withdrawal order, a ceiling as the amount of each expense it scales, an age as
+  the retirement event's - the spending estimate's expenses, each with its
+  categories nested beneath it, over what lies behind the highlighted row,
+  beside the exports read through the file picker for the session, that row read
+  out, and the plan's `[estimate]` table, each row edited in its own form - a
+  moved category written to the plan, a payee named, merged or ignored, and from
+  a record - ⏎ offering what can be done with it, `i` ignoring it or counting it
+  again, `c` moving its payee to a category typed by its number, or to the
+  bucket as 0 - its payee moved or ignored or payees containing its words
+  sorted, each to the user's patterns file the launch names and said in a toast -
+  the proposals taken into the draft after asking or written as a scenario, and
+  the year's tax tables, their sections listed beside the highlighted one's
+  table, in the Ledger's year, for the plan's filing status and the state it
+  lives in or any other picked, each tried on as a picker's cursor reaches it.
+  Viewing and editing are distinct: a domain with many items is a table, shown
+  in the plan's order or ordered by a column for the view alone, with the row
+  under the cursor read out beside it, every field the item has a use for in the
+  form's words - a list's rows as far as they are filled - wherever the columns
+  do not say everything - a person's ending with their earnings record - and a
+  domain there is exactly one of is that read-out alone. Nothing on a page
+  edits: one item at a time is the editing session, a form standing over the
+  page as tall as the fields on show and scrolling what the body cannot hold,
+  opened by ⏎ on a row or on the read-out and left by esc or by applying, the
+  keyboard going back to what opened it; its fields work on a snapshot that
+  reaches the working draft only when the whole item is applied. Edits no one
+  applied are never dropped silently - the form keeps every key while it stands,
+  and a press outside it asks what is to become of them - and never applied to
+  an item the plan has changed underneath; an unsaved draft is asked about the
+  same way before another document takes its place. Every applied item is one
+  step of a whole-plan history the draft walks back and forward through, dropped
+  with the document and kept across a save; a statement picked on the People
+  page or beside the claim search, through the same file picker, lands its
+  earnings on the highlighted person as one such step. Each field is entered by
+  its kind - ticked, or picked from a closed set wherever the schema states one,
+  from a menu or, where the set is too long for one, through the fuzzy picker,
+  read from the engine rather than restated, and of the plan's own ids wherever
+  it names one, so an invalid value or a misspelt reference cannot be expressed,
   and a pick the schema requires cannot be emptied. A value with parts of its
   own is rows of the same form rather than text: a trigger is picked apart into
   its kind and that kind's operands, a table the item holds is fields that reach
@@ -504,8 +513,9 @@ depends on UI.
   statement's earnings recorded on a person, still the one named, as one more
   such step; the Roth Conversions tool's constraints, held beside the draft and
   outside its history and aimed at any Roth account there, the Spending Ceiling
-  tool's target share held the same way, and a searched ladder, set of claims,
-  withdrawal order or spending ceiling taken into the draft as one more step or
+  tool's target share and the Retirement Date tool's person and target share
+  held the same way, and a searched ladder, set of claims, withdrawal order,
+  spending ceiling or retirement age taken into the draft as one more step or
   made a scenario beside the document's saved file, as are the proposals of the
   Spending Estimate tool's exports, held for the session beside any document,
   each row read out with what lies behind it and edited in its form, a record or
@@ -535,18 +545,20 @@ depends on UI.
   scenario renamed to name another, and, over a plan's text alone so that a
   worker can run them, the gate, the conversion search into a given account and
   the claim search with the people held out of it, the order search, the
-  spending ceiling search at a given target share, the market runs through
-  random markets or from every historical start, and the example plans - each
-  search in the words the tools table it in: the conversion, claim and order
-  searches' every option in both dollar bases and against the plan, with what
-  the best does better than the plan, the ceiling search's two ceilings with the
-  expenses each scales, the one a highlight starts on and what the one at the
-  target comes to beside what the plan spends, and the market runs' verdict in
-  its zone, each run singled out with its net worth year by year and the market
-  it went through, their spread, what they were made under with where each is
-  edited, and of the historical starts the worst the plan does not survive.
-  Values cross as plain objects, typed by TypeScript generated from the Rust
-  types; the build fails where the two have drifted.
+  spending ceiling search at a given target share, the retirement search for a
+  given person and target share, the market runs through random markets or from
+  every historical start, and the example plans - each search in the words the
+  tools table it in: the conversion, claim and order searches' every option in
+  both dollar bases and against the plan, with what the best does better than
+  the plan, the ceiling search's two ceilings with the expenses each scales, the
+  one a highlight starts on and what the one at the target comes to beside what
+  the plan spends, the retirement search's every age in both dollar bases and
+  against the plan with the earliest ages in a line, and the market runs'
+  verdict in its zone, each run singled out with its net worth year by year and
+  the market it went through, their spread, what they were made under with where
+  each is edited, and of the historical starts the worst the plan does not
+  survive. Values cross as plain objects, typed by TypeScript generated from the
+  Rust types; the build fails where the two have drifted.
 - `web/` - outside the cargo workspace, the web app, published at the Pages
   site's root with each release: a React page over `retiretui_wasm` for a phone
   or a desktop. Its plan files are kept in the page's own storage, under keys
@@ -614,61 +626,65 @@ depends on UI.
   under the plan as it stands, the highlighted ceiling kept in the address and
   taken or written the same way, over its expenses now and at the ceiling and
   the target, read out and edited in the same sheet as the constraints. Its
-  Monte Carlo and Historical pages say how the plan fared through random markets
-  or from every historical start, in the colour of its zone, beside what the
-  runs were made under - each a link to the field it is edited at - over the
-  runs singled out, the highlighted one kept in the address, and the views of
-  their spread, all shown at once; the highlighted run opens in the Ledger,
-  which shows the plan replayed through its market, named by it and kept in the
-  address through the year, the basis and edits, until a link returns it to the
-  plan's own. Its Spending Estimate page reads a bank's exports picked through
-  the browser's file dialog for the session, tables the expenses they propose
-  for the plan with their categories nested beneath, the highlighted row - kept
-  in the address - read out over what lies behind it, each record with a menu
-  that ignores it or moves, ignores or names its payee or sorts payees
-  containing its words, what was done said beneath the summary, and edited in
-  the same sheet as an item, reads out and edits the plan's `[estimate]` table
-  beside them, and takes or writes the proposals the same way; a tool's address
-  names which of its forms is open. Its Tax Tables page reads out the tables the
-  plan's projection applies in the shared year, for the plan's filing status and
-  the state it lives in, or for any status or modeled state picked in the
-  address. The Compare tab sets the document beside the workspace files chosen
-  from a menu: each plan's figures and its success through random markets, or
-  their differences from the one chosen as the baseline, what the highlighted
-  plan changes of the baseline, and one metric year by year, charted and tabled
-  at once - a plan alone offered another file, or an example written beside it;
-  a compared plan opened takes the document's place, the document joining the
-  compared, and any other plan opened leaves nothing compared. The compared
-  files are opened again whenever the workspace is written, here or in another
-  tab. What is applied is a step of the draft's history, undone and redone from
-  the header, which saves it or saves it under another name; edits not yet
-  applied or saved are asked about before they are dropped, and a file another
-  tab changes under unsaved edits is reported rather than reopened. What it says
-  of a plan - a year's actions, where an issue is, the domains' names, a form's
-  fields - is the client's words through the bindings, never its own. Each kind
-  of search runs in a Web Worker kept loaded for it between searches - a ladder
-  search one for each account it fills, so that owners' ladders run side by
-  side, and a compared plan's market runs one for each plan, released once it is
-  no longer compared; stopping one, or a newer search in its worker, terminates
-  that worker and loads another. A palette finds any page, plan or action by
-  part of its name, opened from the header on any screen; keys open it, go to
-  the tabs and list every key, never while a field or anything over the page
-  holds them; focus moves to a page's heading when another page is shown, unless
-  the page has placed it. Each page loads the first time it is shown, and all of
-  them once the app is idle; a service worker serves the page from the network
-  while there is one and from its cache when there is not, and keeps a build
-  whole - every file the build lists as its own, then the page that needs them,
-  the old build's files dropped only after - so that after one visit every page
-  works offline, a build that does not arrive whole leaves the one before it to
-  open, and the app installs. Its colours are the terminal theme's roles, light
-  or dark as the system is, each held to a readable contrast by a test, and
-  every page is checked against WCAG 2.1 A and AA, in Chromium, by a browser
-  suite CI runs in Chromium, Firefox and WebKit. Under every page it says that
-  it is a model and not advice, and leads to its source and to where an issue is
-  reported. Where it cannot start, with scripts off, no WebAssembly, the page's
-  storage blocked or a file that does not load or run, the page says why from
-  markup and a script of its own, which need nothing of the app; a page that
-  throws while it is drawn is said in its place, with a way to reload.
+  Retirement Date page tables each age one person could retire at the same way,
+  under the earliest ages in a line, the highlighted age kept in the address and
+  taken or written the same way, beside who retires and the target share, read
+  out and edited in the same sheet. Its Monte Carlo and Historical pages say how
+  the plan fared through random markets or from every historical start, in the
+  colour of its zone, beside what the runs were made under - each a link to the
+  field it is edited at - over the runs singled out, the highlighted one kept in
+  the address, and the views of their spread, all shown at once; the highlighted
+  run opens in the Ledger, which shows the plan replayed through its market,
+  named by it and kept in the address through the year, the basis and edits,
+  until a link returns it to the plan's own. Its Spending Estimate page reads a
+  bank's exports picked through the browser's file dialog for the session,
+  tables the expenses they propose for the plan with their categories nested
+  beneath, the highlighted row - kept in the address - read out over what lies
+  behind it, each record with a menu that ignores it or moves, ignores or names
+  its payee or sorts payees containing its words, what was done said beneath the
+  summary, and edited in the same sheet as an item, reads out and edits the
+  plan's `[estimate]` table beside them, and takes or writes the proposals the
+  same way; a tool's address names which of its forms is open. Its Tax Tables
+  page reads out the tables the plan's projection applies in the shared year,
+  for the plan's filing status and the state it lives in, or for any status or
+  modeled state picked in the address. The Compare tab sets the document beside
+  the workspace files chosen from a menu: each plan's figures and its success
+  through random markets, or their differences from the one chosen as the
+  baseline, what the highlighted plan changes of the baseline, and one metric
+  year by year, charted and tabled at once - a plan alone offered another file,
+  or an example written beside it; a compared plan opened takes the document's
+  place, the document joining the compared, and any other plan opened leaves
+  nothing compared. The compared files are opened again whenever the workspace
+  is written, here or in another tab. What is applied is a step of the draft's
+  history, undone and redone from the header, which saves it or saves it under
+  another name; edits not yet applied or saved are asked about before they are
+  dropped, and a file another tab changes under unsaved edits is reported rather
+  than reopened. What it says of a plan - a year's actions, where an issue is,
+  the domains' names, a form's fields - is the client's words through the
+  bindings, never its own. Each kind of search runs in a Web Worker kept loaded
+  for it between searches - a ladder search one for each account it fills, so
+  that owners' ladders run side by side, and a compared plan's market runs one
+  for each plan, released once it is no longer compared; stopping one, or a
+  newer search in its worker, terminates that worker and loads another. A
+  palette finds any page, plan or action by part of its name, opened from the
+  header on any screen; keys open it, go to the tabs and list every key, never
+  while a field or anything over the page holds them; focus moves to a page's
+  heading when another page is shown, unless the page has placed it. Each page
+  loads the first time it is shown, and all of them once the app is idle; a
+  service worker serves the page from the network while there is one and from
+  its cache when there is not, and keeps a build whole - every file the build
+  lists as its own, then the page that needs them, the old build's files dropped
+  only after - so that after one visit every page works offline, a build that
+  does not arrive whole leaves the one before it to open, and the app installs.
+  Its colours are the terminal theme's roles, light or dark as the system is,
+  each held to a readable contrast by a test, and every page is checked against
+  WCAG 2.1 A and AA, in Chromium, by a browser suite CI runs in Chromium,
+  Firefox and WebKit. Under every page it says that it is a model and not
+  advice, and leads to its source and to where an issue is reported. Where it
+  cannot start, with scripts off, no WebAssembly, the page's storage blocked or
+  a file that does not load or run, the page says why from markup and a script
+  of its own, which need nothing of the app; a page that throws while it is
+  drawn is said in its place, with a way to reload.
 
 Plans express timing through a closed trigger vocabulary - a fixed date, a
 person's age, or a reference to a named event or income source with a whole year
