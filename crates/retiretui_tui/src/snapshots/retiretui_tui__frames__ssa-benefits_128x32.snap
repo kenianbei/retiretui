@@ -1,5 +1,6 @@
 ---
 source: crates/retiretui_tui/src/frames.rs
+assertion_line: 45
 expression: composed_frame(app)
 ---
 ╭──────────╮╭────────╮╭─────────╮╭───────╮╭──────╮                                                                              
@@ -12,9 +13,9 @@ expression: composed_frame(app)
 │  Monte Carlo       ││                                                   ││                                                   │
 │  Historical        ││                                                   ││                                                   │
 │  Spending Ceiling  ││                                                   ││                                                   │
+│  Retirement Date   ││                                                   ││                                                   │
 │  Spending Estimate ││                                                   ││                                                   │
 │  Tax Tables        ││                                                   ││                                                   │
-│                    ││                                                   ││                                                   │
 │                    ││                                                   ││                                                   │
 │                    ││                                                   ││                                                   │
 │                    ││                                                   ││                                                   │

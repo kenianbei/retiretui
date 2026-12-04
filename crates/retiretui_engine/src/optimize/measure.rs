@@ -22,7 +22,7 @@ impl Measure {
     /// # Errors
     ///
     /// [`RunError::Refused`] for a target share outside 0 to 1.
-    pub(crate) fn check(self) -> Result<(), RunError> {
+    pub fn check(self) -> Result<(), RunError> {
         match self {
             Self::Success(target) if !(target > 0.0 && target <= 1.0) => Err(RunError::refused(
                 "success",

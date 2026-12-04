@@ -34,6 +34,9 @@ export const HISTORICAL = "historical";
 /** The Spending Ceiling tool's page. */
 export const SPENDING_CEILING = "spending-ceiling";
 
+/** The Retirement Date tool's page. */
+export const RETIREMENT_DATE = "retirement-date";
+
 /** The Spending Estimate tool's page. */
 export const SPENDING_ESTIMATE = "spending-estimate";
 
@@ -71,6 +74,11 @@ export const TOOLS: readonly Page[] = [
     slug: SPENDING_CEILING,
     title: "Spending Ceiling",
     holds: "How much you could spend and still last.",
+  },
+  {
+    slug: RETIREMENT_DATE,
+    title: "Retirement Date",
+    holds: "When you could retire and still last.",
   },
   {
     slug: SPENDING_ESTIMATE,

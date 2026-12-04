@@ -13,9 +13,9 @@ expression: composed_frame(app)
 │  Monte Carlo       ││  Taxable, deferred, Roth, HSA           $0       $0    $1.79M $801k       $0                                                                                                   │
 │  Historical        ││  Taxable, deferred, HSA, Roth      -$3,424       $0    $1.79M $804k       $0                                                                                                   │
 │  Spending Ceiling  ││  Taxable, HSA, Roth, deferred       -$110k       $0    $1.68M $853k       $0                                                                                                   │
-│  Spending Estimate ││  Taxable, Roth, deferred, HSA       -$115k       $0    $1.68M $813k       $0                                                                                                   │
-│  Tax Tables        ││  Roth, taxable, deferred, HSA       -$326k       $0    $1.46M $814k       $0                                                                                                   │
-│                    ││  Roth, HSA, taxable, deferred       -$376k       $0    $1.41M $839k       $0                                                                                                   │
+│  Retirement Date   ││  Taxable, Roth, deferred, HSA       -$115k       $0    $1.68M $813k       $0                                                                                                   │
+│  Spending Estimate ││  Roth, taxable, deferred, HSA       -$326k       $0    $1.46M $814k       $0                                                                                                   │
+│  Tax Tables        ││  Roth, HSA, taxable, deferred       -$376k       $0    $1.41M $839k       $0                                                                                                   │
 │                    ││  HSA, Roth, taxable, deferred       -$382k       $0    $1.41M $843k       $0                                                                                                   │
 │                    ││  Deferred, taxable, Roth, HSA       -$428k       $0    $1.36M $701k       $0                                                                                                   │
 │                    ││  Deferred, taxable, HSA, Roth       -$486k       $0    $1.30M $766k       $0                                                                                                   │

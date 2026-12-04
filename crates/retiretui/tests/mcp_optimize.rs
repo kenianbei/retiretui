@@ -175,3 +175,40 @@ fn optimize_spending_finds_both_ceilings_and_stores_the_one_at_the_target() {
     let refused = client.call_expecting_error("optimize_spending", json!({"path": "fixed.toml"}));
     assert!(refused.contains("no flexible spending"), "{refused}");
 }
+
+#[test]
+fn optimize_retirement_emits_and_stores_the_earliest_age_at_the_target() {
+    let retiring = include_str!("../../retiretui_engine/tests/fixtures/retirement-plan.toml");
+    let root = scratch_dir("mcp-retirement", "plan.toml", &[("retire.toml", retiring)]);
+    let mut client = McpClient::spawn(&root);
+    let reply = client.call(
+        "optimize_retirement",
+        json!({"path": "retire.toml", "success": 0.8, "write_to": "nested/at-71.toml"}),
+    );
+    assert_eq!(reply["earliest_lasting"], 67, "{reply}");
+    assert_eq!(reply["earliest_at_target"], 71, "{reply}");
+    assert_eq!(reply["written"], true, "{reply}");
+    let scenario = reply["scenario_toml"].as_str().unwrap();
+    assert!(scenario.contains("base = \"../retire.toml\""), "{scenario}");
+    assert!(scenario.contains("age = 71"), "{scenario}");
+    let valid = client.call("validate_plan", json!({"path": "nested/at-71.toml"}));
+    assert_eq!(valid["issues"].as_array().unwrap().len(), 0, "{valid}");
+
+    let refused = client.call_expecting_error(
+        "optimize_retirement",
+        json!({"path": "retire.toml", "success": 1.0}),
+    );
+    assert!(
+        refused.starts_with("Earliest: 67 in its own market; no age through 75 lasts in 100%"),
+        "{refused}"
+    );
+    assert!(refused.ends_with("ask for a lower success"), "{refused}");
+    let nobody = client.call_expecting_error(
+        "optimize_retirement",
+        json!({"path": "retire.toml", "person": "nobody"}),
+    );
+    assert!(
+        nobody.contains("no one in the plan is `nobody`"),
+        "{nobody}"
+    );
+}

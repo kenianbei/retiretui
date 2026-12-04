@@ -131,20 +131,20 @@ python3 -m http.server -d crates/retiretui_web/dist
 
 ### Command line
 
-| command           | what it does                                        |
-| ----------------- | --------------------------------------------------- |
-| `validate`        | Check a plan for schema and consistency errors      |
-| `project`         | Print the year-by-year ledger, as a table or JSON   |
-| `actions`         | List one year's to-dos: conversions, RMDs, and more |
-| `compare`         | Compare plans or scenarios side by side             |
-| `optimize`        | Search conversions, claims, withdrawals or spending |
-| `monte-carlo`     | Run the plan through many random markets            |
-| `historical`      | Run the plan from every historical start year       |
-| `import-earnings` | Record an ssa.gov earnings statement on a person    |
-| `estimate`        | Propose the plan's expenses from a bank's exports   |
-| `tui`             | Open the interactive planner                        |
-| `theme`           | List the planner's themes, or print one to copy     |
-| `mcp`             | Serve plans to AI agents over stdio                 |
+| command           | what it does                                                          |
+| ----------------- | --------------------------------------------------------------------- |
+| `validate`        | Check a plan for schema and consistency errors                        |
+| `project`         | Print the year-by-year ledger, as a table or JSON                     |
+| `actions`         | List one year's to-dos: conversions, RMDs, and more                   |
+| `compare`         | Compare plans or scenarios side by side                               |
+| `optimize`        | Search conversions, claims, withdrawals, spending or a retirement age |
+| `monte-carlo`     | Run the plan through many random markets                              |
+| `historical`      | Run the plan from every historical start year                         |
+| `import-earnings` | Record an ssa.gov earnings statement on a person                      |
+| `estimate`        | Propose the plan's expenses from a bank's exports                     |
+| `tui`             | Open the interactive planner                                          |
+| `theme`           | List the planner's themes, or print one to copy                       |
+| `mcp`             | Serve plans to AI agents over stdio                                   |
 
 `retiretui <command> --help` lists each command's options. From a clone of the
 repository:

@@ -1,0 +1,55 @@
+schema = 1
+
+[plan]
+start_year = 2026
+horizon_age = 95
+inflation = 0.025
+
+[household]
+filing = "single"
+
+[[household.people]]
+id = "me"
+birth = 1976-01-01
+
+[[events]]
+id = "retire"
+trigger = { age = 60, owner = "me" }
+
+[[accounts]]
+id = "cash"
+kind = "cash"
+owner = "me"
+balance = 20000
+
+[[accounts]]
+id = "k"
+kind = "401k"
+owner = "me"
+balance = 400000
+allocation = { stocks = 0.6, bonds = 0.4 }
+
+[[income]]
+id = "pay"
+kind = "salary"
+owner = "me"
+amount = 110000
+end = { event = "retire", offset = -1 }
+
+[[contributions]]
+id = "deferral"
+to = "k"
+max = true
+end = { event = "retire", offset = -1 }
+
+[[expenses]]
+id = "living"
+amount = 55000
+
+[[expenses]]
+id = "travel"
+amount = 8000
+start = { event = "retire" }
+
+[market.monte_carlo]
+trials = 50

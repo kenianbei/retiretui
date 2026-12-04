@@ -10,6 +10,8 @@ export interface ToolSearch extends YearSearch {
   order?: string;
   /** The highlighted spending ceiling, by its key; the one the search leads with where none. */
   ceiling?: string;
+  /** The highlighted retirement age; the one the search leads with where none. */
+  age?: number;
   /** The highlighted estimate row, by place; the first where none. */
   row?: number;
   /** The highlighted person, by place in the household; the first where none. */
@@ -35,6 +37,7 @@ export function toolSearch(search: Record<string, unknown>): ToolSearch {
   const claim = textOf(search.claim);
   const order = textOf(search.order);
   const ceiling = textOf(search.ceiling);
+  const age = wholeOf(search.age);
   const row = wholeOf(search.row);
   const run = textOf(search.run);
   const status = textOf(search.status);
@@ -46,6 +49,7 @@ export function toolSearch(search: Record<string, unknown>): ToolSearch {
     ...(claim !== undefined && CLAIM_KEY.test(claim) && { claim }),
     ...(order !== undefined && SLUG.test(order) && { order }),
     ...(ceiling !== undefined && { ceiling }),
+    ...(age !== undefined && age >= 0 && { age }),
     ...(row !== undefined && row >= 0 && { row }),
     ...(person !== undefined && person >= 0 && { person }),
     ...(run !== undefined && { run }),

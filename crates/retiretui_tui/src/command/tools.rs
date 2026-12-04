@@ -18,6 +18,8 @@ pub const WRITE_ORDER: &str = "write-order";
 pub const TAKE_ORDER: &str = "take-order";
 pub const WRITE_SPENDING: &str = "write-spending";
 pub const TAKE_SPENDING: &str = "take-spending";
+pub const WRITE_RETIREMENT: &str = "write-retirement";
+pub const TAKE_RETIREMENT: &str = "take-retirement";
 pub const WRITE_ESTIMATE: &str = "write-estimate";
 pub const TAKE_ESTIMATE: &str = "take-estimate";
 pub const EDIT_PROPOSAL: &str = "edit-proposal";
@@ -32,6 +34,7 @@ pub(super) fn commands() -> Vec<CommandSpec> {
         market::<MonteCarlo>(),
         market::<Runs>(),
         spending(),
+        retirement(),
         estimate(),
         estimate_moves(),
         estimate_menu(),
@@ -186,6 +189,27 @@ fn spending() -> Vec<CommandSpec> {
             keys: vec![character("t")],
             hint: Some("take"),
             register: Box::new(|world| world.register_system(tools::spending::adopt)),
+        },
+    ]
+}
+
+fn retirement() -> Vec<CommandSpec> {
+    vec![
+        CommandSpec {
+            name: WRITE_RETIREMENT,
+            scope: Scope::On(Page::RetirementDate),
+            doc: "write retiring at the highlighted age as a scenario over the document",
+            keys: vec![character("w")],
+            hint: Some("write"),
+            register: Box::new(|world| world.register_system(tools::retirement::write_picker)),
+        },
+        CommandSpec {
+            name: TAKE_RETIREMENT,
+            scope: Scope::On(Page::RetirementDate),
+            doc: "take retiring at the highlighted age into the plan",
+            keys: vec![character("t")],
+            hint: Some("take"),
+            register: Box::new(|world| world.register_system(tools::retirement::adopt)),
         },
     ]
 }

@@ -128,6 +128,19 @@ impl Operand {
 const ONE_BASIS: &str = "exactly one of `date`, `age`, `event`, or `income` is required";
 
 impl Trigger {
+    /// Fires in the year `owner` reaches `age`.
+    #[must_use]
+    pub fn at_age(owner: &str, age: u8) -> Self {
+        Self {
+            date: None,
+            age: Some(age),
+            owner: Some(owner.to_owned()),
+            event: None,
+            income: None,
+            offset: None,
+        }
+    }
+
     fn states(&self, basis: TriggerBasis) -> bool {
         match basis {
             TriggerBasis::Date => self.date.is_some(),

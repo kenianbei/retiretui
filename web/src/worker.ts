@@ -8,6 +8,8 @@ import init, {
   monteCarlo,
   type OrderOptions,
   orders,
+  type RetirementOptions,
+  retirement,
   type SpendingOptions,
   spending,
 } from "@wasm/retiretui_wasm.js";
@@ -19,7 +21,8 @@ export type Search =
   | { kind: "ladders"; plan: string; constraints: string; destination: string }
   | { kind: "claims"; plan: string; held: string[] }
   | { kind: "orders"; plan: string }
-  | { kind: "spending"; plan: string; success: number };
+  | { kind: "spending"; plan: string; success: number }
+  | { kind: "retirement"; plan: string; person: string; success: number };
 
 /** What each kind of search replies. */
 export interface Replies {
@@ -29,6 +32,7 @@ export interface Replies {
   claims: ClaimsOptions;
   orders: OrderOptions;
   spending: SpendingOptions;
+  retirement: RetirementOptions;
 }
 
 /** A search's reply, off the page's thread, or why there is none. */
@@ -54,6 +58,8 @@ function answer(search: Search): Replies[Search["kind"]] {
       return orders(search.plan);
     case "spending":
       return spending(search.plan, search.success);
+    case "retirement":
+      return retirement(search.plan, search.person, search.success);
   }
 }
 

@@ -130,7 +130,10 @@ impl Found for Ceilings {
     type Key = (Plan, toml::Table);
     const NOTHING_SEARCHED: &'static str = spending::NOTHING_SEARCHED;
     const IS_COUNTED: bool = true;
-    const LEADING: usize = LEADING;
+
+    fn leading(&self) -> usize {
+        LEADING
+    }
 
     fn laid(&self, plan: &Plan, is_nominal: bool) -> Laid {
         let deflated = !is_nominal;
@@ -153,9 +156,7 @@ impl Tool<Ceilings> {
     /// The ceiling chosen of what was found: the highlighted one, or the
     /// one at the target while the plan's own row is highlighted.
     fn chosen(&self) -> Option<Listed<'_>> {
-        let found = self.found()?;
-        let at = self.highlighted().unwrap_or(LEADING);
-        found.listed().into_iter().nth(at)
+        self.found()?.listed().into_iter().nth(self.chosen_at()?)
     }
 }
 

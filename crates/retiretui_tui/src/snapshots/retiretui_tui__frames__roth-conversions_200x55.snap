@@ -13,9 +13,9 @@ expression: composed_frame(app)
 │  Monte Carlo       ││  Fill bracket  Every bracket                                                   ││  12%            -$21k     $866k       $0    $1.77M $672k       $0                            │
 │  Historical        ││  First year    The plan's start                                                ││  22%            -$51k     $987k       $0    $1.74M $619k       $0                            │
 │  Spending Ceiling  ││  Last year     The year before RMDs                                            ││  24%            -$59k     $962k       $0    $1.73M $614k       $0                            │
-│  Spending Estimate ││  Annual cap    No cap                                                          ││  32%            -$98k     $958k       $0    $1.69M $621k       $0                            │
-│  Tax Tables        ││  Total cap     No cap                                                          ││  35%           -$127k     $956k       $0    $1.66M $627k       $0                            │
-│                    ││  Headroom      None                                                            │╰──────────────────────────────────────────────────────────────────────────────────────────────╯
+│  Retirement Date   ││  Annual cap    No cap                                                          ││  32%            -$98k     $958k       $0    $1.69M $621k       $0                            │
+│  Spending Estimate ││  Total cap     No cap                                                          ││  35%           -$127k     $956k       $0    $1.66M $627k       $0                            │
+│  Tax Tables        ││  Headroom      None                                                            │╰──────────────────────────────────────────────────────────────────────────────────────────────╯
 │                    ││  IRMAA tier    Not held to one                                                 │╭ Conversions ─────────────────────────────────────────────────────────────────────────────────╮
 │                    ││  MAGI cap      No cap                                                          ││  Year       From  Amount Taxable                                                             │
 │                    ││  Gains rate    Not held                                                        ││▏ 2037   fid-401k    $37k    $25k                                                             │

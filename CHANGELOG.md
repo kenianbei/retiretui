@@ -8,6 +8,12 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- A Retirement Date tool - in the terminal, the window and the web app, and as
+  `optimize retirement` and MCP's `optimize_retirement` - tries each age one
+  person could retire at, moving the event their salary ends on and everything
+  the plan hangs on it, through the plan's own market and its random markets. It
+  names the earliest age that lasts in each, and takes an age into the plan or
+  writes it as a scenario.
 - In the window, Ctrl+V (⌘V on macOS) pastes what another application copied
   into a form's fields, the file picker and every picker's query, and a field's
   copy and cut reach the system clipboard.

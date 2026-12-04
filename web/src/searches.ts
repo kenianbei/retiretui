@@ -223,3 +223,25 @@ export function useSpending(
     retry: false,
   });
 }
+
+/**
+ * Each age `person` could retire at over `plan`, held to `success` of its
+ * random markets, searched only where `isSearchable`; the last found stays
+ * in view while the next is.
+ */
+export function useRetirement(
+  plan: string,
+  person: string,
+  success: number,
+  isSearchable: boolean,
+) {
+  return useQuery({
+    queryKey: ["retirement", plan, person, success],
+    queryFn: ({ signal }) =>
+      runSearch({ kind: "retirement", plan, person, success }, signal),
+    enabled: isSearchable,
+    placeholderData: keepPreviousData,
+    staleTime: Infinity,
+    retry: false,
+  });
+}

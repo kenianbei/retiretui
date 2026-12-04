@@ -4,6 +4,7 @@ import {
   HISTORICAL,
   MONTE_CARLO,
   pageOf,
+  RETIREMENT_DATE,
   ROTH_CONVERSIONS,
   SPENDING_CEILING,
   SPENDING_ESTIMATE,
@@ -17,6 +18,7 @@ import { ConversionsPage } from "@/tools/conversions/page";
 import { EstimatePage } from "@/tools/estimate/page";
 import { MarketsPage } from "@/tools/markets/page";
 import { OrdersPage } from "@/tools/orders/page";
+import { RetirementPage } from "@/tools/retirement/page";
 import { SpendingPage } from "@/tools/spending/page";
 import { TaxTablesPage } from "@/tools/tax/page";
 
@@ -34,6 +36,7 @@ export function ToolPage() {
     return <MarketsPage key={page} kind="historical" title={title} />;
   }
   if (page === SPENDING_CEILING) return <SpendingPage title={title} />;
+  if (page === RETIREMENT_DATE) return <RetirementPage title={title} />;
   if (page === SPENDING_ESTIMATE) return <EstimatePage title={title} />;
   if (page === TAX_TABLES) return <TaxTablesPage title={title} />;
   return null;
