@@ -31,6 +31,12 @@ describe("toolSearch", () => {
     expect(toolSearch({ order: "Taxable, Roth" })).toEqual({});
   });
 
+  it("keeps a retirement age as a whole number", () => {
+    expect(toolSearch({ age: "58" })).toEqual({ age: 58 });
+    expect(toolSearch({ age: "-3" })).toEqual({});
+    expect(toolSearch({ age: "later" })).toEqual({});
+  });
+
   it("keeps a spending ceiling by its key", () => {
     expect(toolSearch({ ceiling: "planned" })).toEqual({ ceiling: "planned" });
     expect(toolSearch({ ceiling: true })).toEqual({});
