@@ -134,10 +134,8 @@ fn search_by_itself(
     let answers = draft.answers::<Answers>();
     let (person, target) = answers_in(&draft.plan, answers.clone());
     let key = (draft.plan.clone(), answers);
-    let is_same_search = tool
-        .searched
-        .as_ref()
-        .is_some_and(|(plan, _)| *plan == draft.plan);
+    let is_same_plan = |(plan, _): &(Plan, toml::Table)| *plan == draft.plan;
+    let is_same_search = tool.refuse_if_stale(is_same_plan).is_none();
     let held = tool
         .found()
         .filter(|found| is_same_search && found.search.owner == person);

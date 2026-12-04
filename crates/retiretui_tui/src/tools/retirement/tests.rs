@@ -198,3 +198,23 @@ fn a_new_target_alone_reads_the_ages_again_without_searching() {
     let frame = redrawn(&mut app);
     assert!(frame.contains("in 50% of markets"), "{frame}");
 }
+
+#[test]
+fn a_new_target_over_ages_of_an_older_plan_waits_for_the_search_under_way() {
+    let (_, mut app) = workspace_app(EARNER);
+    crate::tools::hold::<Ages>(&mut app, true);
+    commit_edit(&mut app, |plan| plan.plan.name = Some("changed".to_owned()));
+    app.update();
+    let mut answers = toml::Table::new();
+    answers.insert("success".into(), toml::Value::Float(0.5));
+    app.world_mut()
+        .resource_mut::<Draft>()
+        .set_answers::<Answers>(answers);
+    app.update();
+    assert!(app.world().resource::<Retirement>().is_running());
+    let refused = Outcome::Refused(crate::tools::SEARCHED_ANOTHER_PLAN.to_owned());
+    assert_eq!(app.world_mut().run_system_cached(adopt).unwrap(), refused);
+    crate::tools::hold::<Ages>(&mut app, false);
+    settle(&mut app);
+    assert!((ages(&app).target - 0.5).abs() < f64::EPSILON);
+}
