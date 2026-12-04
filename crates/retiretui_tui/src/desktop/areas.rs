@@ -3,12 +3,12 @@
 //! what measures itself by its area measures the same in a window.
 
 use bevy_app::{App, PostUpdate};
-use bevy_ecs::change_detection::DetectChangesMut;
-use bevy_ecs::prelude::{Changed, IntoScheduleConfigs, Or, Query, Res};
+use bevy_ecs::prelude::{Changed, Commands, Entity, Has, IntoScheduleConfigs, Or, Query};
 use bevy_math::Vec2;
 use bevy_ui::{ComputedNode, UiGlobalTransform, UiSystems};
 use plurimus::core::ratatui_core::layout::Rect;
-use plurimus::core::{DefaultCamera, ResolvedViewport, UiArea, local_area};
+use plurimus::core::{CameraViewports, ComputedUiCamera, Hidden, UiArea};
+use plurimus::ui::ComputedWidgetArea;
 
 use super::CELL;
 use crate::layout;
@@ -19,19 +19,29 @@ pub fn plugin(app: &mut App) {
 
 type Moved = Or<(Changed<ComputedNode>, Changed<UiGlobalTransform>)>;
 
-/// Writes each widget's area from its node's box in logical pixels over
-/// the cell, in the camera-local cells `UiArea::Fixed` speaks.
+/// Places each widget at its node's box in logical pixels over the cell,
+/// against the camera its cells draw through: a node's own camera here is
+/// the window's, which has no cells.
 fn place_widgets(
-    default_camera: Res<DefaultCamera>,
-    cameras: Query<&ResolvedViewport>,
-    mut widgets: Query<(&ComputedNode, &UiGlobalTransform, &mut UiArea), Moved>,
+    cameras: CameraViewports,
+    mut widgets: Query<
+        (
+            Entity,
+            (&ComputedNode, &UiGlobalTransform),
+            (&ComputedUiCamera, Has<Hidden>),
+            (&mut UiArea, Option<&mut ComputedWidgetArea>),
+        ),
+        Moved,
+    >,
+    mut commands: Commands,
 ) {
-    let Some(viewport) = layout::default_viewport(*default_camera, &cameras) else {
-        return;
-    };
-    for (computed, transform, mut area) in &mut widgets {
+    for (widget, (computed, transform), (camera, is_hidden), held) in &mut widgets {
+        let Some(viewport) = cameras.of(camera.0) else {
+            continue;
+        };
         let rect = widget_cells(computed, transform, viewport, CELL);
-        area.set_if_neq(UiArea::Fixed(local_area(rect, viewport)));
+        let placed = layout::place(rect, viewport, is_hidden);
+        layout::write_place(&mut commands, widget, placed, held);
     }
 }
 
