@@ -21,6 +21,8 @@ const {
   orderWords,
   orders,
   rebased,
+  retirement,
+  retirementWords,
   setupSteps,
   statementPage,
   sortPressed,
@@ -293,6 +295,35 @@ assert.match(
 );
 assert.throws(() => spent.takeSpending(Number.NaN), /factor/);
 assert.throws(() => spending(spent.planText(), 2), /share/);
+
+files.set("/plans/retiring.toml", `${starter.text}\n[market.monte_carlo]\ntrials = 20\n`);
+const retiring = Document.open("/plans/retiring.toml", read);
+assert.equal(retiring.retirementPerson, "sam");
+assert.equal(retiring.retirementShare, 0.9);
+const asked = retiring.retirementForm();
+asked.set("success", undefined, "80%");
+retiring.applyRetirementForm(asked);
+assert.equal(retiring.retirementShare, 0.8);
+assert.equal(retiring.retirementRead()[0].label, "Who retires");
+const ages = retirement(retiring.planText(), retiring.retirementPerson, retiring.retirementShare);
+assert.equal(ages.options[0].age, 30);
+assert.equal(ages.options.at(-1).age, 75);
+assert.equal(ages.event, "retire");
+assert.ok(ages.options.some(({ age }) => age === ages.leading));
+assert.match(retirementWords().about, /^Each age you could retire at/);
+const [youngest] = ages.options;
+assert.match(youngest.question, /^Retire Sam at 30\?/);
+assert.equal(retiring.takeRetirement(ages.event, ages.owner, 60), "Sam now retires at 60");
+assert.throws(() => retiring.takeRetirement("no-such", ages.owner, 60), /no event/);
+assert.throws(
+  () => retiring.retirementScenario("/plans/retire.toml", ages.event, ages.owner, 58),
+  /save first/,
+);
+retiring.save(() => {});
+assert.match(
+  retiring.retirementScenario("/plans/retire.toml", ages.event, ages.owner, 58),
+  /^base = "retiring.toml"\n[^]*\[\[events\]\]\nid = "retire"/,
+);
 
 const scenario = files.get("/plans/claimed.toml") ?? 'schema = 1\nbase = "claiming.toml"\n';
 assert.equal(baseOf("/plans/claimed.toml", scenario), "/plans/claiming.toml");

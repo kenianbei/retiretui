@@ -13,6 +13,7 @@ mod ledger;
 mod markets;
 mod orders;
 mod overview;
+mod retirement;
 mod searches;
 mod setup;
 mod spending;
@@ -104,8 +105,8 @@ const TYPES: &str = r#"import type {
   Ledger, MarketRuns, MarketWords, Metric, OrderOptions, OrderWords, OverviewView, PersonAction,
   PersonRow, PlacedIssue,
   NewPlanMade, OpenFailure,
-  Projection, ReadRow, RecordAction, RothOwner, Searched, Sort, SpendingOptions,
-  SpendingWords, Step, Summary, TablesView,
+  Projection, ReadRow, RecordAction, RetirementOptions, RetirementWords, RothOwner, Searched,
+  Sort, SpendingOptions, SpendingWords, Step, Summary, TablesView,
   TreatmentClass, ViewWords, Year, YearFigure, YearTables,
 } from "../bindings/index";
 export type * from "../bindings/index";"#;
@@ -323,6 +324,7 @@ mod bindings {
     use crate::markets::{MarketRuns, MarketWords};
     use crate::orders::{OrderOptions, OrderWords};
     use crate::overview::OverviewView;
+    use crate::retirement::{RetirementOptions, RetirementWords};
     use crate::searches::Example;
     use crate::setup::NewPlanMade;
     use crate::spending::{SpendingOptions, SpendingWords};
@@ -353,6 +355,8 @@ mod bindings {
         OrderWords::export_all,
         SpendingOptions::export_all,
         SpendingWords::export_all,
+        RetirementOptions::export_all,
+        RetirementWords::export_all,
         EstimateView::export_all,
         EstimateWords::export_all,
         Behind::export_all,
