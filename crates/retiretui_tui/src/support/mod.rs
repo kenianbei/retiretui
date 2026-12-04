@@ -239,10 +239,10 @@ fn started(mut app: App) -> Headless {
         _listening: listening,
     }
 }
-/// Frames a shown page takes to settle: its root is laid out on the first,
-/// what is placed from that layout lands on the second, and the third
-/// draws it.
-pub const SETTLING_TICKS: usize = 3;
+/// Frames a shown page takes to settle: it is laid out on the first, and
+/// what it fills in to the room that layout gave is laid out and drawn on
+/// the second.
+pub const SETTLING_TICKS: usize = 2;
 
 /// The tab the bar has lit.
 pub fn lit_tab(app: &mut App) -> Option<usize> {
