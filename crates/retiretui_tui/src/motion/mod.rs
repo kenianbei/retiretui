@@ -17,7 +17,6 @@ use bevy_ecs::change_detection::DetectChanges;
 use bevy_ecs::prelude::{
     Commands, Component, Entity, IntoScheduleConfigs, Local, Query, Res, ResMut, Resource, With,
 };
-use bevy_ui::UiSystems;
 use plurimus::bui::ComputedNodeRect;
 use plurimus::core::ratatui_core::layout::Rect;
 use plurimus::core::ratatui_core::style::Color;
@@ -35,7 +34,7 @@ pub fn plugin(app: &mut App) {
     app.init_resource::<Cues>();
     app.add_systems(
         PostUpdate,
-        (dim_backdrop, cue_arrivals).after(UiSystems::PostLayout),
+        (dim_backdrop, cue_arrivals).after(crate::layout::Placed),
     );
 }
 

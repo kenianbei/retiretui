@@ -94,7 +94,6 @@ tachyonfx = { version = "0.25.2", default-features = false, features = ["std", "
 tachyonfx = { version = "0.25.2", default-features = false, features = ["std", "std-duration", "sendable"] }
 
 [dev-dependencies]
-bevy_camera = "0.20.0"
 insta = "1.48.0"
 naga = { version = "30.0.1", features = ["wgsl-in"] }
 retiretui_client = { workspace = true, features = ["bevy", "testing"] }
