@@ -11,7 +11,7 @@ use retiretui_client::searches::retirement::{
     ABOUT, Answers, FIELDS, Found, NOTHING_SEARCHED, answers_in, option_columns, search, taken,
 };
 use retiretui_engine::market::{History, Progress};
-use retiretui_engine::optimize::{RetirementAge, apply_retirement};
+use retiretui_engine::optimize::{RetirementAge, apply_retirement, retirement_event};
 use retiretui_engine::plan::{Plan, overlay_of};
 use serde::Serialize;
 use wasm_bindgen::prelude::{JsError, JsValue, wasm_bindgen};
@@ -29,8 +29,10 @@ static FORM: Form = Form::tool::<Answers>("Search", FIELDS);
 pub struct RetirementOption {
     /// The whole age, which the address holds it by.
     pub age: u8,
-    /// Its row: the age, whether it lasts, its success, what it ends with
-    /// against the plan, and the plan's figures at it.
+    /// What its row is called: the age, marked where it is the plan's own.
+    pub label: String,
+    /// Whether it lasts, its success, what it ends with against the plan,
+    /// and the plan's figures at it.
     pub figures: Bases<Vec<String>>,
     /// What is asked before it is taken into the plan searched.
     pub question: String,
@@ -43,7 +45,9 @@ pub struct RetirementOptions {
     /// The age, whether it lasts, its success, against the plan, then each
     /// figure.
     pub columns: Vec<&'static str>,
-    /// The plan's own row as it stands.
+    /// What the plan's own row is called: `Current (62)`.
+    pub current: String,
+    /// The plan's cells as it stands.
     pub baseline: Bases<Vec<String>>,
     /// Every age tried, youngest first.
     pub options: Vec<RetirementOption>,
@@ -54,10 +58,6 @@ pub struct RetirementOptions {
     pub headline: String,
     /// Who retires with the person searched, where anyone does.
     pub note: Option<String>,
-    /// The event moved, as a take or a scenario names it.
-    pub event: String,
-    /// The person whose age it is set to.
-    pub owner: String,
 }
 
 impl RetirementOptions {
@@ -65,18 +65,18 @@ impl RetirementOptions {
         let ages = &found.search.ages;
         let option = |tried: &RetirementAge| RetirementOption {
             age: tried.age,
+            label: found.age_label(tried),
             figures: Bases::of(|nominal| found.cells(tried, !nominal, MoneyForm::Full)),
             question: found.take_question(tried, plan),
         };
         Self {
             columns: option_columns(),
+            current: found.current_label(),
             baseline: Bases::of(|nominal| found.plan_cells(!nominal, MoneyForm::Full)),
             options: ages.iter().map(option).collect(),
             leading: ages.get(found.leading()).map_or(0, |it| it.age),
             headline: found.headline(),
             note: found.note(plan),
-            event: found.search.event.clone(),
-            owner: found.search.owner.clone(),
         }
     }
 }
@@ -138,53 +138,45 @@ impl Document {
         details::rows(&FORM, &answers, &self.draft().plan)
     }
 
-    /// Takes retiring `owner` at `age`, moving `event`, into the draft as
-    /// one step of history, answering what was taken.
+    /// Who retires and the event their retirement is, as the draft holds
+    /// them now.
+    fn retiring(&self) -> Result<(String, String), String> {
+        let (person, _) = self.retirement_answers();
+        let plan = &self.draft().plan;
+        let event = retirement_event(plan, &person).map_err(page_refusal)?;
+        Ok((event.to_owned(), person))
+    }
+
+    /// Takes retiring the person searched at `age` into the draft as one
+    /// step of history, answering what was taken.
     ///
     /// # Errors
     ///
-    /// Where the plan holds no such event or person, or the draft is
-    /// read-only.
-    pub fn take_retirement(&mut self, event: &str, owner: &str, age: u8) -> Result<String, String> {
-        held(&self.draft().plan, event, owner)?;
+    /// Where the search refuses who retires, or the draft is read-only.
+    pub fn take_retirement(&mut self, age: u8) -> Result<String, String> {
+        let (event, owner) = self.retiring()?;
         self.step(|plan| {
-            apply_retirement(plan, event, owner, age);
-            Ok(taken(plan.person_name(owner), age))
+            apply_retirement(plan, &event, &owner, age);
+            Ok(taken(plan.person_name(&owner), age))
         })
     }
 
-    /// Retiring `owner` at `age`, moving `event`, as a scenario to be
-    /// written at `out`, its `base` the document's file.
+    /// Retiring the person searched at `age` as a scenario to be written at
+    /// `out`, its `base` the document's file.
     ///
     /// # Errors
     ///
-    /// Where the plan holds no such event or person, the draft has unsaved
-    /// edits, `out` is a file the document was resolved from, or the
-    /// scenario does not serialize.
-    pub fn retirement_scenario(
-        &self,
-        out: &str,
-        (event, owner, age): (&str, &str, u8),
-    ) -> Result<String, String> {
-        held(&self.draft().plan, event, owner)?;
+    /// Where the search refuses who retires, the draft has unsaved edits,
+    /// `out` is a file the document was resolved from, or the scenario
+    /// does not serialize.
+    pub fn retirement_scenario(&self, out: &str, age: u8) -> Result<String, String> {
+        let (event, owner) = self.retiring()?;
         let base = self.scenario_base(out)?;
         overlay_of(&base, &self.draft().plan, |plan| {
-            apply_retirement(plan, event, owner, age);
+            apply_retirement(plan, &event, &owner, age);
         })
         .map_err(|error| error.to_string())
     }
-}
-
-/// Refuses an event or person `plan` does not hold: what a page hands
-/// across is any text at all.
-fn held(plan: &Plan, event: &str, owner: &str) -> Result<(), String> {
-    if !plan.events.iter().any(|it| it.id == event) {
-        return Err(format!("the plan has no event `{event}`"));
-    }
-    if plan.person(owner).is_none() {
-        return Err(format!("no one in the plan is `{owner}`"));
-    }
-    Ok(())
 }
 
 #[wasm_bindgen(js_class = Document)]
@@ -232,42 +224,28 @@ impl JsDocument {
         to_js(&self.0.retirement_read())
     }
 
-    /// Takes retiring `owner` at `age`, moving `event`, into the draft as
-    /// one step of history, answering what was taken.
+    /// Takes retiring the person searched at `age` into the draft as one
+    /// step of history, answering what was taken.
     ///
     /// # Errors
     ///
-    /// Where the plan holds no such event or person, or the draft is
-    /// read-only.
+    /// Where the search refuses who retires, or the draft is read-only.
     #[wasm_bindgen(js_name = takeRetirement)]
-    pub fn take_retirement(
-        &mut self,
-        event: &str,
-        owner: &str,
-        age: u8,
-    ) -> Result<String, JsError> {
-        self.0.take_retirement(event, owner, age).map_err(refused)
+    pub fn take_retirement(&mut self, age: u8) -> Result<String, JsError> {
+        self.0.take_retirement(age).map_err(refused)
     }
 
-    /// Retiring `owner` at `age`, moving `event`, as a scenario to be
-    /// written at `out`, its `base` the document's file.
+    /// Retiring the person searched at `age` as a scenario to be written at
+    /// `out`, its `base` the document's file.
     ///
     /// # Errors
     ///
-    /// Where the plan holds no such event or person, the draft has unsaved
-    /// edits, `out` is a file the document was made from, or the scenario
-    /// does not serialize.
+    /// Where the search refuses who retires, the draft has unsaved edits,
+    /// `out` is a file the document was made from, or the scenario does not
+    /// serialize.
     #[wasm_bindgen(js_name = retirementScenario)]
-    pub fn retirement_scenario(
-        &self,
-        out: &str,
-        event: &str,
-        owner: &str,
-        age: u8,
-    ) -> Result<String, JsError> {
-        self.0
-            .retirement_scenario(out, (event, owner, age))
-            .map_err(refused)
+    pub fn retirement_scenario(&self, out: &str, age: u8) -> Result<String, JsError> {
+        self.0.retirement_scenario(out, age).map_err(refused)
     }
 }
 
@@ -317,14 +295,11 @@ mod tests {
     #[test]
     fn each_age_is_keyed_and_tabled_and_asked_about_in_words() {
         let reply = retirement(&example(), "priya", 0.9).expect("searches");
-        assert_eq!(reply.columns.len(), reply.baseline.today.len());
-        assert_eq!(
-            (reply.event.as_str(), reply.owner.as_str()),
-            ("retire-priya", "priya")
-        );
+        assert_eq!(reply.columns.len(), reply.baseline.today.len() + 1);
+        assert_eq!(reply.current, "Current (62)");
         let first = &reply.options[0];
-        assert_eq!(first.figures.today.len(), reply.columns.len());
-        assert_eq!(first.figures.today[0], first.age.to_string());
+        assert_eq!(first.figures.today.len() + 1, reply.columns.len());
+        assert_eq!(first.label, first.age.to_string());
         assert!(
             first
                 .question
@@ -356,9 +331,7 @@ mod tests {
     #[test]
     fn an_age_is_taken_as_one_step_and_written_only_over_the_saved_file() {
         let mut document = opened();
-        let said = document
-            .take_retirement("retire-priya", "priya", 58)
-            .expect("taken");
+        let said = document.take_retirement(58).expect("taken");
         assert_eq!(said, "Priya now retires at 58");
         let event = &document.draft().plan.events[0];
         assert_eq!(
@@ -366,20 +339,13 @@ mod tests {
             (Some(58), Some("priya"))
         );
         assert!(document.draft().can_undo());
-        assert!(document.take_retirement("no-such", "priya", 58).is_err());
-        assert!(
-            document
-                .take_retirement("retire-priya", "nobody", 58)
-                .is_err()
-        );
-        let asked = ("retire-priya", "priya", 58);
         assert_eq!(
-            document.retirement_scenario("/retire.toml", asked),
+            document.retirement_scenario("/retire.toml", 58),
             Err(OVERLAY_SAVE_FIRST.to_owned())
         );
         document.save(&mut |_| Ok(())).expect("saved");
         let scenario = document
-            .retirement_scenario("/retire.toml", ("retire-priya", "priya", 57))
+            .retirement_scenario("/retire.toml", 57)
             .expect("written");
         assert!(scenario.contains("base = \"plan.toml\""), "{scenario}");
         assert!(scenario.contains("id = \"retire-priya\""), "{scenario}");

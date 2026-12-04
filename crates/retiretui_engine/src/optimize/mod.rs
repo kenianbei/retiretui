@@ -20,7 +20,7 @@ pub use measure::{Judged, Measure};
 pub use order::{OrderCandidate, OrderSearch, apply_order, optimize_order};
 pub use retirement::{
     LATEST_RETIREMENT_AGE, RetirementAge, RetirementSearch, ages_to_retire_at, apply_retirement,
-    retirement_ages,
+    default_retiree, retirement_ages, retirement_event,
 };
 pub use spending::{
     CEILING_STEPS, MAX_FACTOR, ScaledExpense, SpendingCeiling, apply_spending, spending_ceiling,

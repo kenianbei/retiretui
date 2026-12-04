@@ -89,14 +89,19 @@ test("every age is tabled, one taken, the search held to another share, and one 
   ).toBeVisible();
 });
 
-test("a salary that ends on no event is said in place of the ages", async ({
+test("salaries that end on no event are said in place of the ages", async ({
   page,
 }) => {
-  const byAge = example("mid-career-couple.toml").replace(
-    'end = { event = "retire-priya", offset = -1 }',
-    'end = { age = 62, owner = "priya" }',
-  );
-  expect(byAge).toContain('end = { age = 62, owner = "priya" }');
+  const byAge = example("mid-career-couple.toml")
+    .replace(
+      'end = { event = "retire-priya", offset = -1 }',
+      'end = { age = 62, owner = "priya" }',
+    )
+    .replace(
+      'end = { event = "retire-marcus", offset = -1 }',
+      'end = { age = 62, owner = "marcus" }',
+    );
+  expect(byAge).toContain('end = { age = 62, owner = "marcus" }');
   await seed(
     page,
     { "/couple.toml": byAge },

@@ -5,10 +5,10 @@
 
 use retiretui_engine::market::{History, Progress, RunError, monte_carlo};
 use retiretui_engine::optimize::{
-    Measure, RetirementAge, RetirementSearch, ages_to_retire_at, retirement_ages,
+    Measure, RetirementAge, RetirementSearch, ages_to_retire_at, default_retiree, retirement_ages,
 };
 use retiretui_engine::params::TaxTables;
-use retiretui_engine::plan::{IncomeKind, Plan};
+use retiretui_engine::plan::Plan;
 use retiretui_engine::project::{Projection, Summary, project};
 use serde::Deserialize;
 
@@ -39,7 +39,7 @@ const OWN_AGE: &str = "(plan)";
 pub const DEFAULT_TARGET: f64 = GOOD_ZONE;
 
 /// The tool's settings as its form holds them: who retires, blank taking
-/// the first person with a salary, and the target share.
+/// the engine's [`default_retiree`], and the target share.
 #[derive(Deserialize)]
 pub struct Answers {
     person: Option<String>,
@@ -61,35 +61,17 @@ impl ToolAnswers for Answers {
 }
 
 /// Who retires and the target share `answers`, the form's table, hold over
-/// `plan`: a person it does not name taken as the first with a salary, or
-/// the first of all.
+/// `plan`: a person it does not name taken as the engine's
+/// [`default_retiree`].
 #[must_use]
 pub fn answers_in(plan: &Plan, answers: toml::Table) -> (String, f64) {
     let held = from_table::<Answers>(answers).ok();
     let (person, success) = held.map_or((None, None), |held| (held.person, held.success));
     let named = person.filter(|id| plan.person(id).is_some());
     (
-        named.unwrap_or_else(|| first_earner(plan)),
+        named.unwrap_or_else(|| default_retiree(plan)),
         success.unwrap_or(DEFAULT_TARGET),
     )
-}
-
-/// The first person with a salary, or the first person: who retires where
-/// no one is named.
-#[must_use]
-pub fn first_earner(plan: &Plan) -> String {
-    let people = &plan.household.people;
-    let earns = |id: &str| {
-        let salaries = plan.income.iter();
-        salaries
-            .filter(|income| income.kind == IncomeKind::Salary)
-            .any(|income| income.owner == id)
-    };
-    let first = people.iter().find(|person| earns(&person.id));
-    first
-        .or_else(|| people.first())
-        .map(|person| person.id.clone())
-        .unwrap_or_default()
 }
 
 /// How many steps a search of `person`'s retirement over `plan` counts: a
@@ -120,7 +102,8 @@ pub struct Found {
 ///
 /// # Errors
 ///
-/// As [`retirement_ages`] refuses or is cancelled.
+/// [`RunError::Refused`] for a target share outside 0 to 1, and as
+/// [`retirement_ages`] refuses or is cancelled.
 pub fn search(
     plan: &Plan,
     tables: &TaxTables,
@@ -128,6 +111,7 @@ pub fn search(
     (person, target): (&str, f64),
     progress: &Progress,
 ) -> Result<Found, RunError> {
+    Measure::Success(target).check()?;
     let search = retirement_ages(plan, tables, history, person, progress)?;
     let runs = monte_carlo(plan, tables, history, progress)?.runs;
     Ok(Found {
@@ -156,11 +140,10 @@ impl Found {
     /// earliest at the target, else the earliest lasting, else the first.
     #[must_use]
     pub fn leading(&self) -> usize {
-        let earliest = self
-            .earliest_at_target()
-            .or_else(|| self.earliest_lasting());
-        let at = |age: &RetirementAge| self.search.ages.iter().position(|it| it.age == age.age);
-        earliest.and_then(at).unwrap_or_default()
+        let ages = &self.search.ages;
+        let at_target = ages.iter().position(|it| it.success_rate >= self.target);
+        let lasting = || ages.iter().position(|it| it.is_lasting);
+        at_target.or_else(lasting).unwrap_or_default()
     }
 
     /// The earliest ages, in a line: `Earliest: 58 in its own market, 61 in
@@ -205,38 +188,46 @@ impl Found {
         })
     }
 
-    /// The plan's own row, in `form`: `Current (62)` - the age it retires
-    /// them at - whether it lasts, its success, and its figures.
+    /// What the plan's own row is called: `Current (62)`, the age it
+    /// retires them at.
+    #[must_use]
+    pub fn current_label(&self) -> String {
+        self.search.current.map_or_else(
+            || CURRENT_PLAN.to_owned(),
+            |age| format!("{CURRENT_PLAN} ({age})"),
+        )
+    }
+
+    /// The plan's own row past its name, in `form`: whether it lasts, its
+    /// success, and its figures.
     #[must_use]
     pub fn plan_cells(&self, deflated: bool, form: MoneyForm) -> Vec<String> {
         let summary = self.baseline.summary(deflated);
-        let age = self.search.current.map_or_else(
-            || CURRENT_PLAN.to_owned(),
-            |age| format!("{CURRENT_PLAN} ({age})"),
-        );
-        let leading = [age, lasts(self.is_lasting, &summary), share(self.success)];
+        let leading = [lasts(self.is_lasting, &summary), share(self.success)];
         leading
             .into_iter()
             .chain(option_cells(&summary, None, form))
             .collect()
     }
 
-    /// One age's row, in `form`: the age, whether it lasts, its success,
-    /// what it ends with against the plan, and its figures.
+    /// What an age's row is called: the age, marked where it is the plan's
+    /// own.
+    #[must_use]
+    pub fn age_label(&self, tried: &RetirementAge) -> String {
+        if self.search.current == Some(tried.age) {
+            format!("{} {OWN_AGE}", tried.age)
+        } else {
+            tried.age.to_string()
+        }
+    }
+
+    /// One age's row past its name, in `form`: whether it lasts, its
+    /// success, what it ends with against the plan, and its figures.
     #[must_use]
     pub fn cells(&self, tried: &RetirementAge, deflated: bool, form: MoneyForm) -> Vec<String> {
         let summary = tried.projection.summary(deflated);
         let plan = self.baseline.summary(deflated);
-        let age = if self.search.current == Some(tried.age) {
-            format!("{} {OWN_AGE}", tried.age)
-        } else {
-            tried.age.to_string()
-        };
-        let leading = [
-            age,
-            lasts(tried.is_lasting, &summary),
-            share(tried.success_rate),
-        ];
+        let leading = [lasts(tried.is_lasting, &summary), share(tried.success_rate)];
         leading
             .into_iter()
             .chain(option_cells(&summary, Some(&plan), form))
@@ -248,21 +239,20 @@ impl Found {
     pub fn take_question(&self, tried: &RetirementAge, plan: &Plan) -> String {
         let name = plan.person_name(&self.search.owner);
         let summary = tried.projection.summary(true);
-        let own = match summary.first_unfunded_year {
-            Some(year) if !tried.is_lasting => format!("runs short from {year}"),
-            _ => "lasts".to_owned(),
-        };
         format!(
-            "Retire {name} at {}? In its own market the plan {own}, and it lasts in {} of random \
-             markets.",
+            "Retire {name} at {}? In its own market: {}. Success in random markets: {}.",
             tried.age,
+            lasts(tried.is_lasting, &summary).to_lowercase(),
             share(tried.success_rate)
         )
     }
 }
 
-/// "Yes", or the year a plan whose `summary` this is first runs short.
-fn lasts(is_lasting: bool, summary: &Summary) -> String {
+/// Whether a plan whose `summary` this is lasts in its own market: `Yes`,
+/// `Short from 2051`, or, where it ends with less than it must leave,
+/// `Leaves too little`.
+#[must_use]
+pub fn lasts(is_lasting: bool, summary: &Summary) -> String {
     match summary.first_unfunded_year {
         Some(year) if !is_lasting => format!("Short from {year}"),
         _ if !is_lasting => "Leaves too little".to_owned(),
@@ -328,6 +318,17 @@ mod tests {
         let mut unknown = toml::Table::new();
         unknown.insert("person".into(), "nobody".into());
         assert_eq!(answers_in(&plan, unknown).0, "priya");
+        assert!(
+            search(
+                &plan,
+                &TaxTables::embedded(),
+                History::embedded(),
+                ("priya", 1.5),
+                &Progress::default(),
+            )
+            .is_err(),
+            "a target that is no share"
+        );
     }
 
     #[test]
@@ -352,23 +353,17 @@ mod tests {
         let plan = couple();
         let found = found(&plan, "priya");
         assert_eq!(found.search.current, Some(62));
-        assert_eq!(
-            option_columns().len(),
-            found.plan_cells(true, MoneyForm::Full).len()
-        );
+        let width = option_columns().len() - 1;
+        assert_eq!(found.plan_cells(true, MoneyForm::Full).len(), width);
         let own = found.search.ages.iter().find(|it| it.age == 62).unwrap();
-        let cells = found.cells(own, true, MoneyForm::Full);
-        assert_eq!(cells[0], "62 (plan)");
-        assert_eq!(cells.len(), option_columns().len());
+        assert_eq!(found.age_label(own), "62 (plan)");
+        assert_eq!(found.cells(own, true, MoneyForm::Full).len(), width);
         let other = &found.search.ages[0];
-        assert_eq!(
-            found.cells(other, true, MoneyForm::Full)[0],
-            other.age.to_string()
-        );
+        assert_eq!(found.age_label(other), other.age.to_string());
+        assert_eq!(found.current_label(), "Current (62)");
         let plan_row = found.plan_cells(true, MoneyForm::Full);
-        assert_eq!(plan_row[0], "Current (62)");
         assert_eq!(
-            plan_row[3], "",
+            plan_row[2], "",
             "the plan's own row sets nothing against itself"
         );
     }
@@ -384,7 +379,7 @@ mod tests {
         );
         assert_eq!(found.search.ages[found.leading()].age, 62);
         let early = found.search.ages.iter().find(|it| it.age == 55).unwrap();
-        assert!(found.cells(early, true, MoneyForm::Full)[1].starts_with("Short from "));
+        assert!(found.cells(early, true, MoneyForm::Full)[0].starts_with("Short from "));
         let roomy = super::tests::found(&couple(), "priya");
         assert_eq!(roomy.leading(), 0, "every age lasts, so the first leads");
     }

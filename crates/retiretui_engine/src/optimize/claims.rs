@@ -32,14 +32,7 @@ impl Claim {
     /// The income's `start` under this claim: the owner's age.
     #[must_use]
     pub fn trigger(&self) -> Trigger {
-        Trigger {
-            date: None,
-            age: Some(self.age),
-            owner: Some(self.owner.clone()),
-            event: None,
-            income: None,
-            offset: None,
-        }
+        Trigger::at_age(&self.owner, self.age)
     }
 }
 

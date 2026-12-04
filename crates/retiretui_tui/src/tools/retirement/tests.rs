@@ -179,3 +179,22 @@ fn the_pane_says_why_a_salary_on_no_event_cannot_be_moved() {
         "{frame}"
     );
 }
+
+#[test]
+fn a_new_target_alone_reads_the_ages_again_without_searching() {
+    let (_, mut app) = workspace_app(EARNER);
+    let before = ages(&app).search.clone();
+    let mut answers = toml::Table::new();
+    answers.insert("success".into(), toml::Value::Float(0.5));
+    app.world_mut()
+        .resource_mut::<Draft>()
+        .set_answers::<Answers>(answers);
+    app.update();
+    let tool = app.world().resource::<Retirement>();
+    assert!(!tool.is_running(), "nothing is searched again");
+    let found = tool.found().unwrap();
+    assert_eq!(found.search, before);
+    assert!((found.target - 0.5).abs() < f64::EPSILON);
+    let frame = redrawn(&mut app);
+    assert!(frame.contains("in 50% of markets"), "{frame}");
+}

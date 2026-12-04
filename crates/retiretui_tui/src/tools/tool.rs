@@ -183,6 +183,13 @@ impl<R: Found> Tool<R> {
         self.highlighted.checked_sub(1)
     }
 
+    /// The chosen result's place among them: the highlighted one, or the
+    /// one a highlight starts on.
+    pub(super) fn chosen_at(&self) -> Option<usize> {
+        let found = self.found()?;
+        Some(self.highlighted().unwrap_or_else(|| found.leading()))
+    }
+
     /// What the result pane's title says: how long the search has run, or
     /// took.
     pub(super) fn note(&self) -> String {

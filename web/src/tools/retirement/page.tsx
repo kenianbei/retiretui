@@ -42,39 +42,32 @@ function rowsOf(
   found: RetirementOptions,
   basis: Basis,
 ): OptionRow<RetirementOption>[] {
-  const [current = ""] = found.baseline[basis];
   return [
     {
-      key: "current",
-      cells: found.baseline[basis],
-      narrow: current,
+      key: found.current,
+      cells: [found.current, ...found.baseline[basis]],
+      narrow: found.current,
       option: null,
     },
     ...found.options.map((option) => ({
       key: String(option.age),
-      cells: option.figures[basis],
-      narrow: String(option.age),
+      cells: [option.label, ...option.figures[basis]],
+      narrow: option.label,
       option,
     })),
   ];
 }
 
 /** Retiring at the highlighted age, as it is taken or written. */
-function chosenAge(
-  path: string | null,
-  found: RetirementOptions,
-  option: RetirementOption,
-): Chosen {
+function chosenAge(path: string | null, option: RetirementOption): Chosen {
   return {
     noun: "this age",
     question: option.question,
     described:
       "Retiring at this age is written as a scenario over this plan, to a file of this name in your workspace.",
     offered: offeredName(path, `retire-at-${String(option.age)}`),
-    take: (document) =>
-      document.takeRetirement(found.event, found.owner, option.age),
-    scenario: (document, out) =>
-      document.retirementScenario(out, found.event, found.owner, option.age),
+    take: (document) => document.takeRetirement(option.age),
+    scenario: (document, out) => document.retirementScenario(out, option.age),
   };
 }
 
@@ -166,7 +159,7 @@ export function RetirementPage({ title }: { title: string }) {
               </h2>
               <SearchActions
                 key={highlighted.age}
-                chosen={chosenAge(path, reply, highlighted)}
+                chosen={chosenAge(path, highlighted)}
                 isCurrent={isCurrent}
               />
             </div>

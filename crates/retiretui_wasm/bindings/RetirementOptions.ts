@@ -12,7 +12,11 @@ export type RetirementOptions = {
  */
 columns: Array<string>, 
 /**
- * The plan's own row as it stands.
+ * What the plan's own row is called: `Current (62)`.
+ */
+current: string, 
+/**
+ * The plan's cells as it stands.
  */
 baseline: Bases<Array<string>>, 
 /**
@@ -31,12 +35,4 @@ headline: string,
 /**
  * Who retires with the person searched, where anyone does.
  */
-note: string | null, 
-/**
- * The event moved, as a take or a scenario names it.
- */
-event: string, 
-/**
- * The person whose age it is set to.
- */
-owner: string, };
+note: string | null, };

@@ -93,13 +93,16 @@ impl Found for Ages {
     fn laid(&self, _plan: &Plan, is_nominal: bool) -> Laid {
         let deflated = !is_nominal;
         let header = retirement::option_columns();
-        let options = self.search.ages.iter();
+        let row = |first: String, cells: Vec<String>| std::iter::once(first).chain(cells).collect();
+        let current = self.plan_cells(deflated, MoneyForm::Compact);
+        let options = self.search.ages.iter().map(|tried| {
+            let cells = self.cells(tried, deflated, MoneyForm::Compact);
+            row(self.age_label(tried), cells)
+        });
         Laid {
             header: header.into_iter().map(str::to_owned).collect(),
-            current: self.plan_cells(deflated, MoneyForm::Compact),
-            options: options
-                .map(|tried| self.cells(tried, deflated, MoneyForm::Compact))
-                .collect(),
+            current: row(self.current_label(), current),
+            options: options.collect(),
         }
     }
 }
@@ -109,13 +112,14 @@ impl Tool<Ages> {
     /// highlight starts.
     fn chosen(&self) -> Option<(&Ages, &RetirementAge)> {
         let found = self.found()?;
-        let at = self.highlighted().unwrap_or_else(|| found.leading());
-        Some((found, found.search.ages.get(at)?))
+        Some((found, found.search.ages.get(self.chosen_at()?)?))
     }
 }
 
 /// Searches whenever the page shows a valid draft whose plan or answers
-/// differ from the last searched, stopping a search under way.
+/// differ from the last searched, stopping a search under way; a new
+/// target share alone reads the ages already found again, since only the
+/// earliest at it moves.
 fn search_by_itself(
     (draft, session, history): (Res<Draft>, Res<Session>, Res<MarketHistory>),
     shown: ShownSurface,
@@ -129,9 +133,24 @@ fn search_by_itself(
     }
     let answers = draft.answers::<Answers>();
     let (person, target) = answers_in(&draft.plan, answers.clone());
+    let key = (draft.plan.clone(), answers);
+    let is_same_search = tool
+        .searched
+        .as_ref()
+        .is_some_and(|(plan, _)| *plan == draft.plan);
+    let held = tool
+        .found()
+        .filter(|found| is_same_search && found.search.owner == person);
+    if let Some(found) = held {
+        let retargeted = Ages {
+            target,
+            ..found.clone()
+        };
+        tool.take(key, retargeted);
+        return;
+    }
     let (tables, history) = (session.tables.clone(), history.0.clone());
     let total = total(&draft.plan, &person);
-    let key = (draft.plan.clone(), answers);
     tool.restart(key, draft.plan.clone(), total, move |plan, progress| {
         search(plan, &tables, &history, (&person, target), progress)
     });
@@ -187,10 +206,6 @@ fn say_help(
     help.show(Page::RetirementDate, &text);
 }
 
-/// What taking an age moves: the event, whose age it is set to, the age,
-/// and what is said once it is taken.
-type Taking = (String, String, u8, String);
-
 /// The `take-retirement` command: asks before moving the retirement event
 /// to the chosen age. The answer carries the age asked about, so a
 /// highlight that moves under the question changes nothing.
@@ -202,14 +217,8 @@ pub fn adopt(tool: Res<Retirement>, draft: Res<Draft>, mut confirm: ResMut<Confi
     let Some((found, tried)) = tool.chosen() else {
         return Outcome::Refused(NOTHING_SEARCHED_YET.to_owned());
     };
-    let search = &found.search;
-    let name = draft.plan.person_name(&search.owner);
-    let asked: Taking = (
-        search.event.clone(),
-        search.owner.clone(),
-        tried.age,
-        taken(name, tried.age),
-    );
+    let name = draft.plan.person_name(&found.search.owner);
+    let asked = (tried.age, taken(name, tried.age));
     let answers = vec![
         Answer::closing("Cancel"),
         Answer::running("Take", move |commands| {
@@ -221,12 +230,16 @@ pub fn adopt(tool: Res<Retirement>, draft: Res<Draft>, mut confirm: ResMut<Confi
     Outcome::Done
 }
 
-fn take(In((event, owner, age, said)): In<Taking>, tool: Res<Retirement>, mut editor: DraftEditor) {
+fn take(In((age, said)): In<(u8, String)>, tool: Res<Retirement>, mut editor: DraftEditor) {
     if let Some(refusal) = tool.refuse_if_stale(is_drafted(&editor.draft)) {
         journal::warn(refusal);
         return;
     }
-    apply_retirement(&mut editor.draft.plan, &event, &owner, age);
+    let Some(found) = tool.found() else {
+        return;
+    };
+    let search = &found.search;
+    apply_retirement(&mut editor.draft.plan, &search.event, &search.owner, age);
     editor.commit();
     journal::say(said);
 }

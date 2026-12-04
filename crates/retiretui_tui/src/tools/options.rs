@@ -114,7 +114,7 @@ fn refresh_options<R: Found>(
         }
         *drawn = given;
         let laid = found.laid(&draft.plan, basis.nominal);
-        let chosen = tool.highlighted().unwrap_or_else(|| found.leading());
+        let chosen = tool.chosen_at().unwrap_or_default();
         fill(&mut commands, grid, (laid, given), chosen, &theme);
     }
 }

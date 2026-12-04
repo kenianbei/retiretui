@@ -4,7 +4,7 @@ use retiretui_client::searches::run_refusal;
 use retiretui_engine::market::Progress;
 use retiretui_engine::optimize::{
     OptimizeOptions, apply_claims, apply_ladder, apply_order, apply_retirement, apply_spending,
-    optimize_claims, optimize_conversions, optimize_order, sweep_brackets,
+    default_retiree, optimize_claims, optimize_conversions, optimize_order, sweep_brackets,
 };
 use retiretui_engine::plan::overlay_of;
 use rmcp::handler::server::wrapper::{Json, Parameters};
@@ -282,8 +282,8 @@ impl PlanServer {
     /// events, or someone already retired is refused. The earliest age
     /// lasting in `success` of its markets is returned as a scenario
     /// overlay document stating the event's `trigger` and, with `write_to`,
-    /// stored through the validated write gate; where no age does,
-    /// `scenario_toml` is empty and nothing can be stored.
+    /// stored through the validated write gate; where no age does, the call
+    /// is refused with the earliest ages that last at all.
     #[tool]
     fn optimize_retirement(
         &self,
@@ -293,7 +293,7 @@ impl PlanServer {
         let person = args
             .person
             .clone()
-            .unwrap_or_else(|| retirement::first_earner(&plan));
+            .unwrap_or_else(|| default_retiree(&plan));
         let target = args.success.unwrap_or(retirement::DEFAULT_TARGET);
         let found = retirement::search(
             &plan,
@@ -303,19 +303,8 @@ impl PlanServer {
             &Progress::default(),
         )
         .map_err(run_refusal)?;
-        let reply = RetirementReply::new(&found, !args.nominal);
         let Some(earliest) = found.earliest_at_target() else {
-            if args.write_to.is_some() {
-                return Err(format!(
-                    "no age lasts in {} of its markets, so nothing was stored",
-                    retiretui_client::table::rate(target)
-                ));
-            }
-            return Ok(Json(WithOverlay {
-                reply,
-                scenario_toml: String::new(),
-                written: false,
-            }));
+            return Err(format!("{}: ask for a lower success", found.headline()));
         };
         let search = &found.search;
         let (scenario_toml, written) =
@@ -325,7 +314,7 @@ impl PlanServer {
                 })
             })?;
         Ok(Json(WithOverlay {
-            reply,
+            reply: RetirementReply::new(&found, !args.nominal),
             scenario_toml,
             written,
         }))

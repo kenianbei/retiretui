@@ -133,12 +133,8 @@ pub trait Found: Send + Sync + 'static {
     const IS_PLAN_ROW_CHOSEN: bool = false;
 
     /// The option the cursor starts on, by its place among them.
-    const LEADING: usize = 0;
-
-    /// The option the cursor starts on in what was found: [`Self::LEADING`]
-    /// unless where it falls depends on the answer.
     fn leading(&self) -> usize {
-        Self::LEADING
+        0
     }
 
     /// The options pane's rows, over `plan` as it stands.

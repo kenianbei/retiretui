@@ -308,20 +308,17 @@ assert.equal(retiring.retirementRead()[0].label, "Who retires");
 const ages = retirement(retiring.planText(), retiring.retirementPerson, retiring.retirementShare);
 assert.equal(ages.options[0].age, 30);
 assert.equal(ages.options.at(-1).age, 75);
-assert.equal(ages.event, "retire");
+assert.equal(ages.current, "Current (65)");
+assert.equal(ages.options[0].label, "30");
 assert.ok(ages.options.some(({ age }) => age === ages.leading));
 assert.match(retirementWords().about, /^Each age you could retire at/);
 const [youngest] = ages.options;
 assert.match(youngest.question, /^Retire Sam at 30\?/);
-assert.equal(retiring.takeRetirement(ages.event, ages.owner, 60), "Sam now retires at 60");
-assert.throws(() => retiring.takeRetirement("no-such", ages.owner, 60), /no event/);
-assert.throws(
-  () => retiring.retirementScenario("/plans/retire.toml", ages.event, ages.owner, 58),
-  /save first/,
-);
+assert.equal(retiring.takeRetirement(60), "Sam now retires at 60");
+assert.throws(() => retiring.retirementScenario("/plans/retire.toml", 58), /save first/);
 retiring.save(() => {});
 assert.match(
-  retiring.retirementScenario("/plans/retire.toml", ages.event, ages.owner, 58),
+  retiring.retirementScenario("/plans/retire.toml", 58),
   /^base = "retiring.toml"\n[^]*\[\[events\]\]\nid = "retire"/,
 );
 

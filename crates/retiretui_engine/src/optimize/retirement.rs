@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 use super::measure::Measure;
 use crate::market::{History, monte_carlo};
 use crate::params::TaxTables;
-use crate::plan::{IncomeKind, Plan, Trigger};
+use crate::plan::{Income, IncomeKind, Plan, Trigger};
 use crate::project::{Projection, Timeline, horizon_year, project};
 use crate::search::{Progress, RunError};
 
@@ -73,19 +73,33 @@ pub fn ages_to_retire_at(plan: &Plan, person: &str) -> Vec<u8> {
         .collect()
 }
 
-/// The event `person`'s salaries end on.
-fn retirement_event<'a>(plan: &'a Plan, person: &str) -> Result<&'a str, RunError> {
+/// The salaries `person` is paid.
+fn salaries_of<'p>(plan: &'p Plan, person: &str) -> impl Iterator<Item = &'p Income> {
+    let incomes = plan.income.iter();
+    incomes.filter(move |income| income.kind == IncomeKind::Salary && income.owner == person)
+}
+
+/// The event a salary's `end` names, where it names one.
+fn end_event(salary: &Income) -> Option<&str> {
+    salary.end.as_ref()?.event.as_deref()
+}
+
+/// The event `person`'s salaries end on: their retirement, as the search
+/// moves it.
+///
+/// # Errors
+///
+/// [`RunError::Refused`] at `person` when the plan does not hold them, they
+/// have no salary, a salary of theirs ends on no event, or their salaries
+/// end on different events.
+pub fn retirement_event<'a>(plan: &'a Plan, person: &str) -> Result<&'a str, RunError> {
     if plan.person(person).is_none() {
         return Err(refused(&format!("no one in the plan is `{person}`")));
     }
     let name = plan.person_name(person);
-    let salaries = plan
-        .income
-        .iter()
-        .filter(|income| income.kind == IncomeKind::Salary && income.owner == person);
     let mut events = BTreeSet::new();
-    for salary in salaries {
-        let Some(event) = salary.end.as_ref().and_then(|end| end.event.as_deref()) else {
+    for salary in salaries_of(plan, person) {
+        let Some(event) = end_event(salary) else {
             return Err(refused(&format!(
                 "{name}'s salary ends on no event; end it on one for the search to move"
             )));
@@ -105,16 +119,30 @@ fn retirement_event<'a>(plan: &'a Plan, person: &str) -> Result<&'a str, RunErro
     }
 }
 
+/// Who the search retires where no one is named: the first person whose
+/// salaries end on one event, else the first with a salary, else the first
+/// person - whom the search then refuses, saying why.
+#[must_use]
+pub fn default_retiree(plan: &Plan) -> String {
+    let people = &plan.household.people;
+    let movable = people
+        .iter()
+        .find(|it| retirement_event(plan, &it.id).is_ok());
+    let paid = || {
+        let earns = |id: &str| salaries_of(plan, id).next().is_some();
+        people.iter().find(|it| earns(&it.id))
+    };
+    movable
+        .or_else(paid)
+        .or_else(|| people.first())
+        .map(|person| person.id.clone())
+        .unwrap_or_default()
+}
+
 /// Everyone but `person` whose salary ends on `event`, in the household's
 /// order.
 fn others_retiring(plan: &Plan, event: &str, person: &str) -> Vec<String> {
-    let ends_on = |id: &str| {
-        plan.income.iter().any(|income| {
-            income.kind == IncomeKind::Salary
-                && income.owner == id
-                && income.end.as_ref().and_then(|end| end.event.as_deref()) == Some(event)
-        })
-    };
+    let ends_on = |id: &str| salaries_of(plan, id).any(|salary| end_event(salary) == Some(event));
     let people = plan.household.people.iter();
     people
         .filter(|other| other.id != person && ends_on(&other.id))
@@ -157,7 +185,7 @@ pub fn retirement_ages(
     }
     let current = stated
         .zip(plan.person(person))
-        .and_then(|(year, owner)| u8::try_from(owner.age_in_year(year)).ok())
+        .map(|(year, owner)| owner.age_in(year))
         .filter(|age| tried.contains(age));
     let mut ages = Vec::with_capacity(tried.len());
     for age in tried {
@@ -185,13 +213,6 @@ pub fn retirement_ages(
 /// left as it is.
 pub fn apply_retirement(plan: &mut Plan, event: &str, owner: &str, age: u8) {
     if let Some(fired) = plan.events.iter_mut().find(|it| it.id == event) {
-        fired.trigger = Trigger {
-            date: None,
-            age: Some(age),
-            owner: Some(owner.to_owned()),
-            event: None,
-            income: None,
-            offset: None,
-        };
+        fired.trigger = Trigger::at_age(owner, age);
     }
 }

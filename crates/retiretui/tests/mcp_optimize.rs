@@ -194,17 +194,15 @@ fn optimize_retirement_emits_and_stores_the_earliest_age_at_the_target() {
     let valid = client.call("validate_plan", json!({"path": "nested/at-71.toml"}));
     assert_eq!(valid["issues"].as_array().unwrap().len(), 0, "{valid}");
 
-    let unreachable = client.call(
+    let refused = client.call_expecting_error(
         "optimize_retirement",
         json!({"path": "retire.toml", "success": 1.0}),
     );
-    assert_eq!(unreachable["earliest_at_target"], serde_json::Value::Null);
-    assert_eq!(unreachable["scenario_toml"], "", "{unreachable}");
-    let refused = client.call_expecting_error(
-        "optimize_retirement",
-        json!({"path": "retire.toml", "success": 1.0, "write_to": "x.toml"}),
+    assert!(
+        refused.starts_with("Earliest: 67 in its own market; no age through 75 lasts in 100%"),
+        "{refused}"
     );
-    assert!(refused.contains("nothing was stored"), "{refused}");
+    assert!(refused.ends_with("ask for a lower success"), "{refused}");
     let nobody = client.call_expecting_error(
         "optimize_retirement",
         json!({"path": "retire.toml", "person": "nobody"}),

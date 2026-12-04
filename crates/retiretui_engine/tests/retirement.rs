@@ -6,7 +6,7 @@ mod common;
 use retiretui_engine::market::{History, Progress, RunError};
 use retiretui_engine::optimize::{
     LATEST_RETIREMENT_AGE, Measure, RetirementSearch, ages_to_retire_at, apply_retirement,
-    retirement_ages,
+    default_retiree, retirement_ages,
 };
 use retiretui_engine::params::TaxTables;
 use retiretui_engine::plan::{Issue, Plan, Scenario, overlay_of};
@@ -243,5 +243,32 @@ fn a_scenario_states_the_event_alone_and_projects_as_the_age_does() {
     assert_eq!(
         project(&merged_plan, &TaxTables::embedded()),
         at_57.projection
+    );
+}
+
+#[test]
+fn no_one_named_retires_the_first_person_the_search_can_move() {
+    assert_eq!(default_retiree(&plan_from(EARNER)), "me");
+    let couple = EARNER
+        .replace("filing = \"single\"", "filing = \"married-joint\"")
+        .replace(
+            "[[household.people]]\nid = \"me\"",
+            "[[household.people]]\nid = \"first\"\nbirth = 1970-01-01\n\n[[household.people]]\nid = \"me\"",
+        )
+        .replace(
+            "[[contributions]]",
+            "[[income]]\nid = \"first-pay\"\nkind = \"salary\"\nowner = \"first\"\namount = \
+             40000\nend = { age = 60, owner = \"first\" }\n\n[[contributions]]",
+        );
+    assert_eq!(
+        default_retiree(&plan_from(&couple)),
+        "me",
+        "first's salary ends on an age"
+    );
+    let unpaid = EARNER.replace("kind = \"salary\"", "kind = \"pension\"");
+    assert_eq!(
+        default_retiree(&plan_from(&unpaid)),
+        "me",
+        "the first person, refused later"
     );
 }

@@ -10,8 +10,12 @@ export type RetirementOption = {
  */
 age: number, 
 /**
- * Its row: the age, whether it lasts, its success, what it ends with
- * against the plan, and the plan's figures at it.
+ * What its row is called: the age, marked where it is the plan's own.
+ */
+label: string, 
+/**
+ * Whether it lasts, its success, what it ends with against the plan,
+ * and the plan's figures at it.
  */
 figures: Bases<Array<string>>, 
 /**
